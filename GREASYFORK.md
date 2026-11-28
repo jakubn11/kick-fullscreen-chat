@@ -4,10 +4,9 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.0** — An always-folded chat bar, and visible keyboard focus
+**0.31.1** — Every emote picker tab is reachable in the side chat
 
-- **Chat bar** — points, Kicks and drops now wait behind **Show more** at every chat width, so the bar under the message box always shows **Show more**, the gear and **Chat**. Opened, they take a row of their own, with **Show less** beside the gear and **Chat**.
-- **Keyboard focus** — tabbing to **Chat**, the stream-info, layout and settings buttons, or **Show more** now shows a green focus ring as well as the hover tint. A mouse click still leaves no ring.
+- **Emote picker tabs** — when the picker's tab row holds more tabs than fit (a channel's emote sets, or kick-third-party-emotes' 7TV+ tab), it scrolls sideways again as in Kick's normal view. The last tabs were cut off with no way to reach them; the emotes themselves still don't scroll sideways.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

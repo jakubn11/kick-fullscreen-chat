@@ -110,6 +110,7 @@ Full notes (measurements, version history, each CSS rule's reason) are in the no
 - Never force `min-width: 0` or `overflow-wrap: anywhere` on everything in the slot.
 - **Messages only**: never match a label's words (translated), never match the reply icon alone, and `:has()` can't nest.
 - Kick's chat action bar wraps instead of squeezing. Select via `#send-message-button` and `data-testid`s, never Tailwind classes; release the left group by position; don't change Kick's spacing. Keep `#kfc-bar-more` out of the left-group release rule. kick-chat-utils folds the same bar in normal view and relies on `.kfc-chat-slot`; keep the two buttons alike.
+- The emote picker's `overflow-x: hidden` (for the grid's hover star) skips the tab strip, which is an `overflow-y-auto` box too and must keep scrolling sideways.
 - Fading Kick's controls is opacity only, no layout changes.
 - The search and observer are scoped to `videoRoots`, not `fsEl`.
 - Nothing in the info overlay is clickable while `.kfc-idle` or `.kfc-unarmed`. The stream title is an `<h2>` (`STREAM_TITLE_SEL`).
