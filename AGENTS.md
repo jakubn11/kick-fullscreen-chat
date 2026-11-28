@@ -2,66 +2,38 @@
 
 Browser userscript that adds a Twitch-style side-by-side fullscreen-with-chat mode to Kick.com.
 
-This file holds the rules. The reasons behind them, the verification history and the full maps are in [docs/implementation-notes.md](docs/implementation-notes.md), and the full manual test steps are in [docs/manual-testing.md](docs/manual-testing.md). **Before changing a mechanism, read its section in the notes.**
-
-This file is the map and the rules. **The reasoning behind a rule lives next to the code it guards** (the comments in `kick-fullscreen-chat.user.js`), and **the history of each fix lives in `CHANGELOG.md`** — read the relevant entry before changing anything a rule here protects. Many rules below look like simplifications waiting to happen; each one is there because the simpler version shipped and broke.
+This file is the map and the rules. The long form (reasons, verification history, full maps, the test harness, release steps) is in [docs/implementation-notes.md](docs/implementation-notes.md) under the same section names; the manual test steps are in [docs/manual-testing.md](docs/manual-testing.md); each fix's history is in `CHANGELOG.md` and the comment at its site. **Before changing a mechanism, read its section in the notes.** Many rules below look like simplifications waiting to happen; each one is there because the simpler version shipped and broke.
 
 ## Project Overview
 
-**Type:** Single-file JavaScript userscript  
-**Primary file:** `kick-fullscreen-chat.user.js`  
-**Install docs:** `INSTALL.md`  
-**Target:** Any userscript manager (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat, or other) on any browser; developed and tested on Safari + Userscripts  
-**Git:** `git@github.com:jakubn11/kick-fullscreen-chat.git` (default branch: `main`).
+- **Type:** single-file JavaScript userscript, `kick-fullscreen-chat.user.js`, shipped as-is: no package manager, build step or linter. Install docs: `INSTALL.md`.
+- **Target:** any userscript manager (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat, or other) on any browser; developed and tested on Safari + Userscripts.
+- **Git:** `git@github.com:jakubn11/kick-fullscreen-chat.git` (default branch: `main`).
 
 ## Commands
-
-There is no package manager, build step, or linter. `test/run.sh` is the one entry point for the automated checks: the syntax check below, then `@version` / `VERSION` / top CHANGELOG entry agreeing, then the logic tests, then `test/family-style.js` (shared by all five kick-* repos; only its config block differs) checks that every colour in the script is a family colour or a listed exception with its reason, that `DESIGN.md` matches every sibling repo's copy and names every family colour. It exits non-zero on any failure.
-
-The logic tests (`test/logic.test.js`) call the shipped code: settings validation (`applySettings`), save/load round-trips and the 300ms debounce (`saveSettings`, `loadSettings`, `persistSettings`, `flushSettings`), the cross-tab merge (`onSettingsStorage`), `clampChatWidth`, `getCurrentChannelPath`, `isRecordingPage`, `VIEWER_COUNT_RE`, `QUALITY_OPTION_RE`, `GO_LIVE_RE` and the recent-errors log. `test/run.sh` builds one file from `test/env.js` (a fake page: `localStorage`, a virtual clock, `location`, a stub `document`), every top-level `const` / `let` declaration of the script and the tests, and runs it with jsc. The IIFE's other top-level statements (listeners, boot) are left out, so nothing starts. A top-level `function` in `test/env.js` replaces the script's declaration of that name; that is how `syncControlState`, `updateAdMuteWatch`, `nudgePlayerResize` and `scheduleLiveResizeLayout` become call recorders. Keep top-level declarations at two-space indentation, and add a field to the tests' `settings()` / `NON_DEFAULTS` lists when you add a persisted setting. They also check every `UI_TEXT` table against the label contract (0.29.0), the language-free chat-crash state (`chatCrashState`) and the *Go to live* button shape (`liveStatusText`) (0.29.2). Kick's markup, the player and fullscreen are still covered only by the manual tests.
 
 ```bash
 test/run.sh
 ```
 
-There is no CI — don't add GitHub workflows. `test/run.sh` is the gate, run locally before every commit.
+The one gate, run locally before every commit; it must end with `all checks passed`. It syntax-checks the script with macOS's `jsc`, checks that `@version`, `VERSION` and the top CHANGELOG entry agree, runs `test/logic.test.js` against the shipped code, then `test/family-style.js` (family colours, `DESIGN.md` identical across the kick-* repos). Kick's markup, the player and fullscreen are covered only by the manual tests. How the test bundle is built and what the tests cover is in the notes (*Commands*).
 
-- Syntax check (also run by `test/run.sh`): `node --check kick-fullscreen-chat.user.js`. Without Node installed, macOS ships a JavaScript engine that can parse-check without executing (the file is an IIFE, so it must not be *run* to be checked):
-  `/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -e 'try { new Function(readFile("kick-fullscreen-chat.user.js")); print("syntax OK"); } catch (e) { print("SYNTAX ERROR: " + e); }'`
-- No build step — the `.user.js` is shipped as-is.
-
-Useful local checks:
-
-```bash
-sed -n '1,80p' kick-fullscreen-chat.user.js
-wc -l kick-fullscreen-chat.user.js INSTALL.md
-```
+- Keep the script's top-level declarations at two-space indentation; the test bundler depends on it.
+- When you add a persisted setting, add it to the tests' `settings()` / `NON_DEFAULTS` lists.
+- There is no CI — don't add GitHub workflows.
 
 ## Userscript Metadata
 
-The userscript header controls permissions and host access. Keep it valid across all common userscript managers (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat, or other):
+Keep the header valid across all common userscript managers.
 
-- `@match` should remain scoped to `https://kick.com/*` unless the target changes.
-- `@grant none` — this userscript does not need any GM_* APIs. Do not add grants unless a feature actually requires one.
-- `@updateURL` / `@downloadURL` point at the latest GitHub release's attached script, `https://github.com/jakubn11/kick-fullscreen-chat/releases/latest/download/kick-fullscreen-chat.user.js`. Pushing to `main` reaches no one; publishing a release ships it. **Every release must attach the script as exactly `kick-fullscreen-chat.user.js`** — a release without it breaks auto-update until the next one. If the repo moves, update both URLs.
-- Bump `@version` when changing user-facing behavior or DOM logic. The `VERSION` constant near the top of the IIFE must be bumped to the **same** string in the same commit — it is what `KickFullscreenChat.version` reports.
-
-Do not add `Co-Authored-By:` trailers to git commits.
+- `@match` stays scoped to `https://kick.com/*`. `@grant none`: add a grant only if a feature actually requires one.
+- `@updateURL` / `@downloadURL` point at `https://github.com/jakubn11/kick-fullscreen-chat/releases/latest/download/kick-fullscreen-chat.user.js`. Pushing to `main` reaches no one; publishing a release ships it. **Every release must attach the script as exactly `kick-fullscreen-chat.user.js`**, or auto-update breaks until the next one. If the repo moves, update both URLs.
+- `@version` and the `VERSION` constant near the top of the IIFE (what `KickFullscreenChat.version` reports) change together, to the same string, in the same commit.
+- Do not add `Co-Authored-By:` trailers to git commits.
 
 ## Implementation Map
 
-`kick-fullscreen-chat.user.js`, in order. Full write-ups are under the same names in the notes.
-
-- **Boot**: `UI_TEXT` / `kickLang()` / `uiText()`, single-instance guard (a DOM attribute), boot line, recent-errors capture (`recordError()`, `startConsoleErrorCapture()` / `stopConsoleErrorCapture()`).
-- **Constants and selectors**: element ids, `CHAT_WIDTH` and bounds, control SVGs; `VIDEO_WRAPPER_SELECTORS`, `CHAT_SELECTORS`, `STREAMER_INFO_SELECTORS`, `VIEWER_COUNT_SELECTORS`.
-- **Chat discovery**: `pick()`, `findChatByInput()`, `findChat()`. **Kick state**: `setKickDataChat()`.
-- **Styles**: `injectStyles()`.
-- **Split layout**: `enableSideChat()` / `disableSideChat()`; player-layer marking `refreshVideoRoots()` / `refreshVideoFrames()` / `refreshVideoOverlays()`.
-- **Teardown handlers** (capture phase): `onDocClickCapture`, `onDocPointerDownCapture`, `onDocChatToggleClickCapture`; `isKickShowChatBtn` / `isKickHideChatBtn` / `findKickShowChatBtn()`.
-- **Player gestures**: `onFsClick` (resume only), `onFsDblClick` (exit fullscreen), `isVideoSurfaceTarget()`, `canResumeByClick()`, surface cursor.
-- **Controls**: `ensureButton()` builds `#kfc-toggle-wrap` (info, mode, settings, **Chat**) and `#kfc-settings-panel`; `wireControlButton()`; `controlsAcceptActivation()`; `blurOnPointerActivate()`.
-- **Prefs**: `chatWidth`, `chatSide`, `overlayMode` (derived, not persisted), info-overlay prefs, `overlayOpacity`, auto-hide, `openChatAsOverlay`, `restoreChatOnFullscreen`, `messagesOnly`, `idleDelayMs`, `muteAds`, `debugOn`; cross-tab `onSettingsStorage`.
-- **Features**: mute ads (`muteAdVideos()`, a poll), chat-width resize (`applyChatWidth()`, `clampChatWidth()`, drag-to-close), overlay chat mode, info overlay (`mountInfoOverlay()`, popup anchoring, hover relay), idle auto-hide (`setIdle()`), video monitor, popover portal, chat error recovery (`startChatErrorWatcher()`, `checkChatCrash()`).
+The area-by-area map of `kick-fullscreen-chat.user.js` (boot, selectors, chat discovery, styles, split layout, teardown handlers, player gestures, controls, prefs, features) is in the notes (*Implementation Map*); `grep -n '// ──' kick-fullscreen-chat.user.js` lists the section dividers.
 
 Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` inside the fullscreen element. Kick's player nodes stay where they are and are only marked with attributes.
 
@@ -84,10 +56,6 @@ Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` in
 - **Never move an original popover**; clone it (React's portal unmount would throw).
 - Chat crash detection is language-free: `#chatroom-messages` gone from the slot for `CHAT_LIST_GONE_MS`. On a crash, dump recent errors and call `disableSideChat()`.
 - Debugging "the panel opens by itself": log stacks on `DOMTokenList.prototype.toggle` for `kfc-settings-open` before blaming a guard.
-
-## External APIs
-
-None. This userscript does not perform any network requests and does not depend on third-party services. All work is DOM manipulation inside the Kick page.
 
 ## DOM And Routing Notes
 
@@ -125,31 +93,14 @@ When Kick re-mounts the player (quality change, live seek, DVR exit, popstate), 
 
 ## Security
 
-### Rules — always follow these
+The full rules, pre-commit checks and list of existing measures are in the notes (*Security*).
 
-- **Never use `innerHTML`, `outerHTML`, or `insertAdjacentHTML` with untrusted data.** The existing `innerHTML` uses write only the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`) and the literal `<span>Chat</span>`. Any future markup must remain hardcoded — never interpolate DOM text, URL fragments, or user input.
-- **Never use `eval`, `new Function(string)`, `setTimeout(string)`, or `setInterval(string)`.**
-- **Do not introduce network requests** without explicit reason. There are currently no `fetch`, `XMLHttpRequest`, `GM_xmlhttpRequest`, or remote image loads. Adding one would require a `@connect` entry and a security review of the destination.
-- **Persistence is limited to one `localStorage` key (`kfc-settings`)** holding UI preferences. All reads/writes are wrapped in `try/catch` (private mode / disabled storage) and every value — including values arriving from another tab — is validated/clamped by `applySettings()`. Do not store anything else, and never persist untrusted or sensitive data. No cookies.
-- **Do not bypass `suppressObserver`** when mutating `data-chat` from script, or the observer tears down the layout we just enabled (flicker or loops).
-- **Do not remove or weaken the `looksLikePlayer` check** in `onFullscreenChange` — it stops us from injecting the controls into unrelated fullscreen targets.
-
-### Checks — run mentally before every commit
-
-- Does any new code assign untrusted data to `innerHTML` or similar? → Fix it.
-- Does any new code introduce a `fetch` or other remote request? → Add `@connect`, justify the domain, and document it.
-- Does any new code introduce a `localStorage` key beyond `kfc-settings`? → Reconsider; preferences belong in the existing blob, read through `applySettings()`.
-- Does any new code mutate `data-chat` without raising `suppressObserver` first? → Wrap the write.
-- Does any new code use string-based dynamic execution (`eval`, etc.)? → Remove it.
-
-### Existing security measures (do not remove or weaken)
-
-- `looksLikePlayer` check in `onFullscreenChange`.
-- Hardcoded SVG constants as the only `innerHTML` content.
-- `suppressObserver` around our own `data-chat` writes.
-- `isTrusted` checks on control activations and both player gestures — other scripts on the page can't drive our controls, start playback, or exit fullscreen.
-- `@grant none` and zero network calls.
-- `showToast()` (instead of `alert()`) for surfacing errors — avoids stealing focus and breaking fullscreen.
+- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The only markup written is the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`) and the literal `<span>Chat</span>`; never interpolate DOM text, URL fragments or user input.
+- Never use `eval`, `new Function(string)`, or string `setTimeout` / `setInterval`.
+- **No network requests and no third-party services.** Adding one needs a `@connect` entry, a justified and documented domain, and a security review.
+- **Persistence is one `localStorage` key, `kfc-settings`** (UI preferences only). Every access is in `try/catch`; every value, including one from another tab, goes through `applySettings()`. No other keys, no cookies, nothing untrusted or sensitive.
+- Raise `suppressObserver` around every script write to `data-chat`, or the observer tears down the layout just enabled.
+- Never remove or weaken: the `looksLikePlayer` check in `onFullscreenChange`; the `isTrusted` checks on control activations and both player gestures; `@grant none`; `showToast()` instead of `alert()` (which steals focus and breaks fullscreen).
 
 ## UI Design System
 
@@ -187,46 +138,18 @@ Run `test/run.sh` first. Everything else needs fullscreen on live Kick. The full
 
 ## Documentation
 
-Update `INSTALL.md` when installation steps, supported browsers, troubleshooting guidance, or user-visible behavior changes.
-
-`DESIGN.md` is the kick-* family design spec, shared word for word by all five repos: change it in every repo at once (the command is at its top), never in one.
-
-**Troubleshooting rows live in `INSTALL.md` only.** A user-visible bug fix adds one row under **Fixed in a past release** (oldest first, "Update to **x.y.z+** — …"); general diagnostics go under **If something doesn't work**. `README.md` keeps a three-row summary that links there — don't copy rows into it, since two copies drifted apart before.
-
-`GREASYFORK.md` is the Greasy Fork page description, written for people reading the listing: what the script does now, a **Latest changes** section for the newest version, and no installation steps. Keep its features, numbers, permissions and storage keys in step with the code, as for `README.md`.
-
-Keep docs browser-agnostic. When mentioning installation steps, cover the general flow and call out manager-specific differences (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat, or other) where they matter.
-
-Keep this file a map: when a fix needs explaining, put the explanation in the code comment at the site and in `CHANGELOG.md`, and add only the resulting rule here.
+- Update `INSTALL.md` when installation steps, supported browsers, troubleshooting guidance or user-visible behaviour change. **Troubleshooting rows live in `INSTALL.md` only**: a user-visible bug fix adds one row under **Fixed in a past release** (oldest first, "Update to **x.y.z+** — …"); general diagnostics go under **If something doesn't work**. `README.md` keeps a three-row summary that links there; never copy rows into it.
+- `DESIGN.md` is the kick-* family spec, shared word for word by all five repos: change it in every repo at once (the command is at its top), never in one.
+- `GREASYFORK.md` is the Greasy Fork page description: what the script does now, a **Latest changes** section for the newest version, no installation steps. Keep its features, numbers, permissions and storage keys in step with the code, as for `README.md`.
+- Keep docs browser-agnostic; call out manager-specific differences only where they matter.
+- Keep this file a map: a fix's explanation goes in the code comment at the site and in `CHANGELOG.md`; add only the resulting rule here.
 
 ## Before Every Commit
 
-Before committing any change, always:
-
-1. **Run `test/run.sh`** (see **Commands**) — it must end with `all checks passed`.
-2. **Bump `@version`** in the `kick-fullscreen-chat.user.js` metadata header using these rules:
-
-   | Change | Bump | Example |
-   |---|---|---|
-   | New user-facing feature — new toggle, new layout, new keyboard shortcut | **minor** `x.+1.0` | `0.5.x → 0.6.0` |
-   | Bug fix, selector tweak, refactor, internal change | **patch** `x.x.+1` | `0.5.x → 0.5.x+1` |
-   | Breaking change or full rewrite | **major** `+1.0.0` | `0.x.x → 1.0.0` |
-
-   Bump the `VERSION` constant inside the IIFE to the same value — it backs `KickFullscreenChat.version`. Verify both with:
-
-   ```bash
-   grep -n "@version\|const VERSION" kick-fullscreen-chat.user.js
-   ```
-
-3. **Update `CHANGELOG.md`** — add an entry under the new version with a short summary of what changed.
-4. **Update `README.md`** if the change is user-facing: new or removed features, changed behaviour, new keyboard shortcuts, or changes to its short troubleshooting summary (bug-fix rows go in `INSTALL.md` — see **Documentation**). Internal refactors and bug fixes that don't change user-facing behaviour do not require a README update.
-5. **Suggest a GitHub Release** after every commit if any of the following apply — say "this looks like a good point to publish a GitHub Release":
-   - A security fix was made
-   - A user-facing feature was added (new toggle, new layout, new keyboard shortcut)
-   - A bug affecting core functionality was fixed (button missing in fullscreen, split layout broken, chat not rendering)
-
-   Do NOT suggest a release for: docs-only changes, internal refactors, formatting, style tweaks the user won't notice.
-
-   A release is what ships to users. Create it from the `vX.Y.Z` tag, attach `kick-fullscreen-chat.user.js` under exactly that name, and use notes from the `release-notes` skill. Publish it promptly after pushing a version: until then, auto-updating users stay on the previous release. Before tagging, refresh **Latest changes** in `GREASYFORK.md` (the `release-notes` skill does this). Once the [Greasy Fork](https://greasyfork.org/scripts/600115-kick-fullscreen-chat) listing's sync is set up (code from the latest-release URL above, page description from `GREASYFORK.md` on `main`, plus a GitHub webhook), publishing the release updates Greasy Fork too. Until then, upload the same version there by hand — Greasy Fork installs update only from Greasy Fork.
+1. `test/run.sh` passes.
+2. Bump `@version` and `VERSION` together: **minor** for a new user-facing feature (toggle, layout, keyboard shortcut); **patch** for a bug fix, selector tweak, refactor or internal change; **major** for a breaking change or full rewrite.
+3. Add a `CHANGELOG.md` entry for the new version.
+4. Update `README.md` if the change is user-facing (features, behaviour, shortcuts, its troubleshooting summary); not for internal refactors or fixes users won't see.
+5. Say "this looks like a good point to publish a GitHub Release" after a commit with a security fix, a user-facing feature, or a fix to core functionality (button missing in fullscreen, split layout broken, chat not rendering). Not for docs, internal refactors, formatting or unnoticeable style tweaks. How to publish (tag, attached file, `release-notes`, `GREASYFORK.md`, Greasy Fork) is in the notes (*Before Every Commit*).
 
 **Commit when a task is finished** and the checks above pass — one commit per finished task, in this repo's commit-message style. **Push only when the user asks.**

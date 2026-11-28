@@ -26,7 +26,7 @@ When something new is learned (a verification, a root cause, an upstream change)
   - **The click is deliberately one-way** (`canResumeByClick()`): resumes a paused stream, does nothing to a playing one. Don't "restore" Kick's toggle without being asked.
   - **The cursor follows the same two conditions.** `applySurfaceCursor()` runs from `onFsMouseMove` on trusted moves while `active`; `refreshSurfaceCursor()` sets an inline `cursor: pointer !important` on `hoverTarget` only while `isVideoSurfaceTarget` **and** `canResumeByClick()` hold; the video's `play`/`pause` re-run it; `resetSurfaceCursor()` on teardown. A CSS rule on the marked layers doesn't work (inherited cursors lose to Kick's explicit ones, and it painted a hand while playing). `onFsMouseMove()` is also called with no event from many places — hence the `else if (e)`, so those calls don't strip the cursor.
 - **Layout toggle** — `enableSideChat()`, `disableSideChat()`.
-- **Buttons / controls** — `ensureButton()` builds `#kfc-toggle-wrap` (flex row): info toggle (`#kfc-info-btn`), layout-mode toggle (`#kfc-mode-btn`), settings gear (`#kfc-settings-btn`), **Chat** (`#kfc-toggle-btn`), plus `#kfc-settings-panel`. `removeButton()` removes the wrap **and `#kfc-toast` with its fade timer** (0.21.11 — the toast is parented to the fullscreen element and was otherwise stranded in Kick's React subtree). `updateBtnLabel()` (Chat label + disabled state; per-button show/hide is CSS), `syncControlState()` (reflects prefs onto our nodes, CSS vars and panel inputs), `toggleOverlayMode()`, `toggleInfoOverlay()`, `toggleSettingsPanel()`. The panel is a non-modal `role="dialog"` named *Fullscreen Chat* (0.30.2); while it is open `onSettingsKeydown()` (document capture, added and removed by `listenSettingsKeys()` from the toggle and close paths) closes it on Escape, returning focus to the gear when focus was inside, and `familyTrapTab(e, card)` keeps Tab inside it (Tab wraps last → first, Shift+Tab first → last, a Tab from outside lands on the first or last control); the function is word for word the same in the four kick-* scripts with a settings card, so change them together.
+- **Buttons / controls** — `ensureButton()` builds `#kfc-toggle-wrap` (flex row): info toggle (`#kfc-info-btn`), layout-mode toggle (`#kfc-mode-btn`), settings gear (`#kfc-settings-btn`), **Chat** (`#kfc-toggle-btn`), plus `#kfc-settings-panel`. `removeButton()` removes the wrap **and `#kfc-toast` with its fade timer** (0.21.11 — the toast is parented to the fullscreen element and was otherwise stranded in Kick's React subtree). `updateBtnLabel()` (Chat label + disabled state; per-button show/hide is CSS), `syncControlState()` (reflects prefs onto our nodes, CSS vars and panel inputs), `toggleOverlayMode()`, `toggleInfoOverlay()`, `toggleSettingsPanel()`; each control button is bound through `wireControlButton()`. The panel is a non-modal `role="dialog"` named *Fullscreen Chat* (0.30.2); while it is open `onSettingsKeydown()` (document capture, added and removed by `listenSettingsKeys()` from the toggle and close paths) closes it on Escape, returning focus to the gear when focus was inside, and `familyTrapTab(e, card)` keeps Tab inside it (Tab wraps last → first, Shift+Tab first → last, a Tab from outside lands on the first or last control); the function is word for word the same in the four kick-* scripts with a settings card, so change them together.
   - **`wireControlButton(btn, onActivate)`** — all four buttons go through it. It swallows the click from the player, rejects **untrusted** clicks outright (0.21.9 — a script-dispatched click has `detail === 0` and would otherwise pass as a keyboard activation; kick-quality-saver was clicking our gear this way), `blur()`s on `pointerdown` (deferred a task) and on pointer `click` (`if (e.detail)`) while keyboard activations keep focus, then asks `controlsAcceptActivation()`.
   - **Refocus guard — `controlsAcceptActivation({ pointer, consume })`** stops the click that re-activates the window (or a later click with the pointer still parked) from landing on a control. It has **two halves, and both are needed** — don't merge them, and a longer timeout is not a substitute:
     - *Untimed:* `pointerParked`, set in `onWindowLeft`, cleared only by a trusted `pointermove` (window, capture) or a non-mouse `pointerdown`. While set, pointer activations are rejected; the rejected activation consumes it (`consume`) so the retry works. `consume` is **false** for the panel's `pointerdown` check, or the click behind it walks through. Keyboard activations pass `pointer: false`.
@@ -168,3 +168,98 @@ Most visible UI inherits Kick's look by cloning Kick's own nodes (info overlay) 
 - `#kfc-info-overlay` — top-left clone of Kick's channel-info card
 - `#kfc-toast` — neutral error toast
 
+
+## Commands
+
+The long form of **Commands**, moved here word for word (2026-11-28).
+
+
+There is no package manager, build step, or linter. `test/run.sh` is the one entry point for the automated checks: the syntax check below, then `@version` / `VERSION` / top CHANGELOG entry agreeing, then the logic tests, then `test/family-style.js` (shared by all five kick-* repos; only its config block differs) checks that every colour in the script is a family colour or a listed exception with its reason, that `DESIGN.md` matches every sibling repo's copy and names every family colour. It exits non-zero on any failure.
+
+The logic tests (`test/logic.test.js`) call the shipped code: settings validation (`applySettings`), save/load round-trips and the 300ms debounce (`saveSettings`, `loadSettings`, `persistSettings`, `flushSettings`), the cross-tab merge (`onSettingsStorage`), `clampChatWidth`, `getCurrentChannelPath`, `isRecordingPage`, `VIEWER_COUNT_RE`, `QUALITY_OPTION_RE`, `GO_LIVE_RE` and the recent-errors log. `test/run.sh` builds one file from `test/env.js` (a fake page: `localStorage`, a virtual clock, `location`, a stub `document`), every top-level `const` / `let` declaration of the script and the tests, and runs it with jsc. The IIFE's other top-level statements (listeners, boot) are left out, so nothing starts. A top-level `function` in `test/env.js` replaces the script's declaration of that name; that is how `syncControlState`, `updateAdMuteWatch`, `nudgePlayerResize` and `scheduleLiveResizeLayout` become call recorders. Keep top-level declarations at two-space indentation, and add a field to the tests' `settings()` / `NON_DEFAULTS` lists when you add a persisted setting. They also check every `UI_TEXT` table against the label contract (0.29.0), the language-free chat-crash state (`chatCrashState`) and the *Go to live* button shape (`liveStatusText`) (0.29.2). Kick's markup, the player and fullscreen are still covered only by the manual tests.
+
+```bash
+test/run.sh
+```
+
+There is no CI — don't add GitHub workflows. `test/run.sh` is the gate, run locally before every commit.
+
+- Syntax check (also run by `test/run.sh`): `node --check kick-fullscreen-chat.user.js`. Without Node installed, macOS ships a JavaScript engine that can parse-check without executing (the file is an IIFE, so it must not be *run* to be checked):
+  `/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -e 'try { new Function(readFile("kick-fullscreen-chat.user.js")); print("syntax OK"); } catch (e) { print("SYNTAX ERROR: " + e); }'`
+- No build step — the `.user.js` is shipped as-is.
+
+Useful local checks:
+
+```bash
+sed -n '1,80p' kick-fullscreen-chat.user.js
+wc -l kick-fullscreen-chat.user.js INSTALL.md
+```
+
+## Security
+
+The long form of **Security**, moved here word for word (2026-11-28). It includes the pre-commit checks and the list of existing measures.
+
+
+None. This userscript does not perform any network requests and does not depend on third-party services. All work is DOM manipulation inside the Kick page.
+
+
+#### Rules — always follow these
+
+- **Never use `innerHTML`, `outerHTML`, or `insertAdjacentHTML` with untrusted data.** The existing `innerHTML` uses write only the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`) and the literal `<span>Chat</span>`. Any future markup must remain hardcoded — never interpolate DOM text, URL fragments, or user input.
+- **Never use `eval`, `new Function(string)`, `setTimeout(string)`, or `setInterval(string)`.**
+- **Do not introduce network requests** without explicit reason. There are currently no `fetch`, `XMLHttpRequest`, `GM_xmlhttpRequest`, or remote image loads. Adding one would require a `@connect` entry and a security review of the destination.
+- **Persistence is limited to one `localStorage` key (`kfc-settings`)** holding UI preferences. All reads/writes are wrapped in `try/catch` (private mode / disabled storage) and every value — including values arriving from another tab — is validated/clamped by `applySettings()`. Do not store anything else, and never persist untrusted or sensitive data. No cookies.
+- **Do not bypass `suppressObserver`** when mutating `data-chat` from script, or the observer tears down the layout we just enabled (flicker or loops).
+- **Do not remove or weaken the `looksLikePlayer` check** in `onFullscreenChange` — it stops us from injecting the controls into unrelated fullscreen targets.
+
+#### Checks — run mentally before every commit
+
+- Does any new code assign untrusted data to `innerHTML` or similar? → Fix it.
+- Does any new code introduce a `fetch` or other remote request? → Add `@connect`, justify the domain, and document it.
+- Does any new code introduce a `localStorage` key beyond `kfc-settings`? → Reconsider; preferences belong in the existing blob, read through `applySettings()`.
+- Does any new code mutate `data-chat` without raising `suppressObserver` first? → Wrap the write.
+- Does any new code use string-based dynamic execution (`eval`, etc.)? → Remove it.
+
+#### Existing security measures (do not remove or weaken)
+
+- `looksLikePlayer` check in `onFullscreenChange`.
+- Hardcoded SVG constants as the only `innerHTML` content.
+- `suppressObserver` around our own `data-chat` writes.
+- `isTrusted` checks on control activations and both player gestures — other scripts on the page can't drive our controls, start playback, or exit fullscreen.
+- `@grant none` and zero network calls.
+- `showToast()` (instead of `alert()`) for surfacing errors — avoids stealing focus and breaking fullscreen.
+
+## Before Every Commit
+
+The long form of **Before Every Commit**, moved here word for word (2026-11-28): the version table and the release steps.
+
+
+Before committing any change, always:
+
+1. **Run `test/run.sh`** (see **Commands**) — it must end with `all checks passed`.
+2. **Bump `@version`** in the `kick-fullscreen-chat.user.js` metadata header using these rules:
+
+   | Change | Bump | Example |
+   |---|---|---|
+   | New user-facing feature — new toggle, new layout, new keyboard shortcut | **minor** `x.+1.0` | `0.5.x → 0.6.0` |
+   | Bug fix, selector tweak, refactor, internal change | **patch** `x.x.+1` | `0.5.x → 0.5.x+1` |
+   | Breaking change or full rewrite | **major** `+1.0.0` | `0.x.x → 1.0.0` |
+
+   Bump the `VERSION` constant inside the IIFE to the same value — it backs `KickFullscreenChat.version`. Verify both with:
+
+   ```bash
+   grep -n "@version\|const VERSION" kick-fullscreen-chat.user.js
+   ```
+
+3. **Update `CHANGELOG.md`** — add an entry under the new version with a short summary of what changed.
+4. **Update `README.md`** if the change is user-facing: new or removed features, changed behaviour, new keyboard shortcuts, or changes to its short troubleshooting summary (bug-fix rows go in `INSTALL.md` — see **Documentation**). Internal refactors and bug fixes that don't change user-facing behaviour do not require a README update.
+5. **Suggest a GitHub Release** after every commit if any of the following apply — say "this looks like a good point to publish a GitHub Release":
+   - A security fix was made
+   - A user-facing feature was added (new toggle, new layout, new keyboard shortcut)
+   - A bug affecting core functionality was fixed (button missing in fullscreen, split layout broken, chat not rendering)
+
+   Do NOT suggest a release for: docs-only changes, internal refactors, formatting, style tweaks the user won't notice.
+
+   A release is what ships to users. Create it from the `vX.Y.Z` tag, attach `kick-fullscreen-chat.user.js` under exactly that name, and use notes from the `release-notes` skill. Publish it promptly after pushing a version: until then, auto-updating users stay on the previous release. Before tagging, refresh **Latest changes** in `GREASYFORK.md` (the `release-notes` skill does this). Once the [Greasy Fork](https://greasyfork.org/scripts/600115-kick-fullscreen-chat) listing's sync is set up (code from the latest-release URL above, page description from `GREASYFORK.md` on `main`, plus a GitHub webhook), publishing the release updates Greasy Fork too. Until then, upload the same version there by hand — Greasy Fork installs update only from Greasy Fork.
+
+**Commit when a task is finished** and the checks above pass — one commit per finished task, in this repo's commit-message style. **Push only when the user asks.**
