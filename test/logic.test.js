@@ -5,7 +5,7 @@
 // the recent-errors log.
 //
 // What they can't tell you: anything about Kick's real markup, the player, or
-// fullscreen. The manual tests in AGENTS.md still cover those.
+// fullscreen. The manual tests in docs/manual-testing.md still cover those.
 
 const say = typeof print === 'function' ? print : console.log;
 let failures = 0;
