@@ -125,7 +125,7 @@ The video monitor (`startVideoLoadingMonitor`) attaches to whatever `<video>` is
 
 ## UI Design System
 
-The family-wide spec (palette, type, radii, shadows, components, states, motion, layers) is [DESIGN.md](DESIGN.md), word for word the same in every kick-* repo and checked by `test/family-style.js`. Read it before adding or restyling UI. This section keeps only what is specific to this script; where the two disagree, DESIGN.md wins.
+The family-wide spec (palette, type, radii, shadows, components, states, motion, layers) is [DESIGN.md](../DESIGN.md), word for word the same in every kick-* repo and checked by `test/family-style.js`. Read it before adding or restyling UI. This section keeps only what is specific to this script; where the two disagree, DESIGN.md wins.
 
 Most visible UI inherits Kick's look by cloning Kick's own nodes (info overlay) or rendering Kick's chat inside our slot. What the script paints itself is the control cluster (DESIGN.md's floating buttons), the settings panel (the family settings card), the resize divider and the error toast.
 
