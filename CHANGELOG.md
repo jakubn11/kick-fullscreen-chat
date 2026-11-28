@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.1] - 2026-11-28
+
+### Fixed
+- **The emote picker's last tabs were missing in the side chat.** When the picker's tab row holds more tabs than fit (a channel's emote sets, or kick-third-party-emotes' 7TV+ tab), Kick lets the row scroll sideways. In the side chat it couldn't: the rule that stops the emote grid scrolling sideways (0.27.4) also caught the tab row, which Kick builds from the same kind of scroll box. The tabs past the edge were cut off with no way to reach them. The rule now leaves the tab row alone, so it scrolls as in Kick's normal view; the emote grid still doesn't scroll sideways.
+- Checked the selector against a copy of Kick's tab-row structure (the row of tab buttons inside the scroll box): the tab row keeps Kick's sideways scrolling and the emote grid stays clipped. Not yet checked in real fullscreen, logged in.
+
 ## [0.31.0] - 2026-11-28
 
 ### Changed

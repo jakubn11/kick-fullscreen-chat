@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.0
+// @version      0.31.1
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.0';
+  const VERSION = '0.31.1';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -3093,7 +3093,12 @@
       @media (max-width: 63.999rem) {
         .kfc-chat-slot #chat-emotes-picker-panel .grid-cols-8 { --kfc-emote-tile: 2.5rem; }
       }
-      .kfc-chat-slot #chat-emotes-picker-panel .overflow-y-auto {
+      /* Not the tab strip: its scroller is an overflow-y-auto box too, and it
+         needs Kick's overflow-x: auto. Clipped, the last tabs (a channel
+         set, kick-third-party-emotes' 7TV+ tab) sat past the edge with no
+         way to scroll to them. The strip is the scroller whose row holds
+         the data-active tab buttons. */
+      .kfc-chat-slot #chat-emotes-picker-panel .overflow-y-auto:not(:has(> div > button[data-active])) {
         overflow-x: hidden !important;
       }
 
