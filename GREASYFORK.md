@@ -4,9 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.1** — Every emote picker tab is reachable in the side chat
+**0.31.2** — Labels no longer split mid-word, and follow a language change
 
-- **Emote picker tabs** — when the picker's tab row holds more tabs than fit (a channel's emote sets, or kick-third-party-emotes' 7TV+ tab), it scrolls sideways again as in Kick's normal view. The last tabs were cut off with no way to reach them; the emotes themselves still don't scroll sideways.
+- **Words stay whole** — the control buttons, settings panel, toast and streamer-info overlay used to pick up Kick's break-anywhere wrapping and could split a label mid-word when short of room. They now wrap only between words.
+- **Language changes apply at once** — switching Kick's language while in fullscreen now relabels the Chat button, Show more and the settings panel straight away, instead of at the next fullscreen entry.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.1
+// @version      0.31.2
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.1';
+  const VERSION = '0.31.2';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -2141,6 +2141,17 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
+      /* Words stay whole. Kick's panels (chat settings, the emote picker, the
+         chat) set word-break: break-all, which UI mounted inside them inherits,
+         so a label that runs out of room split mid-word ("Načíst d / alší").
+         Reset it on everything this script paints; a word too long for its box
+         on its own still wraps (overflow-wrap) instead of spilling out. :where()
+         keeps it at zero specificity, so a rule below that wraps on purpose
+         wins, and unlayered it still beats Kick's layered utilities. */
+      :where(#${WRAP_ID}, #${WRAP_ID} *, #${SETTINGS_PANEL_ID}, #${SETTINGS_PANEL_ID} *, #${TOAST_ID}, #${TOAST_ID} *, #${INFO_ID}, #${INFO_ID} *, #${BAR_MORE_ID}, #${BAR_MORE_ID} *) {
+        word-break: normal;
+        overflow-wrap: break-word;
+      }
       #${WRAP_ID} {
         position: absolute;
         top: 1.75rem;
@@ -6943,6 +6954,36 @@
     // Leaving fullscreen tears the wrap down; don't leave an arm timer behind.
     cancelControlsArm();
   };
+
+  // The controls are built once per fullscreen entry, in the language <html
+  // lang> names at that moment. Kick changes that attribute without a reload
+  // (its language menu), which left the Chat button, the fold button and the
+  // settings panel in the old language until the next entry. Relabel in
+  // place instead: the panel is rebuilt, since nearly all of it is text, and
+  // focus inside it goes back to the same control; everything else goes
+  // through the sync calls every state change already makes.
+  const relabelControls = () => {
+    if (!document.getElementById(WRAP_ID)) return;
+    const old = document.getElementById(SETTINGS_PANEL_ID);
+    if (old) {
+      const focusables = Array.from(old.querySelectorAll('button, input'));
+      const idx = focusables.indexOf(document.activeElement);
+      const fresh = buildSettingsPanel();
+      old.replaceWith(fresh);
+      if (idx >= 0) fresh.querySelectorAll('button, input')[idx]?.focus();
+    }
+    setChatBarOpen(!!chatSlot && chatSlot.classList.contains('kfc-bar-open'));
+    syncControlState();
+    updateBtnLabel();
+  };
+  let labelledLang = kickLang();
+  new MutationObserver(() => {
+    const lang = kickLang();
+    if (lang === labelledLang) return;
+    labelledLang = lang;
+    log('language changed to', lang || '(none)', '- relabelling');
+    relabelControls();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   // When Kick's own hide-chat button toggles data-chat="false", tear down our layout
   // so the empty chat slot collapses and our "Chat" button reappears.

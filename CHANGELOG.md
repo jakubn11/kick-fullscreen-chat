@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.2] - 2026-11-29
+
+### Fixed
+- **Words no longer split mid-word.** The control buttons, settings panel, toast, stream info overlay and Show more button inherited Kick's `word-break: break-all` from the panels they sit in, so a label short of room broke inside a word (Czech "Načíst d / alší"). They now wrap only between words.
+- **The controls follow a language change.** The Chat button, the Show more button and the settings panel were labelled once, on entering fullscreen, so switching Kick's language mid-fullscreen left them in the old one until the next entry. They now relabel at once; the settings panel stays open, with focus where it was.
+
 ## [0.31.1] - 2026-11-28
 
 ### Fixed
