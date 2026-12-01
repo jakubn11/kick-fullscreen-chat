@@ -4,10 +4,9 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.2** — Labels no longer split mid-word, and follow a language change
+**0.31.3** — Show tags works again
 
-- **Words stay whole** — the control buttons, settings panel, toast and streamer-info overlay used to pick up Kick's break-anywhere wrapping and could split a label mid-word when short of room. They now wrap only between words.
-- **Language changes apply at once** — switching Kick's language while in fullscreen now relabels the Chat button, Show more and the settings panel straight away, instead of at the next fullscreen entry.
+- **Show tags hides the tags again** — turning off **Show tags** in the Stream info settings left the tag pills (e.g. `Czech`) in the fullscreen overlay after Kick changed its channel card. They hide again, and so does Kick's event pill (calendar icon and event name); the category stays.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
