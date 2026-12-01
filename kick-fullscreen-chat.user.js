@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.2
+// @version      0.31.3
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.2';
+  const VERSION = '0.31.3';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -5570,6 +5570,36 @@
     return text.length > 0 && text.length <= 30;
   };
 
+  // Kick's event pill (calendar icon + event name) links to the event page.
+  // It has an icon and can be long, so it fails looksLikeTagPill; the
+  // `/events/` href is the language-free marker (its title is translated).
+  const EVENT_PILL_SEL = 'a[href*="/events/" i]';
+  const isTagLike = (el) => el.matches(EVENT_PILL_SEL) || looksLikeTagPill(el);
+
+  // Marks the tag and event pills after the category `.kfc-info-tag` so the
+  // Show tags setting can hide them, and returns the last node of the run
+  // (where the viewer count goes). Kick puts the pills either straight after
+  // the category link or inside one scroller div after it; the wrapper as a
+  // whole is no pill, so its children are checked one by one.
+  const markTagPills = (categoryLink) => {
+    let last = categoryLink;
+    for (let sib = categoryLink.nextElementSibling; sib; sib = sib.nextElementSibling) {
+      if (sib.querySelector(`button, ${EVENT_PILL_SEL}`)) {
+        const kids = Array.from(sib.children);
+        const pills = kids.filter(isTagLike);
+        if (pills.length === 0) break;
+        pills.forEach((pill) => pill.classList.add('kfc-info-tag'));
+        if (pills.length === kids.length) sib.classList.add('kfc-info-tag');
+      } else if (isTagLike(sib)) {
+        sib.classList.add('kfc-info-tag');
+      } else {
+        break;
+      }
+      last = sib;
+    }
+    return last;
+  };
+
   const transformClonedCard = (cardClone, source) => {
     overlayTwins = new Map();
     // Pair cloned buttons with their originals while the two trees still
@@ -5637,12 +5667,7 @@
       node.style.setProperty('box-shadow', 'none', 'important');
       node.style.setProperty('text-shadow', 'none', 'important');
     }
-    // Kick's tag pills follow the category; marked so the settings can hide them.
-    let lastTag = categoryLink;
-    while (lastTag.nextElementSibling && looksLikeTagPill(lastTag.nextElementSibling)) {
-      lastTag = lastTag.nextElementSibling;
-      lastTag.classList.add('kfc-info-tag');
-    }
+    const lastTag = markTagPills(categoryLink);
     if (infoViewerSource && document.body.contains(infoViewerSource)) {
       const viewerClone = infoViewerSource.cloneNode(true);
       viewerClone.classList.add('kfc-info-viewer-inline');

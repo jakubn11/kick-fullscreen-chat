@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.3] - 2026-12-01
+
+### Fixed
+- **Show tags did nothing.** Turning off **Show tags** in the **Stream info** settings left the tag pills (`Czech`, `Portuguese`) in the fullscreen overlay. Kick now puts the pills inside a scroller after the category link instead of straight after it, sometimes next to an event link with an icon (e.g. *PGL CS2 Major Singapore 2026*). The script only looked at the category link's direct neighbours, and the scroller as a whole doesn't look like a pill, so nothing was marked to hide. It now looks inside that scroller and marks each pill. **Show tags** now also covers Kick's event pill (calendar icon and event name, e.g. *GENK*), recognised by its `/events/` link since its tooltip is translated. The viewer count goes after the scroller, so it again follows the tags instead of sitting between the category and the event link. Checked against Kick's live card on kick.com/gaules (event link + one tag) and kick.com/jefrycz (one tag).
+
 ## [0.31.2] - 2026-11-29
 
 ### Fixed
