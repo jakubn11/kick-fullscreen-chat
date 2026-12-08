@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.3
+// @version      0.31.4
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.3';
+  const VERSION = '0.31.4';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -3726,6 +3726,14 @@
     return coversFullscreen(el) && looksLikePlayerControls(el);
   };
 
+  // Rewriting a marker that is already there is not free: the browser
+  // re-matches every [data-kfc-video-*] rule against the element and the
+  // player under it. The re-mark passes run on every player mutation, so they
+  // only write what is missing.
+  const setMarker = (el, attr) => {
+    if (!el.hasAttribute(attr)) el.setAttribute(attr, '');
+  };
+
   const refreshVideoRoots = (fsEl) => {
     if (!fsEl) return;
     const roots = Array.from(fsEl.children).filter(
@@ -3739,7 +3747,7 @@
     videoRoots.forEach((root) => {
       if (!nextRoots.has(root)) root.removeAttribute(VIDEO_ROOT_ATTR);
     });
-    roots.forEach((root) => root.setAttribute(VIDEO_ROOT_ATTR, ''));
+    roots.forEach((root) => setMarker(root, VIDEO_ROOT_ATTR));
     videoRoots = roots;
     refreshVideoOverlays(fsEl, nextRoots);
     refreshVideoFrames(roots);
@@ -3769,7 +3777,7 @@
     videoOverlays.forEach((overlay) => {
       if (!nextOverlays.has(overlay)) overlay.removeAttribute(VIDEO_OVERLAY_ATTR);
     });
-    overlays.forEach((overlay) => overlay.setAttribute(VIDEO_OVERLAY_ATTR, ''));
+    overlays.forEach((overlay) => setMarker(overlay, VIDEO_OVERLAY_ATTR));
     videoOverlays = overlays;
     refreshVideoStrips(fsEl, roots, nextOverlays);
   };
@@ -3854,14 +3862,14 @@
     videoFrames.forEach((frame) => {
       if (!nextFrames.has(frame)) frame.removeAttribute(VIDEO_FRAME_ATTR);
     });
-    nextFrames.forEach((frame) => frame.setAttribute(VIDEO_FRAME_ATTR, ''));
+    nextFrames.forEach((frame) => setMarker(frame, VIDEO_FRAME_ATTR));
     videoFrames = Array.from(nextFrames);
 
     const nextVideos = new Set(videos);
     markedVideos.forEach((video) => {
       if (!nextVideos.has(video)) video.removeAttribute(VIDEO_EL_ATTR);
     });
-    nextVideos.forEach((video) => video.setAttribute(VIDEO_EL_ATTR, ''));
+    nextVideos.forEach((video) => setMarker(video, VIDEO_EL_ATTR));
     markedVideos = Array.from(nextVideos);
   };
 
@@ -3897,14 +3905,26 @@
       const target = mutation.target;
       return target instanceof Node && !chatSlot?.contains(target);
     };
+    // One follow-up frame and one 150ms timer at a time, however many
+    // mutations arrive. A hidden tab runs no frames, so one frame per mutation
+    // would pile up while the tab stays hidden (a live player mutates every
+    // second or so) and all run at once on return. The timer restarts on each
+    // mutation, so it still lands 150ms after the last one.
+    let followUpFrame = 0;
+    let followUpTimer = 0;
     const refreshSoon = (mutations = []) => {
       if (mutations.length && !mutations.some(isPlayerMutation)) return;
       if (!active || videoRootHost !== fsEl) return;
       refreshVideoRoots(fsEl);
-      requestAnimationFrame(() => {
-        if (active && videoRootHost === fsEl) refreshVideoRoots(fsEl);
-      });
-      setTimeout(() => {
+      if (!followUpFrame) {
+        followUpFrame = requestAnimationFrame(() => {
+          followUpFrame = 0;
+          if (active && videoRootHost === fsEl) refreshVideoRoots(fsEl);
+        });
+      }
+      clearTimeout(followUpTimer);
+      followUpTimer = setTimeout(() => {
+        followUpTimer = 0;
         if (active && videoRootHost === fsEl) refreshVideoRoots(fsEl);
       }, 150);
     };
@@ -4706,6 +4726,8 @@
       if (!bar) return;
       chatBar = bar;
     }
+    // Still no bar (no send button yet, or none at all) — nothing to fold.
+    if (!bar) return;
     ensureChatBarMoreButton(bar);
     fitChatBar();
   };

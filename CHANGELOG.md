@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.4] - 2026-12-08
+
+### Fixed
+- **Less work in fullscreen, especially with the tab in the background.** With the side chat open, every change in Kick's player (the live clock, the viewer count, controls fading) re-marked the player layers three times: at once, on the next frame and 150ms later. Each change queued its own frame. A hidden tab draws no frames, so a stream left in fullscreen behind other windows piled up one queued pass per player change, several hundred within a few minutes, and ran them all on return. Changes now share one queued frame and one 150ms pass, and the markers are written only when missing. Measured on a busy live channel: queued frames stay at 3 instead of growing (268 after two minutes hidden), and the 150ms passes halve. Confirmed to end the lag of a fullscreen stream left running in the background with all kick-* scripts enabled.
+- **No error on every chat message when the chat bar has no send button.** Fullscreen side chat threw a `TypeError` in its chat-bar fold on each chat update while Kick showed no send button (e.g. logged out).
+
 ## [0.31.3] - 2026-12-01
 
 ### Fixed
