@@ -40,6 +40,7 @@ Open any Kick channel and enter fullscreen with the player's fullscreen icon. Th
 | Info toggle | Hides or shows the stream-info overlay |
 | Kick's buttons in the stream info | Work as on Kick's page, without leaving fullscreen |
 | Settings gear | Opens fullscreen settings |
+| "Replying to …" line of a message in the side chat | Opens Kick's thread panel over the video, beside the chat |
 | Kick's **Hide chat** | Closes the side chat and restores the fullscreen video |
 | **Chat** with **Messages only** on | Closes the side chat (Kick's header with **Hide chat** is hidden) |
 
