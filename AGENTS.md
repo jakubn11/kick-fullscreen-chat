@@ -53,7 +53,7 @@ Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` in
 - Resize moves schedule one rAF and never read layout. Drag-to-close fires on `pointerup`, not `pointercancel`.
 - **Every info-overlay source lookup skips our own nodes** (`queryKickNode()`, `isKfcOwnedNode()`); the clone comes first in document order. Popups move with a CSS `translate`, never Kick's `transform`.
 - Idle: the cluster is never clickable while invisible (`.kfc-unarmed` on idle→visible only). `CONTROLS_FADE_MS` matches the opacity transition.
-- **Never move an original popover**; clone it (React's portal unmount would throw).
+- **Never move an original popover**; clone it (React's portal unmount would throw). The reply thread has to stay usable, so only the panel *inside* Kick's box moves (`#kfc-thread`), never the box, and never into the chat slot.
 - Chat crash detection is language-free: `#chatroom-messages` gone from the slot for `CHAT_LIST_GONE_MS`. On a crash, dump recent errors and call `disableSideChat()`.
 - Debugging "the panel opens by itself": log stacks on `DOMTokenList.prototype.toggle` for `kfc-settings-open` before blaming a guard.
 
@@ -110,7 +110,7 @@ The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and ch
 - **`#kfc-toggle-wrap` is shared with kick-quality-saver.** `ensureButton()` re-appends the same wrap and keeps foreign children. Renaming `#kfc-toggle-wrap` / `.kfc-idle` / `.kfc-chat-open`, changing how the wrap moves, or changing control aria-labels breaks kqs. Change both together.
 - The settings panel is the family card (in step with `.kqs-card` and `#kte-panel`), opens with fade + 8px drop (no scale), has no backdrop or blur, and is capped at `76vh` with the family scrollbar. **Check every new row at 720p.**
 - Divider: 2px neutral, green on hover/drag. The toast is the family toast with no green.
-- **No new self-painted tooltips, menus or popovers.** Own UI is limited to the cluster, one panel, the chat slot, the divider, one toast, the info overlay clone, popover clones and **Show more**.
+- **No new self-painted tooltips, menus or popovers.** Own UI is limited to the cluster, one panel, the chat slot, the divider, one toast, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
 
 ## Code Style
 
@@ -134,7 +134,7 @@ Run `test/run.sh` first. Everything else needs fullscreen on live Kick. The full
 - **8–12** divider and drag-to-close, overlay mode, info overlay, dock left, settings persistence and reset
 - **13–17** panel keyboard focus, the refocus guard (repeat 15–16 about ten times)
 - **18–24** narrow chat bar, two copies, with kick-quality-saver, click to resume, exit, wide width in a small window, two tabs
-- **25–31** crash recovery and recent errors, chatter cards, ads, mute ads, messages only, console lines, keyboard in the panel
+- **25–32** crash recovery and recent errors, chatter cards, ads, mute ads, messages only, console lines, keyboard in the panel, reply threads
 
 ## Documentation
 

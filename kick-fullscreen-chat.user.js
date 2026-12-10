@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.4
+// @version      0.31.5
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.4';
+  const VERSION = '0.31.5';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -1376,6 +1376,7 @@
   const SETTINGS_BTN_ID = 'kfc-settings-btn';
   const SETTINGS_PANEL_ID = 'kfc-settings-panel';
   const RESIZE_ID = 'kfc-resize-handle';
+  const THREAD_ID = 'kfc-thread';
   const WRAP_ID = 'kfc-toggle-wrap';
   const TOAST_ID = 'kfc-toast';
   const STYLE_ID = 'kfc-style';
@@ -3289,6 +3290,36 @@
         transition: opacity .12s ease;
       }
 
+      /* Kick's thread panel (see "Reply thread"), at Kick's own size and 8px
+         gap from the chat. The bottom offset is the one Kick uses in theatre
+         mode, where its player controls are under the panel too. Below the
+         divider, the control cluster and Kick's popups, so a chatter card or
+         an emote tooltip opened from the thread shows above it. */
+      #${THREAD_ID} {
+        position: fixed;
+        right: calc(var(--kfc-chat-width, ${CHAT_WIDTH}) + 8px);
+        bottom: 5.75rem;
+        width: min(340px, calc(100vw - var(--kfc-chat-width, ${CHAT_WIDTH}) - 16px));
+        height: min(340px, calc(100vh - 7rem));
+        z-index: 2147483645;
+        pointer-events: auto;
+        transition: opacity .2s ease;
+      }
+      html.kfc-chat-left #${THREAD_ID} {
+        right: auto;
+        left: calc(var(--kfc-chat-width, ${CHAT_WIDTH}) + 8px);
+      }
+      #${THREAD_ID}.kfc-overlay-idle {
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* Copyable like the chat: the player around it is user-select: none. */
+      #${THREAD_ID},
+      #${THREAD_ID} * {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+
       [${POPOVER_CLONE_ATTR}] {
         z-index: 2147483647 !important;
         pointer-events: none !important;
@@ -3661,7 +3692,7 @@
   // higher-tier subs, and the chat can hold video emotes. Treating either as
   // the player made the card a player layer: it was stretched over the whole
   // video area. Every "find the video" lookup goes through these.
-  const NON_PLAYER_VIDEO_HOST_SEL = '#user-identity, .kfc-chat-slot';
+  const NON_PLAYER_VIDEO_HOST_SEL = `#user-identity, .kfc-chat-slot, #${THREAD_ID}`;
   const isPlayerVideo = (video) =>
     video instanceof Element && !video.closest(NON_PLAYER_VIDEO_HOST_SEL);
   const queryPlayerVideo = (root) => {
@@ -3692,6 +3723,7 @@
     el === chatSlot ||
     el.id === WRAP_ID ||
     el.id === TOAST_ID ||
+    el.id === THREAD_ID ||
     el.classList?.contains('kfc-chat-slot');
 
   const coversFullscreen = (el) => {
@@ -4109,7 +4141,7 @@
   // Anything of ours that lives inside the fullscreen element. `isKfcOwnedChild`
   // answers the same question for *direct children* of fsEl; this one answers it
   // for a node at any depth, which is what a hit test or a DOM search needs.
-  const KFC_OWN_UI_SEL = `#${WRAP_ID}, #${SETTINGS_PANEL_ID}, #${INFO_ID}, #${RESIZE_ID}, #${TOAST_ID}`;
+  const KFC_OWN_UI_SEL = `#${WRAP_ID}, #${SETTINGS_PANEL_ID}, #${INFO_ID}, #${RESIZE_ID}, #${TOAST_ID}, #${THREAD_ID}`;
   const isKfcOwnedNode = (el) =>
     el instanceof Element &&
     (!!el.closest(KFC_OWN_UI_SEL) || !!(chatSlot && (el === chatSlot || chatSlot.contains(el))));
@@ -4844,6 +4876,7 @@
     // Adopt Kick's body-portaled popovers (emote-name tooltips, etc.) into
     // fsEl so they remain visible while in fullscreen.
     startPopoverPortal(fsEl);
+    startThreadWatcher(fsEl);
     // Watch for Kick's chat error boundary fallback so the user isn't stuck
     // having to reload the page when Kick's chat subtree throws.
     startChatErrorWatcher(fsEl);
@@ -4877,6 +4910,7 @@
     unbindChatBar();
     stopVideoRootObserver();
     stopPopoverPortal();
+    stopThreadWatcher();
     if (videoEl) {
       videoEl.removeEventListener('emptied', onVideoEmptied);
       videoEl.removeEventListener('loadstart', onVideoLoadStart);
@@ -5307,6 +5341,108 @@
     });
     popoverClones.clear();
     popoverPortalHost = null;
+  };
+
+  // ── Reply thread ───────────────────────────────────────────────────────
+  // Clicking the "Replying to …" line of a message opens Kick's thread panel.
+  // It is neither a portal nor part of the chat node we move: Kick mounts it
+  // in the chat column, beside the wrapper the chat came from, so it opened on
+  // the page behind the fullscreen player.
+  //
+  // It has to keep working (close button, scrolling, names), so a clone won't
+  // do. Kick's box itself must not move: React removes it from the column when
+  // the thread closes, and would throw on a moved node. Only the panel inside
+  // the box moves, into a host of ours. React never removes the panel by
+  // itself: closing a thread, or opening another, drops the whole box.
+  let threadObserver = null;
+  let threadHost = null;
+  let threadBox = null; // Kick's box, left in the column
+  let threadPanel = null; // the box's only child, shown in threadHost
+  let threadShown = new WeakSet(); // boxes that have had their turn
+
+  // The main chat is in our slot, so a message list left in the column is a
+  // thread's. Ids and structure only: the panel's title is translated.
+  const findThreadBoxes = (column, chatParent) =>
+    Array.from(column.children).filter(
+      (box) =>
+        box !== chatParent &&
+        box.childElementCount === 1 &&
+        !!box.querySelector('#chatroom-messages') &&
+        !queryPlayerVideo(box)
+    );
+
+  // Kick keeps a closing box in the column until it has faded out, so two can
+  // be there at once. The one not shown yet is the one just opened.
+  const pickThreadBox = (boxes, current, shown) =>
+    boxes.filter((box) => !shown.has(box)).pop() || current || boxes[boxes.length - 1] || null;
+
+  // Moving a node resets the scroll position of the list inside it.
+  const moveThreadPanel = (panel, parent) => {
+    const list = panel.querySelector('#chatroom-messages');
+    const top = list ? list.scrollTop : 0;
+    parent.appendChild(panel);
+    if (list) list.scrollTop = top;
+  };
+
+  // Kick slides the box in from below and, on close, back out before removing
+  // it, through its inline transform. The panel is no longer in there, so the
+  // host copies it; otherwise a closed thread stays put until the box is gone.
+  const followThreadSlide = () => {
+    const slide = threadBox.style.transform;
+    if (threadHost.style.transform !== slide) threadHost.style.transform = slide;
+  };
+
+  const releaseThread = () => {
+    // Back into its box even when Kick has already dropped the box, so the
+    // two go away together.
+    if (threadBox && threadPanel) moveThreadPanel(threadPanel, threadBox);
+    threadHost?.remove();
+    threadHost = null;
+    threadBox = null;
+    threadPanel = null;
+  };
+
+  const syncThread = (fsEl, column, chatParent) => {
+    if (threadBox && !column.contains(threadBox)) releaseThread();
+    const next = pickThreadBox(findThreadBoxes(column, chatParent), threadBox, threadShown);
+    if (!next) return;
+    if (next === threadBox) {
+      followThreadSlide();
+      return;
+    }
+    releaseThread();
+    threadShown.add(next);
+    threadBox = next;
+    threadPanel = next.firstElementChild;
+    threadHost = document.createElement('div');
+    threadHost.id = THREAD_ID;
+    // In fsEl, not in the chat slot: the slot clips, and the crash check
+    // there looks for #chatroom-messages, which the panel has one of too.
+    fsEl.appendChild(threadHost);
+    moveThreadPanel(threadPanel, threadHost);
+    followThreadSlide();
+    threadObserver?.observe(next, { attributes: true, attributeFilter: ['style'] });
+    log('showing the reply thread in fullscreen');
+  };
+
+  const startThreadWatcher = (fsEl) => {
+    stopThreadWatcher();
+    const chatParent = savedChatParent;
+    const column = chatParent?.parentElement;
+    if (!column || column.contains(fsEl)) return;
+    const sync = () => syncThread(fsEl, column, chatParent);
+    threadObserver = new MutationObserver(sync);
+    // subtree, in case the list mounts after its box. Cheap: the chat itself
+    // is out of the column while this runs.
+    threadObserver.observe(column, { childList: true, subtree: true });
+    sync();
+  };
+
+  const stopThreadWatcher = () => {
+    threadObserver?.disconnect();
+    threadObserver = null;
+    releaseThread();
+    threadShown = new WeakSet();
   };
 
   // First match for `selector` that isn't one of our own nodes. The info
@@ -6580,6 +6716,7 @@
       chatSlot.classList.toggle('kfc-messages-only', messagesOnly);
       chatSlot.classList.toggle('kfc-overlay-idle', overlayIdle);
       if (resizeHandle) resizeHandle.classList.toggle('kfc-overlay-idle', overlayIdle);
+      if (threadHost) threadHost.classList.toggle('kfc-overlay-idle', overlayIdle);
     } else if (resizeHandle) {
       resizeHandle.classList.remove('kfc-overlay-idle');
     }

@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.5] - 2026-12-10
+
+### Fixed
+- **Reply threads open in fullscreen.** With the side chat open, clicking the "Replying to …" line of a message did nothing visible: Kick opens its **Thread** panel next to the chat's place on the page, outside the chat the script moves into the player, so it sat behind the fullscreen video. The panel now opens over the video beside the chat, on the chat's inner side when docked left, and hides with an idle overlay chat. It is Kick's own panel, so closing it, scrolling it and clicking names in it work. Only the panel's content is moved; Kick's box around it, which React removes when the thread closes, stays where it is. Checked with the new code on a live channel, with the player stretched over the page in place of real fullscreen: opening, closing, switching between threads and closing the side chat with a thread open, with no page errors.
+
 ## [0.31.4] - 2026-12-08
 
 ### Fixed

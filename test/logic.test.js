@@ -432,6 +432,40 @@ check('recordError never throws', recordThrew, false);
   resetChatCrashState();
 }
 
+// ── reply thread (0.31.5) ──────────────────────────────────────────────────
+
+{
+  const box = (hasList, children = 1) => ({
+    childElementCount: children,
+    querySelector: (sel) => (sel === '#chatroom-messages' && hasList ? {} : null),
+    querySelectorAll: () => [],
+  });
+  const chatParent = box(true);
+  const thread = box(true);
+  const emptied = box(false, 0);
+  const other = box(false);
+  check('only a box with a message list is a thread, never the chat\'s own wrapper',
+    findThreadBoxes({ children: [thread, emptied, other, chatParent] }, chatParent).map((b) => b === thread), [true]);
+
+  const a = { name: 'a' };
+  const b = { name: 'b' };
+  const picked = (...args) => pickThreadBox(...args)?.name ?? null;
+  check('no thread open', picked([], null, new Set()), null);
+  check('a thread opens', picked([a], null, new Set()), 'a');
+  check('the open thread stays (its box is empty while shown)', picked([], a, new Set([a])), 'a');
+  check('another thread replaces it', picked([b], a, new Set([a])), 'b');
+  check('a box still sliding out does not come back', picked([a], b, new Set([a, b])), 'b');
+  check('order in the column does not matter', picked([b, a], null, new Set([a])), 'b');
+  check('reopened while sliding out: Kick reuses the box', picked([a], null, new Set([a, b])), 'a');
+
+  threadBox = { style: { transform: 'translateY(100vh)' } };
+  threadHost = { style: { transform: '' } };
+  followThreadSlide();
+  check('the panel slides with Kick\'s box', threadHost.style.transform, 'translateY(100vh)');
+  threadBox = null;
+  threadHost = null;
+}
+
 // ── "Go to live", in any language (0.29.2) ─────────────────────────────────
 
 {

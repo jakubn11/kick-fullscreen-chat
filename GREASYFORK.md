@@ -4,10 +4,9 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.4** — No more lag in the background
+**0.31.5** — Reply threads in fullscreen
 
-- **Fullscreen stays smooth in the background** — a stream left in fullscreen with the side chat open could start lagging after a while once the tab was behind other windows. The script queued work for every change in Kick's player while the tab was hidden; now that work is shared, so nothing piles up.
-- **No error on every chat message without a send button** — the side chat's chat-bar fold no longer throws on each chat update when Kick shows no send button (e.g. logged out).
+- **Reply threads open in fullscreen** — clicking the "Replying to …" line of a message in the side chat now shows Kick's **Thread** panel over the video, beside the chat. It used to open behind the fullscreen player.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
