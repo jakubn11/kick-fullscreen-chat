@@ -4,9 +4,12 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.6** — A chat message can no longer close the side chat
+**0.31.7** — The stream title is no longer a link; side chat opens when fullscreen starts early
 
-- **Side chat stays open** — a viewer writing the text of Kick's error screen ("We are sorry, but something went wrong") in chat used to close the side chat for everyone using the script. The script now reads that text only when Kick's chat has really crashed.
+- **Stream title** — clicking the title in the fullscreen stream info, or selecting its text, left fullscreen and opened the channel page. Only the avatar and the channel name are links now.
+- **Open chat on fullscreen** — entering fullscreen while the stream was still loading could leave the side chat closed, with **Chat** doing nothing for a few seconds. It now opens once the player has loaded.
+- **Stream info keeps updating** — if Kick takes its channel card away and puts a new one back a moment later, the overlay follows the new card instead of staying on the old copy.
+- **Screen readers** announce the script's messages.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

@@ -81,7 +81,7 @@ Full notes (measurements, version history, each CSS rule's reason) are in the no
 - The emote picker's `overflow-x: hidden` (for the grid's hover star) skips the tab strip, which is an `overflow-y-auto` box too and must keep scrolling sideways.
 - Fading Kick's controls is opacity only, no layout changes.
 - The search and observer are scoped to `videoRoots`, not `fsEl`.
-- Nothing in the info overlay is clickable while `.kfc-idle` or `.kfc-unarmed`. The stream title is an `<h2>` (`STREAM_TITLE_SEL`).
+- Nothing in the info overlay is clickable while `.kfc-idle` or `.kfc-unarmed`. The stream title is an `<h2>` (`STREAM_TITLE_SEL`): find the channel name with `PROFILE_NAME_SEL`, never a bare `h1, h2, h3`.
 
 ## Reload-Resilience Notes
 
@@ -89,7 +89,7 @@ When Kick re-mounts the player (quality change, live seek, DVR exit, popstate), 
 
 - Capture-phase handlers tear the layout down **synchronously, before Kick's onClick**, on quality items, the seekbar and **Go to live** (`isGoLiveClick()`, language-free). The seekbar is skipped on VOD and clip pages, where seeking doesn't re-mount.
 - The video monitor clears `videoReloading` only for a genuinely new element.
-- `enableSideChat()` bails without a `<video>` and defers (`pendingVideoEl`, 10 s) while reloading or `readyState < 2`.
+- `enableSideChat()` bails without a `<video>` and defers (`pendingVideoEl`, 10 s) while reloading or `readyState < 2`. The grace callback that clears `videoReloading` must call `retryPendingEnable()`: the deferred enable's own events fire before the flag clears.
 
 ## Security
 
@@ -134,7 +134,7 @@ Run `test/run.sh` first. Everything else needs fullscreen on live Kick. The full
 - **8–12** divider and drag-to-close, overlay mode, info overlay, dock left, settings persistence and reset
 - **13–17** panel keyboard focus, the refocus guard (repeat 15–16 about ten times)
 - **18–24** narrow chat bar, two copies, with kick-quality-saver, click to resume, exit, wide width in a small window, two tabs
-- **25–32** crash recovery and recent errors, chatter cards, ads, mute ads, messages only, console lines, keyboard in the panel, reply threads
+- **25–33** crash recovery and recent errors, chatter cards, ads, mute ads, messages only, console lines, keyboard in the panel, reply threads, fullscreen entered before the video loads
 
 ## Documentation
 

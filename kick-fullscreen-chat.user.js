@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.6
+// @version      0.31.7
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.6';
+  const VERSION = '0.31.7';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -1565,6 +1565,14 @@
   // Kick's stream title. It is an <h2>, so the styling meant for the channel
   // name — which matches headings — has to leave it out by name.
   const STREAM_TITLE_SEL = '[data-testid="livestream-title"]';
+  // What marks the channel name in Kick's card: a heading, or a name-shaped
+  // class. Never the title, a heading too: wired as a profile link, a click on
+  // it (the end of a text selection included) would leave fullscreen for the
+  // channel page. Each part carries its own :not(), so the list needs no :is().
+  const PROFILE_NAME_SEL = [
+    'h1', 'h2', 'h3',
+    '[class*="username" i]', '[class*="streamer-name" i]', '[class*="channel-name" i]',
+  ].map((part) => `${part}:not(${STREAM_TITLE_SEL})`).join(', ');
   // Kick's follow / subscribe buttons. They sit in a column beside the
   // channel card rather than inside it; the card search widens to the parent
   // holding both when it finds them, so the overlay carries Kick's actions.
@@ -2064,6 +2072,8 @@
     if (!toast) {
       toast = document.createElement('div');
       toast.id = TOAST_ID;
+      // Screen readers announce a status region's new text.
+      toast.setAttribute('role', 'status');
     }
     toast.textContent = message;
     const host = document.fullscreenElement || document.webkitFullscreenElement || document.body;
@@ -3685,6 +3695,21 @@
     pendingOnReady = null;
     pendingTimeoutId = 0;
   };
+  // The deferred enable's own retry runs on loadeddata / canplay, and during a
+  // reload those come before the grace delay has cleared videoReloading: the
+  // retry defers again and no further event follows. So the grace callback
+  // runs this once it has cleared the flag, the first moment a Chat click
+  // would be let through.
+  const retryPendingEnable = (fs) => {
+    if (!pendingVideoEl) return;
+    clearPendingEnable();
+    if (active) return;
+    try {
+      enableSideChat(fs);
+    } catch (err) {
+      log('deferred enable failed:', err);
+    }
+  };
 
   // Not every <video> in the fullscreen element is the stream. A chatter's user
   // card (`#user-identity`, opened by clicking a name in chat) plays a looping
@@ -5049,6 +5074,7 @@
         videoReloading = false;
         updateBtnLabel();
         log('grace expired, button enabled');
+        retryPendingEnable(fs);
       }, VIDEO_READY_GRACE_MS);
     };
     // loadstart/emptied also fire when Kick remounts/reloads the player, so
@@ -5673,7 +5699,7 @@
       if (normalizePath(link.getAttribute('href')) === profilePath) return link;
     }
     const nameOrAvatar = infoOverlaySource.querySelector(
-      'h1, h2, h3, [class*="username" i], [class*="streamer-name" i], [class*="channel-name" i], img, picture, [class*="avatar" i]'
+      `${PROFILE_NAME_SEL}, img, picture, [class*="avatar" i]`
     );
     return nameOrAvatar?.closest('button, a[href]') || null;
   };
@@ -5696,11 +5722,7 @@
       clickNativeOrNavigate(findNativeProfileTarget(), profileUrl);
     };
 
-    const candidates = new Set([
-      ...cardClone.querySelectorAll(
-        'h1, h2, h3, [class*="username" i], [class*="streamer-name" i], [class*="channel-name" i]'
-      ),
-    ]);
+    const candidates = new Set(cardClone.querySelectorAll(PROFILE_NAME_SEL));
     const avatar = cardClone.querySelector('img, picture, [class*="avatar" i]');
     if (avatar) candidates.add(avatar);
     for (const candidate of candidates) {
@@ -5907,12 +5929,32 @@
   // re-runs the relevant finder and re-attaches its sync observer. The
   // viewer source is only refound if we had one originally — if no viewer
   // badge was present at mount time, we don't keep searching (cheap-out).
+  //
+  // The new card need not be there in the frame the old one leaves (one that
+  // waits for data comes later). With nothing to re-attach to, the card is
+  // marked missing and looked for again every INFO_SOURCE_RETRY_MS until it
+  // turns up; the overlay keeps its last clone meanwhile. A timer, not the
+  // body observer: that one would run the search on every frame the page
+  // changes. The viewer badge gets one more look when the card comes back
+  // and is not polled for (its text fallback reads the whole page).
+  const INFO_SOURCE_RETRY_MS = 1000;
+  let infoSourceMissing = false;
+  let infoViewerMissing = false;
+  let infoSourceRetryTimer = 0;
+  const scheduleInfoSourceRetry = () => {
+    if (infoSourceRetryTimer) return;
+    infoSourceRetryTimer = setTimeout(() => {
+      infoSourceRetryTimer = 0;
+      if (infoOverlay && infoSourceMissing) refindInfoSources();
+    }, INFO_SOURCE_RETRY_MS);
+  };
   const refindInfoSources = () => {
     if (!infoOverlay) return;
     let changed = false;
+    let sourceBack = false;
     if (
-      infoOverlaySource &&
-      !document.body.contains(infoOverlaySource)
+      infoSourceMissing ||
+      (infoOverlaySource && !document.body.contains(infoOverlaySource))
     ) {
       const newSource = findStreamerInfoSource();
       if (newSource && newSource !== infoOverlaySource) {
@@ -5925,18 +5967,21 @@
           characterData: true,
         });
         log('refindInfoSources: re-attached to streamer source');
+        sourceBack = infoSourceMissing;
+        infoSourceMissing = false;
         changed = true;
-      } else if (!newSource) {
+      } else if (!newSource && !infoSourceMissing) {
         if (infoOverlayObserver) infoOverlayObserver.disconnect();
         infoOverlayObserver = null;
         infoOverlaySource = null;
-        log('refindInfoSources: streamer source lost, no replacement');
+        infoSourceMissing = true;
+        log('refindInfoSources: streamer source lost, no replacement yet');
         changed = true;
       }
     }
     if (
-      infoViewerSource &&
-      !document.body.contains(infoViewerSource)
+      (sourceBack && infoViewerMissing) ||
+      (infoViewerSource && !document.body.contains(infoViewerSource))
     ) {
       const newViewer = findViewerCountSource();
       if (newViewer && newViewer !== infoViewerSource) {
@@ -5951,15 +5996,18 @@
           attributeFilter: ['style', 'class'],
         });
         log('refindInfoSources: re-attached to viewer source');
+        infoViewerMissing = false;
         changed = true;
-      } else if (!newViewer) {
+      } else if (!newViewer && !infoViewerMissing) {
         if (infoViewerObserver) infoViewerObserver.disconnect();
         infoViewerObserver = null;
         infoViewerSource = null;
+        infoViewerMissing = true;
         log('refindInfoSources: viewer source lost, no replacement');
         changed = true;
       }
     }
+    if (infoSourceMissing) scheduleInfoSourceRetry();
     if (changed) scheduleInfoReclone();
   };
 
@@ -5988,6 +6036,10 @@
       infoBodyObserver = null;
     }
     infoBodyCheckPending = false;
+    clearTimeout(infoSourceRetryTimer);
+    infoSourceRetryTimer = 0;
+    infoSourceMissing = false;
+    infoViewerMissing = false;
   };
 
   // The overlay's show/hide preferences live on its wrapper, not the card

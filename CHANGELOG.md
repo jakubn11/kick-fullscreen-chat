@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.7] - 2026-12-12
+
+### Fixed
+- **Clicking the stream title no longer leaves fullscreen.** In the stream-info overlay the avatar and the channel name are links to the channel page. The script found the name by looking for headings, and Kick's stream title is a heading too, so the title became a link as well: a click on it, or the click that ends selecting its text, left fullscreen and opened the channel page. The title is now left out, by the same marker the name's styling already skips it with. The avatar and the name still link to the channel.
+- **Side chat opens when fullscreen is entered before the video has loaded.** With **Open chat on fullscreen** on, entering fullscreen while the player was still starting the stream could leave the chat closed, and **Chat** then did nothing for up to 10 seconds. The script waits for the video before it changes the layout and tries again when the video reports ready. At that moment it still treated the player as reloading, for another 750ms, so it went back to waiting for an event that had already passed. The waiting open now runs when those 750ms end, the first moment a click on **Chat** would be accepted. Nothing that guards against Kick's 404 page changed: the chat still closes before a quality change, a live seek or **Go to live**, **Chat** stays disabled through the reload, and a reload with nothing waiting opens nothing.
+- **The stream info no longer stays stuck when Kick puts its channel card back late.** When Kick removes the channel card the overlay copies, the script looks for the new one on the next frame. If there was none yet, it stopped looking: the overlay kept its last copy, with buttons that did nothing, until fullscreen was left. It now looks again once a second until the card is back, and picks the viewer count up with it. The search stops as soon as the card is found, and when fullscreen ends.
+- **Screen readers announce the script's messages** (*chat panel not found*, *Kick chat errored*). The toast is now a status region (`role="status"`), as the family design spec requires.
+
+All four were found by reading the code, not reproduced on live Kick. Each is covered by new logic tests that fail on 0.31.6; those run against a stand-in page, so Kick's real markup and timing still need the manual checks (steps 10 and 33 in `docs/manual-testing.md`). Whether Kick ever puts the card back a frame or more late is not known: the code allowed for it and then gave up.
+
 ## [0.31.6] - 2026-12-12
 
 ### Fixed

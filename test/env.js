@@ -33,6 +33,20 @@ var document = {
 
 class MutationObserver { observe() {} disconnect() {} }
 
+// The script asks `x instanceof Element` before it trusts a node. A test's
+// stand-in that has to pass (the stream's <video>) is made from this class;
+// plain objects stay "not an element", which is all the other tests need.
+class Element {}
+var CSS = { escape: (s) => String(s) };
+// Enough of URL for the script's own-origin links: an absolute URL, or a path
+// on `base`.
+class URL {
+  constructor(href, base) {
+    this.href = /^https?:\/\//.test(href) ? String(href) : String(base || '') + href;
+    this.pathname = this.href.replace(/^https?:\/\/[^/]*/, '').replace(/[?#].*$/, '') || '/';
+  }
+}
+
 var console = {
   log: () => {},
   warn: () => {},
@@ -70,6 +84,15 @@ function advance(ms) {
   const due = timers.filter((t) => t.at <= clock).sort((a, b) => a.at - b.at || a.id - b.id);
   timers = timers.filter((t) => t.at > clock);
   due.forEach((t) => t.fn());
+}
+
+// Animation frames: queued, and run only when a test calls runFrames().
+var frames = [];
+function requestAnimationFrame(fn) { frames.push(fn); return frames.length; }
+function runFrames() {
+  const due = frames;
+  frames = [];
+  due.forEach((fn) => fn());
 }
 
 // ── stand-ins for the script's page-touching functions ─────────────────────

@@ -546,6 +546,279 @@ check('recordError never throws', recordThrew, false);
   document.getElementById = savedGet;
 }
 
+// ── stream info: the title is not a profile link (0.31.7) ──────────────────
+
+{
+  // A stand-in for querySelectorAll over a flat list of nodes. It knows only
+  // the shapes these selectors use — a comma list of `tag`, `[attr]`,
+  // `[attr="v"]`, `[attr*="v" i]` and `:not([attr="v"])` — and throws on any
+  // other, so a selector it can't judge fails the run instead of passing.
+  const attrMatches = (node, token) => {
+    const m = /^\[([\w-]+)(?:(\*?=)"([^"]*)"(\s+i)?)?\]$/.exec(token);
+    if (!m) throw new Error(`attribute shape the stand-in does not know: ${token}`);
+    const got = node.attrs[m[1]];
+    if (got == null) return false;
+    if (!m[2]) return true;
+    const a = m[4] ? got.toLowerCase() : got;
+    const b = m[4] ? m[3].toLowerCase() : m[3];
+    return m[2] === '=' ? a === b : a.includes(b);
+  };
+  const partMatches = (node, part) => {
+    let rest = part.trim();
+    const tag = /^[a-z][a-z0-9]*/i.exec(rest);
+    if (tag) {
+      if (node.tagName.toLowerCase() !== tag[0].toLowerCase()) return false;
+      rest = rest.slice(tag[0].length);
+    }
+    while (rest) {
+      const not = /^:not\((\[[^\]]+\])\)/.exec(rest);
+      const attr = not ? null : /^\[[^\]]+\]/.exec(rest);
+      if (not) {
+        if (attrMatches(node, not[1])) return false;
+      } else if (attr) {
+        if (!attrMatches(node, attr[0])) return false;
+      } else {
+        throw new Error(`selector shape the stand-in does not know: ${part}`);
+      }
+      rest = rest.slice((not || attr)[0].length);
+    }
+    return true;
+  };
+  const node = (tag, attrs = {}, within = null) => ({
+    tagName: tag.toUpperCase(),
+    attrs,
+    listens: [],
+    dataset: {},
+    style: { setProperty() {} },
+    closest: () => within,
+    setAttribute(name, value) { this.attrs[name] = value; },
+    addEventListener(type) { this.listens.push(type); },
+  });
+  const card = (nodes) => ({
+    querySelectorAll: (sel) => nodes.filter((n) => sel.split(',').some((part) => partMatches(n, part))),
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+  });
+  const TITLE = { 'data-testid': 'livestream-title' };
+
+  const avatar = node('img');
+  const name = node('h1');
+  const title = node('h2', Object.assign({}, TITLE));
+  const classedTitle = node('h2', Object.assign({ class: 'channel-name-ish' }, TITLE));
+  const otherHeading = node('h2');
+  const classedName = node('span', { class: 'Channel-Name_abc' });
+  const plain = node('span', { class: 'text-sm' });
+  makeProfileAffordancesClickable(card([avatar, name, title, classedTitle, otherHeading, classedName, plain]));
+  check('the avatar, the name heading and name-shaped classes are profile links',
+    [avatar, name, otherHeading, classedName].map((n) => [n.attrs.role, n.listens]),
+    Array(4).fill(['link', ['click', 'keydown']]));
+  check('the stream title is not a profile link, whatever its class',
+    [title, classedTitle].map((n) => [n.attrs.role || null, n.attrs.tabindex || null, n.listens]),
+    Array(2).fill([null, null, []]));
+  check('nor is unrelated text', [plain.attrs.role || null, plain.listens], [null, []]);
+
+  // The original a profile click is relayed to: the name's own link, not
+  // whatever wraps the title that comes before it in the card.
+  const nameLink = { link: 'name' };
+  infoOverlaySource = card([
+    node('h2', Object.assign({}, TITLE), { link: 'title' }),
+    node('h1', {}, nameLink),
+  ]);
+  check('the native profile target is found from the name, past the title',
+    findNativeProfileTarget(), nameLink);
+  infoOverlaySource = null;
+}
+
+// ── the toast, and an enable deferred across a reload (0.31.7) ─────────────
+
+{
+  const made = [];
+  const savedGet = document.getElementById;
+  document.getElementById = (id) => made.find((n) => n.id === id && n.parentNode) || null;
+  document.createElement = (tag) => {
+    const classes = new Set();
+    const n = {
+      tagName: tag.toUpperCase(),
+      attrs: {},
+      setAttribute(name, value) { this.attrs[name] = value; },
+      classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
+    };
+    made.push(n);
+    return n;
+  };
+  const host = () => ({ appendChild(n) { n.parentNode = this; } });
+  document.body = host();
+
+  showToast('first');
+  showToast('second');
+  check('one toast node, reused', made.length, 1);
+  check('the toast is a status region with the latest text',
+    [made[0].attrs.role, made[0].textContent, made[0].parentNode === document.body], ['status', 'second', true]);
+  runFrames();
+  check('the toast shows, then fades after 4s', made[0].classList.contains('kfc-toast-show'), true);
+  advance(4000);
+  check('the toast faded', made[0].classList.contains('kfc-toast-show'), false);
+  made[0].textContent = '';
+
+  // The stream's <video>, with the listeners the script puts on it. fire()
+  // calls the ones present when the event starts, as a real dispatch does.
+  const video = Object.assign(new Element(), {
+    readyState: 0,
+    listeners: {},
+    closest: () => null,
+    addEventListener(type, fn) {
+      this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn).concat(fn);
+    },
+    removeEventListener(type, fn) {
+      this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn);
+    },
+    fire(type) { (this.listeners[type] || []).slice().forEach((fn) => fn()); },
+  });
+  const fs = Object.assign(host(), { querySelectorAll: (sel) => (sel === 'video' ? [video] : []) });
+  document.fullscreenElement = fs;
+  // The fake page has no chat, so an enable that gets past the video checks
+  // ends at the "chat panel not found" toast: that is how these tests see it.
+  const enableRan = () => made[0].textContent === UI_TEXT.en.chatNotFound;
+  const state = () => [pendingVideoEl === video, videoReloading, enableRan()];
+
+  // Fullscreen entered before the player has a source, with auto-open on.
+  startVideoLoadingMonitor(fs);
+  enableSideChat(fs);
+  check('no source yet: the enable waits for the video', state(), [true, false, false]);
+  video.fire('loadstart');
+  video.readyState = 4;
+  video.fire('loadeddata');
+  video.fire('canplay');
+  check('ready, but inside the grace delay: still waiting', state(), [true, true, false]);
+  advance(VIDEO_READY_GRACE_MS - 1);
+  check('not a moment before the grace delay ends', state(), [true, true, false]);
+  advance(1);
+  check('the grace delay ends: the waiting enable runs', state(), [false, false, true]);
+  made[0].textContent = '';
+  enableSideChat(fs);
+  check('a Chat click right afterwards is not swallowed by a stale wait', enableRan(), true);
+  made[0].textContent = '';
+  advance(10000);
+  check('and nothing runs a second time', state(), [false, false, false]);
+
+  // The protection this must not weaken: a reload with nothing waiting (side
+  // chat torn down for a quality change) opens nothing by itself.
+  video.fire('loadstart');
+  video.fire('canplay');
+  advance(VIDEO_READY_GRACE_MS);
+  check('a reload with nothing waiting opens nothing', state(), [false, false, false]);
+
+  // A video that stopped being ready by the end of the grace delay.
+  video.readyState = 0;
+  enableSideChat(fs);
+  video.fire('loadstart');
+  video.readyState = 4;
+  video.fire('canplay');
+  video.readyState = 1;
+  advance(VIDEO_READY_GRACE_MS);
+  check('not ready when the grace delay ends: keeps waiting, flag stays up', state(), [true, true, false]);
+  video.readyState = 4;
+  video.fire('canplay');
+  advance(VIDEO_READY_GRACE_MS);
+  check('ready the next time round: runs', state(), [false, false, true]);
+
+  // A second start while the layout is up would mount it twice.
+  made[0].textContent = '';
+  video.readyState = 0;
+  enableSideChat(fs);
+  video.fire('loadstart');
+  video.readyState = 4;
+  video.fire('canplay');
+  active = true;
+  advance(VIDEO_READY_GRACE_MS);
+  check('side chat opened meanwhile: the wait is dropped, nothing runs', state(), [false, false, false]);
+  active = false;
+
+  clearPendingEnable();
+  stopVideoLoadingMonitor();
+  advance(10000);
+  frames = [];
+  delete document.fullscreenElement;
+  delete document.createElement;
+  document.getElementById = savedGet;
+  document.body = null;
+}
+
+// ── stream info: a card that comes back later (0.31.7) ─────────────────────
+
+{
+  const attached = new Set();
+  const savedAll = document.querySelectorAll;
+  let liveCard = null;
+  let liveViewer = null;
+  let cardLookups = 0;
+  let viewerLookups = 0;
+  document.querySelectorAll = (sel) => {
+    if (sel === STREAMER_INFO_SELECTORS[0]) { cardLookups++; return liveCard ? [liveCard] : []; }
+    if (sel === VIEWER_COUNT_SELECTORS[0]) { viewerLookups++; return liveViewer ? [liveViewer] : []; }
+    return [];
+  };
+  document.body = { contains: (n) => attached.has(n) };
+  const mount = (name) => { const n = { name }; attached.add(n); return n; };
+  const shown = () => [infoOverlaySource && infoOverlaySource.name, infoViewerSource && infoViewerSource.name];
+
+  // Kick takes the card (with the viewer count in it) away and mounts the
+  // next one a few seconds later.
+  infoOverlay = {};
+  infoOverlaySource = mount('card A');
+  infoViewerSource = mount('viewers A');
+  attached.clear();
+  refindInfoSources();
+  check('the card left and nothing replaced it', shown(), [null, null]);
+  frames = [];
+  infoOverlayPending = false;
+  for (let i = 0; i < 3; i++) advance(INFO_SOURCE_RETRY_MS);
+  check('still nothing: the card is looked for once a second', [shown(), cardLookups], [[null, null], 4]);
+  check('the viewer count is not polled for', viewerLookups, 1);
+  liveCard = mount('card B');
+  liveViewer = mount('viewers B');
+  advance(INFO_SOURCE_RETRY_MS);
+  check('the card that mounted later is picked up, and its viewer count', shown(), ['card B', 'viewers B']);
+  check('the overlay is redrawn from it', [frames.length, infoOverlayPending], [1, true]);
+  const lookups = [cardLookups, viewerLookups];
+  for (let i = 0; i < 5; i++) advance(INFO_SOURCE_RETRY_MS);
+  check('the search stops once the card is back', [cardLookups, viewerLookups], lookups);
+
+  // The same-frame swap, as before: no waiting involved.
+  attached.delete(liveCard);
+  liveCard = mount('card C');
+  refindInfoSources();
+  check('a card swapped in the same frame is re-attached at once', shown(), ['card C', 'viewers B']);
+  for (let i = 0; i < 5; i++) advance(INFO_SOURCE_RETRY_MS);
+  check('with no search left running', cardLookups, lookups[0] + 1);
+
+  // Only the viewer count gone: the card is there, so nothing polls.
+  attached.delete(liveViewer);
+  liveViewer = null;
+  refindInfoSources();
+  const afterViewerLoss = [cardLookups, viewerLookups];
+  for (let i = 0; i < 5; i++) advance(INFO_SOURCE_RETRY_MS);
+  check('a lost viewer count alone starts no search',
+    [shown(), cardLookups, viewerLookups], [['card C', null], afterViewerLoss[0], afterViewerLoss[1]]);
+
+  // Leaving fullscreen while the card is missing ends the search.
+  attached.clear();
+  liveCard = null;
+  refindInfoSources();
+  stopInfoSourceWatcher();
+  const atStop = cardLookups;
+  liveCard = mount('card D');
+  for (let i = 0; i < 5; i++) advance(INFO_SOURCE_RETRY_MS);
+  check('stopping the watcher ends the search', [cardLookups, infoOverlaySource], [atStop, null]);
+
+  infoOverlay = null;
+  infoOverlaySource = null;
+  infoViewerSource = null;
+  infoOverlayPending = false;
+  frames = [];
+  document.querySelectorAll = savedAll;
+  document.body = null;
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');
