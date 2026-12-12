@@ -28,6 +28,7 @@ var document = {
   body: null,
   querySelector: () => null,
   querySelectorAll: () => [],
+  getElementById: () => null,
   addEventListener() {},
 };
 

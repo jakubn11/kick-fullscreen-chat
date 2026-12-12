@@ -854,6 +854,34 @@ check('recordError never throws', recordThrew, false);
     pickViewerCountText([free('12 345 viewers'), badge, free('9 viewers')]).textContent, '9 viewers');
 }
 
+// ── pointer movement only redraws when the idle state changes (0.31.9) ────
+
+{
+  reset();
+  const move = () => onFsMouseMove({ isTrusted: true, target: null });
+  const syncs = () => calls.filter((c) => c === 'syncControlState').length;
+  idleFsEl = null;
+  onFsMouseMove();
+  check('an entry without an event always redraws', syncs(), 1);
+  move(); move(); move();
+  check('moves while the controls are up redraw nothing', syncs(), 1);
+  advance(idleDelayMs);
+  check('going idle redraws', [appliedIdleState, syncs()], ['controls-idle', 2]);
+  move();
+  check('the first move after idle redraws', [appliedIdleState, syncs()], ['awake', 3]);
+  move();
+  check('and the next one does not', syncs(), 3);
+  advance(idleDelayMs - 1);
+  move();
+  advance(idleDelayMs - 1);
+  check('each move still pushes the fade back', appliedIdleState, 'awake');
+  advance(1);
+  check('until the pointer rests', appliedIdleState, 'controls-idle');
+  onFsMouseMove({ isTrusted: false, target: null });
+  check('a synthetic keep-alive move is ignored', appliedIdleState, 'controls-idle');
+  stopIdleTracking();
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');

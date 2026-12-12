@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.8
+// @version      0.31.9
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.8';
+  const VERSION = '0.31.9';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -7136,9 +7136,13 @@
       controlsArmTimer = 0;
     }
   };
+  // What setIdle last drew: 'awake', 'idle' (chat faded, controls kept) or
+  // 'controls-idle'; null before the first call.
+  let appliedIdleState = null;
   const setIdle = (idle) => {
     const effectiveIdle = idle && !settingsOpen;
     const controlsIdle = effectiveIdle && autoHideControls;
+    appliedIdleState = controlsIdle ? 'controls-idle' : effectiveIdle ? 'idle' : 'awake';
     const wrap = document.getElementById(WRAP_ID);
     if (wrap) {
       // Only the idle -> visible transition arms; a plain mousemove while the
@@ -7182,7 +7186,12 @@
     // pointer is still sitting on.
     if (!active) resetSurfaceCursor();
     else if (e) applySurfaceCursor(e.target);
-    setIdle(false);
+    // A real move while everything is already showing changes nothing setIdle
+    // draws, and its syncControlState() alone is some 25 DOM lookups and a
+    // dozen style writes — on every mouse event. Only push the fade back then.
+    // The calls without an event (entry, settings, chat open/close) always
+    // redraw, since the elements may be new.
+    if (!e || appliedIdleState !== 'awake') setIdle(false);
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => setIdle(true), idleDelayMs);
     startKeepAlive();
