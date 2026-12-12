@@ -430,6 +430,12 @@ check('recordError never throws', recordThrew, false);
   resetChatCrashState();
   check('the English text counts at once', chatCrashState(slot('We are sorry, but something went wrong. Please try again later.', false), 1), 'error text');
   resetChatCrashState();
+  // 0.31.6: with the list in the slot the text is a chat message, not Kick's fallback.
+  check('a chat message quoting the English text is not a crash',
+    chatCrashState(slot('viewer: we are sorry but something went wrong', true), 1), null);
+  check('nor on a later pass, while the message is still on screen',
+    chatCrashState(slot('viewer: we are sorry but something went wrong', true), 1 + CHAT_LIST_GONE_MS), null);
+  resetChatCrashState();
 }
 
 // ── reply thread (0.31.5) ──────────────────────────────────────────────────

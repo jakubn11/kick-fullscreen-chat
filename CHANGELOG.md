@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.6] - 2026-12-12
+
+### Fixed
+- **A chat message can no longer close the side chat.** The crash check looked for the English text of Kick's error screen ("We are sorry, but something went wrong") anywhere in the docked chat, messages included. Anyone typing that sentence in chat closed the side chat, with the *"Kick chat errored"* toast, for every viewer using the script, and it closed again on each reopen while the message was still on screen. The text now counts only once Kick's message list is gone from the chat, which is what the error screen does and a chat message can't. A real crash is detected as before, in any language. Found by reading the code and covered by two new logic tests; not reproduced on live Kick.
+
 ## [0.31.5] - 2026-12-10
 
 ### Fixed

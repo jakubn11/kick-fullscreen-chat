@@ -4,9 +4,9 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.5** — Reply threads in fullscreen
+**0.31.6** — A chat message can no longer close the side chat
 
-- **Reply threads open in fullscreen** — clicking the "Replying to …" line of a message in the side chat now shows Kick's **Thread** panel over the video, beside the chat. It used to open behind the fullscreen player.
+- **Side chat stays open** — a viewer writing the text of Kick's error screen ("We are sorry, but something went wrong") in chat used to close the side chat for everyone using the script. The script now reads that text only when Kick's chat has really crashed.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

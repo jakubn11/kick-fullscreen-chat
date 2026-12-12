@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.5
+// @version      0.31.6
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.5';
+  const VERSION = '0.31.6';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -4588,6 +4588,9 @@
   // CHAT_LIST_GONE_MS, so a quick remount (a chatroom switch, a reconnect)
   // never closes the side chat. A real crash is permanent; waiting costs
   // nothing but those seconds.
+  // The English text only skips that wait, and only once the list is gone:
+  // while the list is in the slot the text is chat, and a message quoting
+  // the fallback must not close the side chat for everyone reading it.
   const CHAT_ERROR_RE = /we are sorry,?\s*but something went wrong/i;
   const CHAT_LIST_GONE_MS = 3000;
   let chatListSeen = false;
@@ -4597,12 +4600,12 @@
   // What the slot shows: null (a working chat, or one still loading),
   // 'pending' (the list just went missing), or why it counts as crashed.
   const chatCrashState = (slot, now) => {
-    if (CHAT_ERROR_RE.test(slot.textContent || '')) return 'error text';
     if (slot.querySelector('#chatroom-messages')) {
       chatListSeen = true;
       chatListGoneSince = 0;
       return null;
     }
+    if (CHAT_ERROR_RE.test(slot.textContent || '')) return 'error text';
     if (!chatListSeen) return null;
     if (!chatListGoneSince) chatListGoneSince = now;
     return now - chatListGoneSince >= CHAT_LIST_GONE_MS ? 'message list gone' : 'pending';
