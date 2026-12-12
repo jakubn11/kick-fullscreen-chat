@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.10
+// @version      0.31.11
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.10';
+  const VERSION = '0.31.11';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -72,6 +72,7 @@
       openAsOverlay: 'Open chats as overlay',
       openOnFullscreen: 'Open chat on fullscreen',
       messagesOnly: 'Messages only',
+      sideBySide: 'Side by side',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Auto-hide overlay chat',
       groupInfo: 'Stream info',
@@ -118,6 +119,7 @@
       openAsOverlay: 'فتح الدردشات كطبقة',
       openOnFullscreen: 'فتح الدردشة عند ملء الشاشة',
       messagesOnly: 'الرسائل فقط',
+      sideBySide: 'جنبًا إلى جنب',
       groupOverlay: 'الطبقة',
       autoHideOverlay: 'إخفاء دردشة الطبقة تلقائيًا',
       groupInfo: 'معلومات البث',
@@ -164,6 +166,7 @@
       openAsOverlay: 'Отваряй чата върху видеото',
       openOnFullscreen: 'Отваряй чата на цял екран',
       messagesOnly: 'Само съобщения',
+      sideBySide: 'Отстрани',
       groupOverlay: 'Слой',
       autoHideOverlay: 'Автоскриване на чата',
       groupInfo: 'Информация за стрийма',
@@ -210,6 +213,7 @@
       openAsOverlay: 'Otevírat chaty přes video',
       openOnFullscreen: 'Otevřít chat na celé obrazovce',
       messagesOnly: 'Jen zprávy',
+      sideBySide: 'Vedle videa',
       groupOverlay: 'Překryv',
       autoHideOverlay: 'Automaticky skrývat chat',
       groupInfo: 'Info o streamu',
@@ -256,6 +260,7 @@
       openAsOverlay: 'Åbn chats som overlejring',
       openOnFullscreen: 'Åbn chat i fuld skærm',
       messagesOnly: 'Kun beskeder',
+      sideBySide: 'Ved siden af',
       groupOverlay: 'Overlejring',
       autoHideOverlay: 'Skjul chatten automatisk',
       groupInfo: 'Streaminfo',
@@ -302,6 +307,7 @@
       openAsOverlay: 'Chats als Overlay öffnen',
       openOnFullscreen: 'Chat im Vollbild öffnen',
       messagesOnly: 'Nur Nachrichten',
+      sideBySide: 'Neben dem Video',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Chat automatisch ausblenden',
       groupInfo: 'Stream-Infos',
@@ -348,6 +354,7 @@
       openAsOverlay: 'Συνομιλίες ως επικάλυψη',
       openOnFullscreen: 'Συνομιλία σε πλήρη οθόνη',
       messagesOnly: 'Μόνο μηνύματα',
+      sideBySide: 'Δίπλα στο βίντεο',
       groupOverlay: 'Επικάλυψη',
       autoHideOverlay: 'Αυτόματη απόκρυψη συνομιλίας',
       groupInfo: 'Πληροφορίες ροής',
@@ -394,6 +401,7 @@
       openAsOverlay: 'Abrir chats como capa',
       openOnFullscreen: 'Abrir chat en pantalla completa',
       messagesOnly: 'Solo mensajes',
+      sideBySide: 'Al lado',
       groupOverlay: 'Capa',
       autoHideOverlay: 'Ocultar el chat en capa',
       groupInfo: 'Info del directo',
@@ -440,6 +448,7 @@
       openAsOverlay: 'Avaa chatit videon päälle',
       openOnFullscreen: 'Avaa chat koko näytössä',
       messagesOnly: 'Vain viestit',
+      sideBySide: 'Videon vieressä',
       groupOverlay: 'Peittokuva',
       autoHideOverlay: 'Piilota videon päällä oleva chat',
       groupInfo: 'Striimin tiedot',
@@ -486,6 +495,7 @@
       openAsOverlay: 'Ouvrir les chats en superposition',
       openOnFullscreen: 'Ouvrir le chat en plein écran',
       messagesOnly: 'Messages seuls',
+      sideBySide: 'À côté',
       groupOverlay: 'Superposition',
       autoHideOverlay: 'Masquer le chat superposé',
       groupInfo: 'Infos du stream',
@@ -532,6 +542,7 @@
       openAsOverlay: 'Chatek fedőrétegként',
       openOnFullscreen: 'Chat teljes képernyőn',
       messagesOnly: 'Csak üzenetek',
+      sideBySide: 'Videó mellett',
       groupOverlay: 'Fedőréteg',
       autoHideOverlay: 'Fedő chat automatikus elrejtése',
       groupInfo: 'Streaminfó',
@@ -578,6 +589,7 @@
       openAsOverlay: 'Buka chat sebagai overlay',
       openOnFullscreen: 'Buka chat saat layar penuh',
       messagesOnly: 'Hanya pesan',
+      sideBySide: 'Di samping',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Sembunyikan chat otomatis',
       groupInfo: 'Info stream',
@@ -624,6 +636,7 @@
       openAsOverlay: 'Apri le chat in sovrimpressione',
       openOnFullscreen: 'Apri la chat a schermo intero',
       messagesOnly: 'Solo messaggi',
+      sideBySide: 'Affiancata',
       groupOverlay: 'Sovrapposizione',
       autoHideOverlay: 'Chat a scomparsa',
       groupInfo: 'Info della live',
@@ -670,6 +683,7 @@
       openAsOverlay: 'チャットをオーバーレイで開く',
       openOnFullscreen: '全画面でチャットを開く',
       messagesOnly: 'メッセージのみ',
+      sideBySide: '横並び',
       groupOverlay: 'オーバーレイ',
       autoHideOverlay: 'オーバーレイチャットを自動で隠す',
       groupInfo: '配信情報',
@@ -716,6 +730,7 @@
       openAsOverlay: '채팅을 오버레이로 열기',
       openOnFullscreen: '전체 화면에서 채팅 열기',
       messagesOnly: '메시지만',
+      sideBySide: '나란히',
       groupOverlay: '오버레이',
       autoHideOverlay: '오버레이 채팅 자동 숨김',
       groupInfo: '방송 정보',
@@ -762,6 +777,7 @@
       openAsOverlay: 'Chats openen als overlay',
       openOnFullscreen: 'Chat openen in volledig scherm',
       messagesOnly: 'Alleen berichten',
+      sideBySide: 'Naast de video',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Chat automatisch verbergen',
       groupInfo: 'Streaminfo',
@@ -808,6 +824,7 @@
       openAsOverlay: 'Åpne chatter som overlegg',
       openOnFullscreen: 'Åpne chat i fullskjerm',
       messagesOnly: 'Bare meldinger',
+      sideBySide: 'Ved siden av',
       groupOverlay: 'Overlegg',
       autoHideOverlay: 'Skjul overleggschat automatisk',
       groupInfo: 'Strøminfo',
@@ -854,6 +871,7 @@
       openAsOverlay: 'Otwieraj czaty jako nakładkę',
       openOnFullscreen: 'Otwieraj czat na pełnym ekranie',
       messagesOnly: 'Tylko wiadomości',
+      sideBySide: 'Obok',
       groupOverlay: 'Nakładka',
       autoHideOverlay: 'Autoukrywanie czatu na wideo',
       groupInfo: 'Info o transmisji',
@@ -900,6 +918,7 @@
       openAsOverlay: 'Abrir chats sobrepostos',
       openOnFullscreen: 'Abrir chat em tela cheia',
       messagesOnly: 'Só mensagens',
+      sideBySide: 'Ao lado',
       groupOverlay: 'Sobreposição',
       autoHideOverlay: 'Ocultar chat sobreposto',
       groupInfo: 'Info da live',
@@ -946,6 +965,7 @@
       openAsOverlay: 'Deschide chaturile suprapus',
       openOnFullscreen: 'Chat pe ecran complet',
       messagesOnly: 'Doar mesaje',
+      sideBySide: 'Alături',
       groupOverlay: 'Suprapunere',
       autoHideOverlay: 'Ascunde automat chatul',
       groupInfo: 'Info despre stream',
@@ -992,6 +1012,7 @@
       openAsOverlay: 'Открывать чаты поверх видео',
       openOnFullscreen: 'Чат в полноэкранном режиме',
       messagesOnly: 'Только сообщения',
+      sideBySide: 'Сбоку',
       groupOverlay: 'Оверлей',
       autoHideOverlay: 'Автоскрытие чата',
       groupInfo: 'Инфо о стриме',
@@ -1038,6 +1059,7 @@
       openAsOverlay: 'Otvárať chaty cez video',
       openOnFullscreen: 'Otvoriť chat na celej obrazovke',
       messagesOnly: 'Iba správy',
+      sideBySide: 'Vedľa videa',
       groupOverlay: 'Prekrytie',
       autoHideOverlay: 'Automaticky skrývať chat',
       groupInfo: 'Info o streame',
@@ -1084,6 +1106,7 @@
       openAsOverlay: 'Öppna chattar som överlägg',
       openOnFullscreen: 'Öppna chatt i helskärm',
       messagesOnly: 'Bara meddelanden',
+      sideBySide: 'Bredvid',
       groupOverlay: 'Överlägg',
       autoHideOverlay: 'Dölj överläggschatt automatiskt',
       groupInfo: 'Streaminfo',
@@ -1130,6 +1153,7 @@
       openAsOverlay: 'เปิดแชทแบบซ้อนบนวิดีโอ',
       openOnFullscreen: 'เปิดแชทเมื่อเต็มจอ',
       messagesOnly: 'ข้อความเท่านั้น',
+      sideBySide: 'ด้านข้าง',
       groupOverlay: 'ชั้นซ้อน',
       autoHideOverlay: 'ซ่อนแชทซ้อนอัตโนมัติ',
       groupInfo: 'ข้อมูลสตรีม',
@@ -1176,6 +1200,7 @@
       openAsOverlay: 'Sohbetleri katman olarak aç',
       openOnFullscreen: 'Tam ekranda sohbeti aç',
       messagesOnly: 'Yalnızca mesajlar',
+      sideBySide: 'Yan yana',
       groupOverlay: 'Katman',
       autoHideOverlay: 'Katman sohbetini otomatik gizle',
       groupInfo: 'Yayın bilgisi',
@@ -1222,6 +1247,7 @@
       openAsOverlay: 'Відкривати чати поверх відео',
       openOnFullscreen: 'Чат у повноекранному режимі',
       messagesOnly: 'Лише повідомлення',
+      sideBySide: 'Збоку',
       groupOverlay: 'Оверлей',
       autoHideOverlay: 'Автоприховування чату',
       groupInfo: 'Інфо про стрим',
@@ -1268,6 +1294,7 @@
       openAsOverlay: 'Mở chat dạng lớp phủ',
       openOnFullscreen: 'Mở chat khi toàn màn hình',
       messagesOnly: 'Chỉ tin nhắn',
+      sideBySide: 'Bên cạnh',
       groupOverlay: 'Lớp phủ',
       autoHideOverlay: 'Tự ẩn chat lớp phủ',
       groupInfo: 'Thông tin stream',
@@ -1314,6 +1341,7 @@
       openAsOverlay: '以浮层打开聊天',
       openOnFullscreen: '全屏时打开聊天',
       messagesOnly: '仅消息',
+      sideBySide: '侧边',
       groupOverlay: '浮层',
       autoHideOverlay: '自动隐藏浮层聊天',
       groupInfo: '直播信息',
@@ -1522,6 +1550,11 @@
   };
 
   const BTN_SVG = `<svg width="32" height="32" viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M8.79052 14.6146L10.9377 12.4674L8.46758 10.0061L2 16.4737L8.46758 22.9413L10.9377 20.4799L8.57232 18.1058H30V14.6146H8.79052Z"></path><path d="M29.9643 6H12.5079V9.49127H29.9643V6Z"></path><path d="M29.9643 23.4564H12.5079V26.9476H29.9643V23.4564Z"></path></svg>`;
+  // Settings header mark: the split-screen glyph of icon.svg (video, chat
+  // column, three message lines) as a line in currentColor, cropped to the
+  // glyph. The stroke is a touch heavier than the icon's 6 so it reads at
+  // 16px, as kick-third-party-emotes' panel mark does.
+  const MARK_SVG = `<svg width="16" height="16" viewBox="16 16 76 76" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="28" width="68" height="52" rx="8"></rect><path d="M64 28V80"></path><path d="M70 42H79"></path><path d="M70 54H76"></path><path d="M70 66H79"></path></g></svg>`;
   // Layout-mode icon: two columns (video + chat) for the side/overlay toggle.
   const MODE_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="11" height="14" rx="2"></rect><rect x="16" y="5" width="5" height="14" rx="2"></rect></svg>`;
   // Info "i in a circle" icon for the streamer-info overlay show/hide toggle.
@@ -2397,7 +2430,7 @@
         background: transparent;
       }
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar-thumb {
-        background: rgba(255,255,255,.13);
+        background: rgba(255,255,255,.14);
         border: 2px solid transparent;
         background-clip: padding-box;
         border-radius: 999px;
@@ -2435,10 +2468,11 @@
         background: rgba(34,197,94,.1);
         border: 1px solid rgba(34,197,94,.22);
       }
+      /* The script icon's split-screen glyph, drawn as a line in the accent. */
       #${SETTINGS_PANEL_ID} .kfc-settings-mark svg {
         width: 16px;
         height: 16px;
-        fill: #22c55e;
+        color: #22c55e;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-titles {
         display: flex;
@@ -2450,6 +2484,19 @@
         font: 600 13.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: -.01em;
         color: #fff;
+      }
+      /* Status line under the title, as the quality-saver card's .kqs-sub: the
+         chat layout first, in green, then the width preset. */
+      #${SETTINGS_PANEL_ID} .kfc-settings-sub {
+        font: 500 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: rgba(255,255,255,.45);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-sub b {
+        font-weight: 600;
+        color: #4ade80;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-close {
         margin-left: auto;
@@ -2494,30 +2541,31 @@
         font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: .09em;
         text-transform: uppercase;
-        color: rgba(255,255,255,.4);
+        color: rgba(255,255,255,.45);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-row {
         display: grid;
-        gap: .45rem;
+        gap: .6rem;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-label {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: .75rem;
+        gap: 12px;
         font-weight: 600;
         color: rgba(255,255,255,.88);
       }
-      /* The live value of each row (width in px, opacity %, delay in s) reads
-         as a green tag, like the quality-saver panel's channel tag. */
+      /* The live value of each row (width in px, opacity %, delay in s) is
+         the family green Tag, like the quality-saver panel's channel tag. */
       #${SETTINGS_PANEL_ID} .kfc-settings-label > span:last-child {
         flex: none;
         padding: 3px 5px;
         border-radius: 5px;
         font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+        letter-spacing: .02em;
         color: #4ade80;
         background: rgba(34,197,94,.1);
-        border: 1px solid rgba(34,197,94,.2);
+        border: 1px solid rgba(34,197,94,.22);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check {
         display: flex;
@@ -2527,7 +2575,7 @@
         flex-direction: row-reverse;
         justify-content: space-between;
         align-items: center;
-        gap: .75rem;
+        gap: 12px;
         padding: 7px 0;
         font-weight: 600;
         line-height: 1;
@@ -2575,13 +2623,13 @@
         height: 6px;
         margin: 5px 0;
         border-radius: 999px;
-        background: rgba(255,255,255,.12);
+        background: rgba(255,255,255,.14);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input::-moz-range-track,
       #${SETTINGS_PANEL_ID} .kfc-settings-idle-input::-moz-range-track {
         height: 6px;
         border-radius: 999px;
-        background: rgba(255,255,255,.12);
+        background: rgba(255,255,255,.14);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input::-webkit-slider-thumb,
       #${SETTINGS_PANEL_ID} .kfc-settings-idle-input::-webkit-slider-thumb {
@@ -2618,8 +2666,8 @@
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input::-webkit-slider-runnable-track {
         height: 14px;
-        border-radius: 7px;
-        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.14);
         background:
           linear-gradient(90deg, rgba(14,14,16,.18), rgba(14,14,16,.96)),
           conic-gradient(#8a8a8a 0 25%, #cfcfcf 0 50%, #8a8a8a 0 75%, #cfcfcf 0);
@@ -2627,8 +2675,8 @@
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input::-moz-range-track {
         height: 14px;
-        border-radius: 7px;
-        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.14);
         background:
           linear-gradient(90deg, rgba(14,14,16,.18), rgba(14,14,16,.96)),
           conic-gradient(#8a8a8a 0 25%, #cfcfcf 0 50%, #8a8a8a 0 75%, #cfcfcf 0);
@@ -2665,7 +2713,7 @@
         margin: 0;
         border-radius: 999px;
         background: rgba(255,255,255,.14);
-        border: 1px solid rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.35);
         cursor: pointer;
         transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
       }
@@ -2684,7 +2732,7 @@
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked {
         background: #22c55e;
-        border-color: rgba(34,197,94,.75);
+        border-color: rgba(34,197,94,.65);
         box-shadow: 0 0 0 3px rgba(34,197,94,.1);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked::before {
@@ -2703,7 +2751,7 @@
         min-width: 0;
         min-height: 32px;
         padding: 0 .4rem;
-        color: rgba(255,255,255,.85);
+        color: rgba(255,255,255,.88);
         background: rgba(255,255,255,.05);
         border: 1px solid rgba(255,255,255,.09);
         border-radius: 8px;
@@ -2718,11 +2766,11 @@
         transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
       }
       /* Keyboard focus takes the hover look as well as the ring (0.30.1), as on
-         the close and reset buttons and the sibling scripts' chips. */
+         the close and reset buttons and the sibling scripts' chips. The family
+         green tint, with the border left as it is at rest. */
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:hover,
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:focus-visible {
-        background: rgba(255,255,255,.09);
-        border-color: rgba(255,255,255,.16);
+        background: rgba(34,197,94,.1);
         color: #fff;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:active { transform: scale(.97); }
@@ -3210,7 +3258,7 @@
          dividers and similar rules stay visible; green ones keep their accent. */
       .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
       .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
-        background-color: rgba(255,255,255,.4) !important;
+        background-color: rgba(255,255,255,.45) !important;
       }
 
       /* Messages only: just the message list, nothing around it. Kick's chat
@@ -3290,7 +3338,7 @@
         left: 50%;
         transform: translateX(-50%);
         width: 2px;
-        background: rgba(255,255,255,.12);
+        background: rgba(255,255,255,.14);
         transition: background .12s ease;
       }
       #${RESIZE_ID}:hover::after,
@@ -3398,7 +3446,7 @@
           rgba(0,0,0,var(--kfc-info-bg-opacity,.6)),
           rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 0.58)));
         padding: .75rem 1rem;
-        border-radius: .5rem;
+        border-radius: 8px;
         box-sizing: border-box;
         user-select: text;
         -webkit-user-select: text;
@@ -3452,7 +3500,7 @@
         width: .38em !important;
         height: .38em !important;
         margin: 0 .4rem !important;
-        border-radius: 9999px !important;
+        border-radius: 999px !important;
         background: #fff !important;
         background-color: #fff !important;
         opacity: 1 !important;
@@ -4415,6 +4463,7 @@
       .forEach((chip) => {
         chip.classList.toggle('kfc-selected', Number(chip.dataset.kfcWidth) === chatWidth);
       });
+    renderSettingsStatus();
   };
 
   const setChatWidth = (px, viewportWidth) => {
@@ -6231,22 +6280,57 @@
     return group;
   };
 
-  // Icon mark, name and a close button — the same header the quality-saver
-  // panel uses.
+  // The chat-width presets, smallest first: the panel's chips and the status
+  // line's width word both read them from here.
+  const chatWidthPresets = (t = uiText()) => [
+    [t.compact, 280],
+    [t.default, parseInt(CHAT_WIDTH, 10)],
+    [t.wide, 520],
+    [t.max, CHAT_WIDTH_MAX],
+  ];
+
+  // The header's status line: the layout chat is in (or opens in, while it's
+  // closed), then the width preset, or the width in px when the divider left
+  // it between presets.
+  const settingsStatusParts = (t = uiText()) => {
+    const overlay = active ? overlayMode : openChatAsOverlay;
+    const preset = chatWidthPresets(t).find(([, width]) => width === chatWidth);
+    return [overlay ? t.groupOverlay : t.sideBySide, preset ? preset[0] : `${chatWidth}px`];
+  };
+
+  // Writes only on a change: the divider drag calls this through
+  // setChatWidth() on every move.
+  const renderSettingsStatus = (sub = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-sub`)) => {
+    if (!sub) return;
+    const [lead, rest] = settingsStatusParts();
+    if (sub.textContent === `${lead} · ${rest}`) return;
+    const b = document.createElement('b');
+    b.textContent = lead;
+    sub.textContent = '';
+    sub.appendChild(b);
+    sub.appendChild(document.createTextNode(` · ${rest}`));
+  };
+
+  // Icon mark, name, status line and a close button — the same header the
+  // quality-saver panel uses.
   const createSettingsHeader = () => {
     const head = document.createElement('div');
     head.className = 'kfc-settings-head';
 
     const mark = document.createElement('div');
     mark.className = 'kfc-settings-mark';
-    mark.innerHTML = BTN_SVG; // constant markup, same as the control buttons
+    mark.innerHTML = MARK_SVG; // constant markup
 
     const titles = document.createElement('div');
     titles.className = 'kfc-settings-titles';
     const name = document.createElement('div');
     name.className = 'kfc-settings-name';
     name.textContent = 'Fullscreen Chat';
+    const sub = document.createElement('div');
+    sub.className = 'kfc-settings-sub';
+    renderSettingsStatus(sub);
     titles.appendChild(name);
+    titles.appendChild(sub);
 
     const close = document.createElement('button');
     close.type = 'button';
@@ -6379,12 +6463,7 @@
 
     const buttons = document.createElement('div');
     buttons.className = 'kfc-settings-buttons';
-    [
-      [t.compact, 280],
-      [t.default, parseInt(CHAT_WIDTH, 10)],
-      [t.wide, 520],
-      [t.max, CHAT_WIDTH_MAX],
-    ].forEach(([label, width]) => {
+    chatWidthPresets(t).forEach(([label, width]) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'kfc-settings-chip';
@@ -6823,6 +6902,7 @@
         settingsOpen ? t.closeSettings : t.openSettings
       );
     }
+    renderSettingsStatus();
     const widthValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-width-value`);
     if (widthValue) widthValue.textContent = `${chatWidth}px`;
     const infoOpacityInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input`);

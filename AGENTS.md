@@ -16,7 +16,7 @@ This file is the map and the rules. The long form (reasons, verification history
 test/run.sh
 ```
 
-The one gate, run locally before every commit; it must end with `all checks passed`. It syntax-checks the script with macOS's `jsc`, checks that `@version`, `VERSION` and the top CHANGELOG entry agree, runs `test/logic.test.js` against the shipped code, then `test/family-style.js` (family colours, `DESIGN.md` identical across the kick-* repos). Kick's markup, the player and fullscreen are covered only by the manual tests. How the test bundle is built and what the tests cover is in the notes (*Commands*).
+The one gate, run locally before every commit; it must end with `all checks passed`. It syntax-checks the script with macOS's `jsc`, checks that `@version`, `VERSION` and the top CHANGELOG entry agree, runs `test/logic.test.js` against the shipped code, then `test/family-style.js` (family colours and their alphas, `DESIGN.md` identical across the kick-* repos). Kick's markup, the player and fullscreen are covered only by the manual tests. How the test bundle is built and what the tests cover is in the notes (*Commands*).
 
 - Keep the script's top-level declarations at two-space indentation; the test bundler depends on it.
 - When you add a persisted setting, add it to the tests' `settings()` / `NON_DEFAULTS` lists.
@@ -95,7 +95,7 @@ When Kick re-mounts the player (quality change, live seek, DVR exit, popstate), 
 
 The full rules, pre-commit checks and list of existing measures are in the notes (*Security*).
 
-- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The only markup written is the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`, `BAR_MORE_SVG`) and an empty `<span></span>` whose label is set with `textContent`; never interpolate DOM text, URL fragments or user input.
+- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The only markup written is the hardcoded SVG constants (`BTN_SVG`, `MARK_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`, `BAR_MORE_SVG`) and an empty `<span></span>` whose label is set with `textContent`; never interpolate DOM text, URL fragments or user input.
 - Never use `eval`, `new Function(string)`, or string `setTimeout` / `setInterval`.
 - **No network requests and no third-party services.** Adding one needs a `@connect` entry, a justified and documented domain, and a security review.
 - **Persistence is one `localStorage` key, `kfc-settings`** (UI preferences only). Every access is in `try/catch`; every value, including one from another tab, goes through `applySettings()`. No other keys, no cookies, nothing untrusted or sensitive.
@@ -108,7 +108,7 @@ The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and ch
 
 - Self-painted buttons are DESIGN.md's floating buttons (34px tall), styled in `injectStyles()`, never with Kick's classes. Disabled = `btn.disabled`. On/off = recolour or the pressed tint, never a new token. Per-button visibility is CSS; never hide the whole wrap.
 - **`#kfc-toggle-wrap` is shared with kick-quality-saver.** `ensureButton()` re-appends the same wrap and keeps foreign children. Renaming `#kfc-toggle-wrap` / `.kfc-idle` / `.kfc-chat-open`, changing how the wrap moves, or changing control aria-labels breaks kqs. Change both together.
-- The settings panel is the family card (in step with `.kqs-card` and `#kte-panel`), opens with fade + 8px drop (no scale), has no backdrop or blur, and is capped at `76vh` with the family scrollbar. **Check every new row at 720p.**
+- The settings panel is the family card (in step with `.kqs-card` and `#kte-panel`), opens with fade + 8px drop (no scale), has no backdrop or blur, and is capped at `76vh` with the family scrollbar. **Check every new row at 720p.** Groups run Chat · Overlay · Stream info · Controls · Ads, then **Reset settings** (the family order; a logic test holds it). The header's mark is `MARK_SVG` (icon.svg's split-screen glyph as a line), not the Chat button's `BTN_SVG`; its status line (`.kfc-settings-sub`, `renderSettingsStatus()`) reads layout · width preset and is redrawn from `syncControlState()` and `updateWidthChips()`.
 - Divider: 2px neutral, green on hover/drag. The toast is the family toast with no green.
 - **No new self-painted tooltips, menus or popovers.** Own UI is limited to the cluster, one panel, the chat slot, the divider, one toast, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
 

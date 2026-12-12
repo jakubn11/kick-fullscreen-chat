@@ -882,6 +882,87 @@ check('recordError never throws', recordThrew, false);
   stopIdleTracking();
 }
 
+// ── settings panel: group order and the header's status line (0.31.11) ────
+
+{
+  reset();
+  const savedCreate = document.createElement;
+  const savedText = document.createTextNode;
+  let made = 0;
+  // Just enough of an element for buildSettingsPanel(): children, classes and
+  // a textContent that reads through to the children, as a real one does.
+  const node = (tag) => {
+    made++;
+    const n = {
+      tagName: tag, children: [], attrs: {}, dataset: {}, own: '', classes: new Set(),
+      get className() { return [...this.classes].join(' '); },
+      set className(v) { this.classes = new Set(String(v).split(/\s+/).filter(Boolean)); },
+      get textContent() { return this.own + this.children.map((c) => c.textContent).join(''); },
+      set textContent(v) { this.own = String(v); this.children = []; },
+      setAttribute(name, value) { this.attrs[name] = value; },
+      addEventListener() {},
+      appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
+    };
+    n.classList = {
+      add: (c) => n.classes.add(c),
+      remove: (c) => n.classes.delete(c),
+      toggle: (c, on) => (on ? n.classes.add(c) : n.classes.delete(c)),
+      contains: (c) => n.classes.has(c),
+    };
+    return n;
+  };
+  document.createElement = node;
+  document.createTextNode = (text) => ({ textContent: String(text) });
+  const find = (root, cls) => {
+    if (root.classes && root.classes.has(cls)) return root;
+    for (const c of root.children || []) { const hit = find(c, cls); if (hit) return hit; }
+    return null;
+  };
+
+  const panel = buildSettingsPanel();
+  const groups = panel.children.filter((c) => c.classes.has('kfc-settings-group'));
+  check('panel groups: Chat, Overlay, Stream info, Controls, then Ads',
+    groups.map((g) => g.children[0].textContent), ['Chat', 'Overlay', 'Stream info', 'Controls', 'Ads']);
+  check('Reset ends the panel', panel.children[panel.children.length - 1].classes.has('kfc-settings-reset'), true);
+  check('the header mark is the split-screen line glyph, not the Chat icon',
+    find(panel, 'kfc-settings-mark').innerHTML, MARK_SVG);
+  check('the width chips follow the presets',
+    find(panel, 'kfc-settings-buttons').children.map((b) => [b.textContent, Number(b.dataset.kfcWidth)]),
+    [['Compact', 280], ['Default', 340], ['Wide', 520], ['Max', 640]]);
+
+  const sub = find(panel, 'kfc-settings-sub');
+  check('status line: layout in bold, then the width preset',
+    [sub.textContent, sub.children[0].tagName, sub.children[0].textContent],
+    ['Side by side · Default', 'b', 'Side by side']);
+  const status = () => settingsStatusParts().join(' · ');
+  openChatAsOverlay = true;
+  chatWidth = 520;
+  check('closed chat: the layout it opens in', status(), 'Overlay · Wide');
+  active = true;
+  overlayMode = false;
+  check('open chat: the layout it is in', status(), 'Side by side · Wide');
+  overlayMode = true;
+  chatWidth = 455;
+  check('a dragged width between presets reads in px', status(), 'Overlay · 455px');
+  document.documentElement.lang = 'cs';
+  overlayMode = false;
+  chatWidth = 280;
+  check('the status line follows Kick\'s language', status(), 'Vedle videa · Úzký');
+  delete document.documentElement.lang;
+
+  renderSettingsStatus(sub);
+  check('a change rewrites the line', sub.textContent, 'Side by side · Compact');
+  const before = made;
+  renderSettingsStatus(sub);
+  check('no change writes nothing (the divider drag calls it every move)', made, before);
+
+  active = false;
+  overlayMode = false;
+  document.createElement = savedCreate;
+  document.createTextNode = savedText;
+  reset();
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');

@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.11] - 2026-12-13
+
+### Added
+- **A status line in the settings panel header.** Under *Fullscreen Chat* the panel now says how the chat is laid out and how wide it is, e.g. **Side by side** · Default or **Overlay** · Wide (the width in px when the divider left it between presets). While the chat is closed it shows the layout **Chat** will open in. It follows every change, the mode button and the divider included, and Kick's language. The same line as kick-quality-saver's card; part of the kick-* family design update.
+
+### Changed
+- **New script icon and header mark.** The icon is now a split screen (video, chat column, message lines) on the family's 108px grid, and the settings panel's header mark draws the same glyph as a green line. The **Chat** button keeps its icon.
+- **Settings panel styled to the updated family design.** Chips hover (and show keyboard focus) with the family's green tint instead of a lighter grey; the selected width and the red **Reset settings** keep their looks. The live values beside each slider are the family Tag (a touch of letter-spacing, a slightly firmer border). Rows have a little more space between label and control (12px), the overlay-opacity slider's track is fully rounded, and the stream-info overlay's corners and dot separators use the family radii. Quiet text (section labels, the dimmed info icon) is a step brighter for contrast, and the off switch has a clearer border.
+- The panel's group order already matched the family's (Chat · Overlay · Stream info · Controls, then Ads and Reset); a logic test now holds it there.
+- The family style test (`test/family-style.js`) now checks every alpha the script uses against DESIGN.md; the text shadows over video are documented there. Nothing you can see changes.
+
 ## [0.31.10] - 2026-12-12
 
 ### Fixed
