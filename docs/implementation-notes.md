@@ -13,7 +13,7 @@ When something new is learned (a verification, a root cause, an upstream change)
 - **Single-instance guard** (0.21.8) — first thing in the IIFE. Marks `<html>` with `data-kfc-running="<version>"`; a later copy `console.warn`s naming both versions and `return`s. First instance wins. Two copies would adopt each other's fixed-id nodes and fight over them. The marker is a DOM attribute, not a `window` property, because managers disagree on whether userscripts share a JS context but always share the DOM.
 - **Boot line** (0.21.15) — right after the guard, `console.info` logs `[KickFullscreenChat] v<version> active`, always, not gated by debug mode — as the sibling scripts do.
 - **Recent page errors** (0.24.6) — right after `log()` / `warn()`. `recordError()` keeps the last `RECENT_ERRORS_MAX` (15) uncaught errors, unhandled rejections and `console.error` calls in `recentErrors` (memory only, message and stack clipped), via `error` / `unhandledrejection` listeners on `window` and a `console.error` wrapper that passes every call through unchanged. React reports an error a boundary caught through `console.error`, so this is what names the cause of a chat crash. **The wrapper is installed only while side chat is open** (`startConsoleErrorCapture()` / `stopConsoleErrorCapture()`, from the chat error watcher's start/stop; 0.24.7): DevTools labels a message with the line that called `console.error`, so a page-wide wrapper made every Kick and sibling-script error look like ours. Stopping restores the page's function only if ours is still on top; otherwise the wrapper stays in the chain, inert. `dumpRecentErrors()` prints them as warnings; `KickFullscreenChat.lastErrors()` returns them. `recordError()` must never throw — it runs inside the page's own error reporting.
-- **Constants** — element IDs (`BTN_ID`, `WRAP_ID`, `STYLE_ID`, …), `CHAT_WIDTH` and its bounds, and the inlined control SVGs (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`).
+- **Constants** — element IDs (`BTN_ID`, `WRAP_ID`, `STYLE_ID`, …), `CHAT_WIDTH` and its bounds, and the inlined control SVGs (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`, `BAR_MORE_SVG`).
 - **Fragile DOM selectors** — `VIDEO_WRAPPER_SELECTORS`, `CHAT_SELECTORS`, `STREAMER_INFO_SELECTORS`, `VIEWER_COUNT_SELECTORS` (see DOM And Routing Notes).
 - **Chat discovery** — `pick()`, `findChatByInput()`, `findChat()`.
 - **Kick state helpers** — `setKickDataChat()` toggles the `data-chat` attribute Kick uses to drive chat visibility via Tailwind `group-data-[chat=false]/main` rules.
@@ -135,7 +135,7 @@ Most visible UI inherits Kick's look by cloning Kick's own nodes (info overlay) 
 | Token | Value | Usage |
 |---|---|---|
 | Button sizing | `7px 12px` padding, `500 13px/1.2` family stack, `18px` icon (Chat); `7px` padding, `18px` icon (`.kfc-control-btn`) | Every cluster button is 34px tall — the same as kick-quality-saver's docked video button |
-| `BTN_SVG` / `MODE_SVG` / `INFO_SVG` / `SETTINGS_SVG` | hardcoded icons | Button icon path data (recoloured green via CSS) |
+| `BTN_SVG` / `MODE_SVG` / `INFO_SVG` / `SETTINGS_SVG` / `BAR_MORE_SVG` | hardcoded icons | Button icon path data (recoloured green via CSS) |
 | `--kfc-chat-width` | default `340px` | Chat-panel width; drives both the slot width and the video-shrink `calc()` |
 | `top: 1.75rem; right: 1.75rem` | Kick's `top-7 right-7` placement | `#kfc-toggle-wrap` positioning |
 | Pressed tint | `rgba(34,197,94,.18)` over the surface | `#kfc-mode-btn` / `#kfc-settings-btn` while on |
@@ -206,7 +206,7 @@ None. This userscript does not perform any network requests and does not depend 
 
 #### Rules — always follow these
 
-- **Never use `innerHTML`, `outerHTML`, or `insertAdjacentHTML` with untrusted data.** The existing `innerHTML` uses write only the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`) and the literal `<span>Chat</span>`. Any future markup must remain hardcoded — never interpolate DOM text, URL fragments, or user input.
+- **Never use `innerHTML`, `outerHTML`, or `insertAdjacentHTML` with untrusted data.** The existing `innerHTML` uses write only the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`, `BAR_MORE_SVG`) and an empty `<span></span>` whose label is set with `textContent`. Any future markup must remain hardcoded — never interpolate DOM text, URL fragments, or user input.
 - **Never use `eval`, `new Function(string)`, `setTimeout(string)`, or `setInterval(string)`.**
 - **Do not introduce network requests** without explicit reason. There are currently no `fetch`, `XMLHttpRequest`, `GM_xmlhttpRequest`, or remote image loads. Adding one would require a `@connect` entry and a security review of the destination.
 - **Persistence is limited to one `localStorage` key (`kfc-settings`)** holding UI preferences. All reads/writes are wrapped in `try/catch` (private mode / disabled storage) and every value — including values arriving from another tab — is validated/clamped by `applySettings()`. Do not store anything else, and never persist untrusted or sensitive data. No cookies.

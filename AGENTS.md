@@ -95,7 +95,7 @@ When Kick re-mounts the player (quality change, live seek, DVR exit, popstate), 
 
 The full rules, pre-commit checks and list of existing measures are in the notes (*Security*).
 
-- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The only markup written is the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`) and the literal `<span>Chat</span>`; never interpolate DOM text, URL fragments or user input.
+- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The only markup written is the hardcoded SVG constants (`BTN_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`, `BAR_MORE_SVG`) and an empty `<span></span>` whose label is set with `textContent`; never interpolate DOM text, URL fragments or user input.
 - Never use `eval`, `new Function(string)`, or string `setTimeout` / `setInterval`.
 - **No network requests and no third-party services.** Adding one needs a `@connect` entry, a justified and documented domain, and a security review.
 - **Persistence is one `localStorage` key, `kfc-settings`** (UI preferences only). Every access is in `try/catch`; every value, including one from another tab, goes through `applySettings()`. No other keys, no cookies, nothing untrusted or sensitive.
