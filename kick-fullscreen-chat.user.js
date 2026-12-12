@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.7
+// @version      0.31.8
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.7';
+  const VERSION = '0.31.8';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -1548,6 +1548,12 @@
     'div[class*="chatroom" i]',
     'section[class*="chat" i]',
   ];
+  // Text that chatters choose: the chat itself and the chatter card
+  // (`#user-identity`, which opens in the fullscreen element). A username such
+  // as "720p", "auto" or "golive", or a message reading "5 viewers", is never a
+  // player control or the stream's viewer count, so the text matchers skip it.
+  const CHATTER_TEXT_SEL = ['#user-identity', ...CHAT_SELECTORS].join(', ');
+  const isChatterText = (el) => el instanceof Element && !!el.closest(CHATTER_TEXT_SEL);
   // Twitch-style channel info overlay (avatar / streamer name + verified badge /
   // title with emotes / game + viewer count). We clone Kick's existing
   // streamer card into the fullscreen element so the user can see who they're
@@ -4115,6 +4121,7 @@
     const fs = document.fullscreenElement || document.webkitFullscreenElement;
     if (!fs) return;
     if (isKfcOwnedNode(target)) return;
+    if (isChatterText(target)) return;
     const quality = isQualityOptionClick(target);
     if (quality) return markReloadAndMaybeTeardown(fs, `quality option click (${quality})`);
     if (isSeekbarClick(target)) {
@@ -5624,13 +5631,19 @@
     // matches the viewer-count pattern. Constrain by length so we only
     // capture the badge (number + label) and not a larger ancestor that
     // happens to enclose it.
-    const candidates = document.querySelectorAll('div, span, p, a, button');
+    return pickViewerCountText(document.querySelectorAll('div, span, p, a, button'));
+  };
+  // The smallest candidate whose text reads like a viewer count. Not one in
+  // the chat or the chatter card: at mount time the chat is still in Kick's
+  // own layout, outside our slot, so a message reading "5 viewers" would
+  // otherwise win as the shortest match.
+  const pickViewerCountText = (candidates) => {
     let best = null;
     for (const el of candidates) {
       const text = (el.textContent || '').trim();
       if (text.length === 0 || text.length > 30) continue;
       if (!VIEWER_COUNT_RE.test(text)) continue;
-      if (isKfcOwnedNode(el)) continue;
+      if (isKfcOwnedNode(el) || isChatterText(el)) continue;
       if (
         !best ||
         text.length < (best.textContent || '').trim().length

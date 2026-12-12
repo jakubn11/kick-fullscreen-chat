@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.8] - 2026-12-12
+
+### Fixed
+- **A username no longer closes the side chat.** In fullscreen, a click on text that reads like a quality option (`auto`, `source`, `720p`) or *Go to live* was taken for one, and the side chat was torn down for up to 5 s while the player "reloaded". Kick's chatter card opens inside the fullscreen element, so clicking the name of a chatter called `720p` or `auto` did it. Clicks in the chat and the chatter card are no longer read as player controls.
+- **A chat message no longer becomes the viewer count.** When Kick's viewer badge isn't found by its selectors, the overlay looks for the shortest text on the page that reads like a viewer count. The chat is still in Kick's own layout at that moment, so a message saying "5 viewers" could win. Text in the chat and the chatter card is now skipped.
+
 ## [0.31.7] - 2026-12-12
 
 ### Fixed

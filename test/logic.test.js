@@ -819,6 +819,41 @@ check('recordError never throws', recordThrew, false);
   document.body = null;
 }
 
+// ── chatter text is not a control or the viewer count (0.31.8) ────────────
+
+{
+  // An element inside whichever of Kick's containers `within` names; closest()
+  // answers only for a selector list that names one of them.
+  class Node extends Element {
+    constructor(text, within = []) { super(); this.textContent = text; this.within = within; }
+    closest(sel) {
+      const parts = sel.split(',').map((x) => x.trim());
+      return this.within.some((w) => parts.includes(w)) ? {} : null;
+    }
+  }
+  const inCard = (t) => new Node(t, ['#user-identity']);
+  const inChat = (t) => new Node(t, ['#channel-chatroom']);
+  const free = (t) => new Node(t);
+
+  table('isChatterText', isChatterText, [
+    [[inCard('720p')], true],
+    [[inChat('5 viewers')], true],
+    [[free('720p')], false],
+    [[null], false],
+  ]);
+  // The matcher alone still reads a username as a quality option, which is
+  // why the click handler asks isChatterText first.
+  check('a quality-looking username matches the text test', isQualityOptionClick(inCard('720p')), '720p');
+
+  const badge = free('1 234 viewers');
+  check('a chat message is not the viewer count',
+    pickViewerCountText([inChat('5 viewers'), badge]), badge);
+  check('nor is the chatter card',
+    pickViewerCountText([inCard('9 viewers'), inChat('5 viewers')]), null);
+  check('the shortest real badge still wins',
+    pickViewerCountText([free('12 345 viewers'), badge, free('9 viewers')]).textContent, '9 viewers');
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');

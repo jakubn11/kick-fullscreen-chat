@@ -4,12 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.7** — The stream title is no longer a link; side chat opens when fullscreen starts early
+**0.31.8** — Chatters can no longer close your side chat or set the viewer count
 
-- **Stream title** — clicking the title in the fullscreen stream info, or selecting its text, left fullscreen and opened the channel page. Only the avatar and the channel name are links now.
-- **Open chat on fullscreen** — entering fullscreen while the stream was still loading could leave the side chat closed, with **Chat** doing nothing for a few seconds. It now opens once the player has loaded.
-- **Stream info keeps updating** — if Kick takes its channel card away and puts a new one back a moment later, the overlay follows the new card instead of staying on the old copy.
-- **Screen readers** announce the script's messages.
+- **Usernames** — clicking a chatter called `720p`, `auto` or `source` in their chatter card was taken for a quality change and closed the side chat for a few seconds. Clicks in the chat and the chatter card no longer count as player controls.
+- **Viewer count** — when Kick's viewer badge couldn't be found directly, a chat message such as "5 viewers" could show up as the stream's viewer count. Chat text is now skipped.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
