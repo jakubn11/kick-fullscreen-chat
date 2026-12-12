@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.9
+// @version      0.31.10
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.9';
+  const VERSION = '0.31.10';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -6912,6 +6912,11 @@
     settingsOpen = false;
     listenSettingsKeys(false);
     syncControlState();
+    // The open panel holds the fade off, and an idle timer that ran out
+    // meanwhile is not set again. Closed by Escape, with the pointer still,
+    // nothing else restarts it, and the controls and chat stayed up until the
+    // mouse moved. Start the full delay over, as opening the panel does.
+    if (idleFsEl) onFsMouseMove();
   };
 
   document.addEventListener('click', (e) => {

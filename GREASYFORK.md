@@ -4,14 +4,13 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.31.10** — The controls fade again after you close settings with Escape
+
+- **Settings panel** — closing it with Escape while the mouse was still left the controls and chat on screen until you moved the mouse. They now fade after the usual delay.
+
 **0.31.9** — Lighter on the CPU while you move the mouse in fullscreen
 
 - **Mouse movement** — each move over the fullscreen player used to redraw all of the script's controls. Now they are redrawn only when they fade in or out, so moving the pointer costs almost nothing.
-
-**0.31.8** — Chatters can no longer close your side chat or set the viewer count
-
-- **Usernames** — clicking a chatter called `720p`, `auto` or `source` in their chatter card was taken for a quality change and closed the side chat for a few seconds. Clicks in the chat and the chatter card no longer count as player controls.
-- **Viewer count** — when Kick's viewer badge couldn't be found directly, a chat message such as "5 viewers" could show up as the stream's viewer count. Chat text is now skipped.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

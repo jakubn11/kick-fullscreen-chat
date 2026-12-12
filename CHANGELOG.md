@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.10] - 2026-12-12
+
+### Fixed
+- **Closing the settings panel with Escape lets the controls fade again.** The open panel keeps the controls and chat on screen, and the fade timer that ran out meanwhile wasn't restarted when the panel closed. Closed with the keyboard and the mouse left still, everything stayed up until the mouse moved. Closing the panel now starts the fade delay over, as opening it does.
+
 ## [0.31.9] - 2026-12-12
 
 ### Changed
