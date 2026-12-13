@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.31.11
+// @version      0.31.12
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.31.11';
+  const VERSION = '0.31.12';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -4447,8 +4447,11 @@
   // drag can pass a value cached at pointerdown: reading window.innerWidth during
   // a move forces a synchronous reflow of Kick's chat subtree that the move just
   // dirtied, which is what makes the chat stutter while dragging.
+  // Rounded: a pointer's clientX is fractional on HiDPI screens and at page
+  // zooms other than 100%, and a width like 340.5 would miss the 340 preset
+  // and show as "340.5px".
   const clampChatWidth = (px, viewportWidth = window.innerWidth) =>
-    Math.max(CHAT_WIDTH_MIN, Math.min(px, CHAT_WIDTH_MAX, Math.round(viewportWidth * 0.6)));
+    Math.max(CHAT_WIDTH_MIN, Math.min(Math.round(px), CHAT_WIDTH_MAX, Math.round(viewportWidth * 0.6)));
 
   const applyChatWidth = () => {
     document.documentElement.style.setProperty('--kfc-chat-width', `${chatWidth}px`);
@@ -4463,7 +4466,11 @@
       .forEach((chip) => {
         chip.classList.toggle('kfc-selected', Number(chip.dataset.kfcWidth) === chatWidth);
       });
+    // The header's status line and the Chat width tag show the same width;
+    // a divider drag reaches here, not syncControlState().
     renderSettingsStatus();
+    const widthValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-width-value`);
+    if (widthValue && widthValue.textContent !== `${chatWidth}px`) widthValue.textContent = `${chatWidth}px`;
   };
 
   const setChatWidth = (px, viewportWidth) => {

@@ -251,6 +251,10 @@ table('clampChatWidth', clampChatWidth, [
   [[500, 600], 360],
   // …but never below the minimum.
   [[500, 300], 260],
+  // A fractional pointer (HiDPI, page zoom) gives whole pixels, so a drag
+  // that lands a hair off a preset still matches it.
+  [[455.5, 1920], 456],
+  [[339.6, 1920], 340],
 ]);
 window.innerWidth = 800;
 check('clampChatWidth reads the window by default', clampChatWidth(600), 480);

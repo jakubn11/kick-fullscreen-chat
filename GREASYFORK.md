@@ -4,15 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.11** — A status line in settings, a new icon, and the family's updated look
+**0.31.12** — The chat width is always a whole number
 
-- **Settings panel** — under the title, a line now shows how the chat is laid out and how wide it is (e.g. **Side by side** · Default), in every language.
-- **New icon** — a split screen, also drawn in the settings panel's header.
-- **Look** — chips light up green on hover, quiet text is easier to read, and the value tags, slider and spacing follow the updated kick-* family design.
-
-**0.31.10** — The controls fade again after you close settings with Escape
-
-- **Settings panel** — closing it with Escape while the mouse was still left the controls and chat on screen until you moved the mouse. They now fade after the usual delay.
+- **Chat width** — dragging the divider on a Retina screen, or at a page zoom other than 100%, could save a width like 455.5px and miss a preset by half a pixel. Widths are now whole pixels.
+- **Settings panel** — while you drag the divider with the panel open, the Chat width value now follows along with the header, instead of catching up when the panel closes.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
