@@ -244,7 +244,7 @@ The long form of **Before Every Commit**, moved here word for word (2026-11-28):
 Before committing any change, always:
 
 1. **Run `test/run.sh`** (see **Commands**) — it must end with `all checks passed`.
-2. **Bump `@version`** in the `kick-fullscreen-chat.user.js` metadata header using these rules:
+2. **Leave `@version` and the `VERSION` constant (it backs `KickFullscreenChat.version`) alone.** They change only in the `Release x.y.z` commit, which `./bump-version.sh x.y.z` makes: it moves `[Unreleased]` under `## [x.y.z] - <date>`, sets both, runs `test/run.sh`, commits and creates the annotated tag `vx.y.z`, and pushes nothing. Pick the number by what has landed since the last release:
 
    | Change | Bump | Example |
    |---|---|---|
@@ -252,13 +252,7 @@ Before committing any change, always:
    | Bug fix, selector tweak, refactor, internal change | **patch** `x.x.+1` | `0.5.x → 0.5.x+1` |
    | Breaking change or full rewrite | **major** `+1.0.0` | `0.x.x → 1.0.0` |
 
-   Bump the `VERSION` constant inside the IIFE to the same value — it backs `KickFullscreenChat.version`. Verify both with:
-
-   ```bash
-   grep -n "@version\|const VERSION" kick-fullscreen-chat.user.js
-   ```
-
-3. **Update `CHANGELOG.md`** — add an entry under the new version with a short summary of what changed.
+3. **Update `CHANGELOG.md`** — add an entry under `## [Unreleased]` with a short summary of what changed.
 4. **Update `README.md`** if the change is user-facing: new or removed features, changed behaviour, new keyboard shortcuts, or changes to its short troubleshooting summary (bug-fix rows go in `INSTALL.md` — see **Documentation**). Internal refactors and bug fixes that don't change user-facing behaviour do not require a README update.
 5. **Suggest a GitHub Release** after every commit if any of the following apply — say "this looks like a good point to publish a GitHub Release":
    - A security fix was made
@@ -267,6 +261,6 @@ Before committing any change, always:
 
    Do NOT suggest a release for: docs-only changes, internal refactors, formatting, style tweaks the user won't notice.
 
-   A release is what ships to users. Create it from the annotated tag `vX.Y.Z` (`git tag -a vX.Y.Z -m vX.Y.Z`, pushed first), attach `kick-fullscreen-chat.user.js` under exactly that name, and use notes from the `release-notes` skill. Publish it promptly after pushing a version: until then, auto-updating users stay on the previous release. Before tagging, refresh **Latest changes** in `GREASYFORK.md` (the `release-notes` skill does this). Once the [Greasy Fork](https://greasyfork.org/scripts/600115-kick-fullscreen-chat) listing's sync is set up (code from the latest-release URL above, page description from `GREASYFORK.md` on `main`, plus a GitHub webhook), publishing the release updates Greasy Fork too. Until then, upload the same version there by hand — Greasy Fork installs update only from Greasy Fork.
+   A release is what ships to users. Create it from the `vX.Y.Z` tag that `./bump-version.sh` made (pushed first), attach `kick-fullscreen-chat.user.js` under exactly that name, and use notes from the `release-notes` skill. Publish it promptly after pushing a version: until then, auto-updating users stay on the previous release. Before creating the release, refresh **Latest changes** in `GREASYFORK.md` (the `release-notes` skill does this) and push it to `main`. Once the [Greasy Fork](https://greasyfork.org/scripts/600115-kick-fullscreen-chat) listing's sync is set up (code from the latest-release URL above, page description from `GREASYFORK.md` on `main`, plus a GitHub webhook), publishing the release updates Greasy Fork too. Until then, upload the same version there by hand — Greasy Fork installs update only from Greasy Fork.
 
 **Commit when a task is finished** and the checks above pass — one commit per finished task, in this repo's commit-message style. **Push only when the user asks.**

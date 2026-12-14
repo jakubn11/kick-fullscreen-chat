@@ -28,7 +28,7 @@ Keep the header valid across all common userscript managers.
 
 - `@match` stays scoped to `https://kick.com/*`. `@grant none`: add a grant only if a feature actually requires one.
 - `@updateURL` / `@downloadURL` point at `https://github.com/jakubn11/kick-fullscreen-chat/releases/latest/download/kick-fullscreen-chat.user.js`. Pushing to `main` reaches no one; publishing a release ships it. **Every release must attach the script as exactly `kick-fullscreen-chat.user.js`**, or auto-update breaks until the next one. If the repo moves, update both URLs.
-- `@version` and the `VERSION` constant near the top of the IIFE (what `KickFullscreenChat.version` reports) change together, to the same string, in the same commit.
+- `@version` and the `VERSION` constant near the top of the IIFE (what `KickFullscreenChat.version` reports) change together, to the same string, in the same commit — only the `Release x.y.z` commit `./bump-version.sh` makes.
 - Do not add `Co-Authored-By:` trailers to git commits.
 
 ## Implementation Map
@@ -147,8 +147,8 @@ Run `test/run.sh` first. Everything else needs fullscreen on live Kick. The full
 ## Before Every Commit
 
 1. `test/run.sh` passes.
-2. Bump `@version` and `VERSION` together: **minor** for a new user-facing feature (toggle, layout, keyboard shortcut); **patch** for a bug fix, selector tweak, refactor or internal change; **major** for a breaking change or full rewrite.
-3. Add a `CHANGELOG.md` entry for the new version.
+2. Add a `CHANGELOG.md` entry under `## [Unreleased]`.
+3. Leave `@version` and `VERSION` alone: they change only in the `Release x.y.z` commit that `./bump-version.sh x.y.z` makes. It moves `[Unreleased]` under `## [x.y.z] - <date>`, sets both, runs `test/run.sh`, commits and creates the annotated tag `vx.y.z`; it pushes nothing. Pick the number by what has landed since the last release: **minor** for a new user-facing feature, **patch** for a bug fix, style tweak, refactor or internal change, **major** for a breaking change or full rewrite.
 4. Update `README.md` if the change is user-facing (features, behaviour, shortcuts, its troubleshooting summary); not for internal refactors or fixes users won't see.
 5. Say "this looks like a good point to publish a GitHub Release" after a commit with a security fix, a user-facing feature, or a fix to core functionality (button missing in fullscreen, split layout broken, chat not rendering). Not for docs, internal refactors, formatting or unnoticeable style tweaks. How to publish (tag, attached file, `release-notes`, `GREASYFORK.md`, Greasy Fork) is in the notes (*Before Every Commit*).
 
