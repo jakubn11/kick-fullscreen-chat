@@ -4,10 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.12** — The chat width is always a whole number
+**0.31.14** — Fixes for Kick's December 2026 redesign
 
-- **Chat width** — dragging the divider on a Retina screen, or at a page zoom other than 100%, could save a width like 455.5px and miss a preset by half a pixel. Widths are now whole pixels.
-- **Settings panel** — while you drag the divider with the panel open, the Chat width value now follows along with the header, instead of catching up when the panel closes.
+- **Stream info overlay** — after Kick rebuilt its channel card, the overlay shrank to an empty strip with a floating Follow button. It shows the avatar, name, followers and live viewer count, Follow, and the title again, and starts below the viewer chip Kick now puts in the player's corner.
+- **Chat settings gear** — Kick moved the send button into the message row, which made the folded chat bar hide the gear behind **Show more** above the message box. The bar is left as Kick lays it out now: points and the gear under the message box.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
