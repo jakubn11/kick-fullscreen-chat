@@ -762,7 +762,7 @@ check('recordError never throws', recordThrew, false);
     return [];
   };
   document.body = { contains: (n) => attached.has(n) };
-  const mount = (name) => { const n = { name }; attached.add(n); return n; };
+  const mount = (name) => { const n = { name, getClientRects: () => [{}] }; attached.add(n); return n; };
   const shown = () => [infoOverlaySource && infoOverlaySource.name, infoViewerSource && infoViewerSource.name];
 
   // Kick takes the card (with the viewer count in it) away and mounts the
@@ -965,6 +965,79 @@ check('recordError never throws', recordThrew, false);
   document.createElement = savedCreate;
   document.createTextNode = savedText;
   reset();
+}
+
+// ── Kick's December 2026 redesign: chat bar, stream info card ──────────────
+
+{
+  // A tree of stand-in nodes with a querySelector that knows the simple
+  // selectors these lookups use (`tag`, `#id`, `[attr="v"]`, comma lists)
+  // and throws on any other, so a selector it can't judge fails the run.
+  const matchOne = (n, sel) => {
+    sel = sel.trim();
+    let m;
+    if ((m = /^\[([\w-]+)="([^"]*)"\]$/.exec(sel))) return n.attrs[m[1]] === m[2];
+    if ((m = /^#([\w-]+)$/.exec(sel))) return n.attrs.id === m[1];
+    if (/^[a-z][a-z0-9]*$/.test(sel)) return n.tag === sel;
+    throw new Error(`stand-in querySelector can't judge ${sel}`);
+  };
+  const t = (tag, attrs, kids = []) => {
+    const n = { tag, attrs: attrs || {}, children: kids, parentElement: null };
+    kids.forEach((k) => { k.parentElement = n; });
+    n.querySelector = (sel) => {
+      const walk = (x) => {
+        for (const k of x.children) {
+          if (sel.split(',').some((part) => matchOne(k, part))) return k;
+          const hit = walk(k);
+          if (hit) return hit;
+        }
+        return null;
+      };
+      return walk(n);
+    };
+    return n;
+  };
+
+  // Chat bar. Before the redesign: [points] [gear + send]. After it the
+  // send button is in the message-input row and the bar is only
+  // [points] [gear].
+  const oldSend = t('button', { id: 'send-message-button' });
+  const oldBar = t('div', {}, [t('div', {}, [t('button', { 'data-testid': 'channel-points-button' })]), t('div', {}, [t('button', {}), oldSend])]);
+  check('chatBarFromSend: the old bar holds the send button', chatBarFromSend(oldSend) === oldBar, true);
+  const newSend = t('button', { id: 'send-message-button' });
+  const inputRow = t('div', {}, [t('div', {}, [t('div', { 'data-testid': 'chat-input', contenteditable: 'true' })]), newSend]);
+  t('div', {}, [inputRow, t('div', {}, [t('div', {}), t('div', {})])]);
+  check('chatBarFromSend: send beside the message box is no bar to fold', chatBarFromSend(newSend), null);
+  check('chatBarFromSend: no send button', chatBarFromSend(null), null);
+
+  // Stream info card, before: [card: avatar, name, title, category] [actions].
+  const follow = () => t('button', { 'data-testid': 'follow-button' });
+  const oldActions = t('div', {}, [t('div', {}, [follow()])]);
+  const oldCard = t('div', {}, [t('div', {}, [t('img', {}), t('h1', {})]), oldActions]);
+  check('findInfoActionColumn: the old card\'s second child', findInfoActionColumn(oldCard) === oldActions, true);
+  // After: [row: [avatar, name] [more, follow]] [title card].
+  const newActions = t('div', {}, [t('div', {}, [t('button', {})]), t('div', {}, [follow()])]);
+  const row = t('div', {}, [t('div', {}, [t('div', { 'data-testid': 'channel-avatar' }), t('h1', { 'data-testid': 'channel-username' })]), newActions]);
+  const newCard = t('div', {}, [row, t('div', {}, [t('div', { 'data-testid': 'title-card' })])]);
+  check('findInfoActionColumn: the new card\'s action group, inside its first row', findInfoActionColumn(newCard) === newActions, true);
+  check('findInfoActionColumn: its parent is the row that gets stacked', findInfoActionColumn(newCard).parentElement === row, true);
+  check('findInfoActionColumn: a card with no follow button', findInfoActionColumn(t('div', {}, [t('h1', {})])), null);
+
+  // withActionColumn: a card that already holds the follow button is the
+  // whole card; its display: contents parent would clone to nothing.
+  t('div', {}, [newCard]);
+  check('withActionColumn: a card holding the follow button stays itself', withActionColumn(newCard, null) === newCard, true);
+
+  // The viewer count: the card's shown copy, not the hidden mobile copy
+  // (which never updates) or the chip inside the player.
+  const vc = (name, shown) => ({ name, getClientRects: () => (shown ? [{}] : []) });
+  const chip = vc('player chip', true);
+  const player = { contains: (n) => n === chip };
+  const hidden = vc('mobile copy', false);
+  const card = vc('card', true);
+  check('pickViewerCountNode: skips the player chip and the hidden copy',
+    pickViewerCountNode([chip, hidden, card], player).name, 'card');
+  check('pickViewerCountNode: nothing shown outside the player', pickViewerCountNode([chip, hidden], player), null);
 }
 
 say(`${passed} passed, ${failures} failed`);

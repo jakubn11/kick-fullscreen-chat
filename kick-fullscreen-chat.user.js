@@ -3452,6 +3452,20 @@
         -webkit-user-select: text;
         text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5);
       }
+      /* Kick's card is a size container (@container) since its December 2026
+         redesign. In the overlay, which takes the width of what it holds, a
+         size container holds nothing and the card collapses to no width. */
+      #${INFO_ID},
+      #${INFO_ID} * {
+        container-type: normal !important;
+      }
+      /* Since the December 2026 redesign Kick's player shows its own
+         viewer-count chip in this corner (1rem in, 30px tall) and keeps it up
+         when its controls fade. Start below it rather than over half of it.
+         CSS, not a measurement: the chip mounts after fullscreen begins. */
+      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]) > #${INFO_ID} {
+        top: calc(1rem + 30px + .5rem);
+      }
       #${INFO_ID} *,
       #${INFO_ID} *::before,
       #${INFO_ID} *::after {
@@ -3558,6 +3572,9 @@
         gap: .75rem !important;
       }
       #${INFO_ID} .kfc-info-actions {
+        /* Kick pushes the column right with ml-auto (lg:ml-auto since the
+           December 2026 redesign), which in the stacked card is the far edge. */
+        margin-left: 0 !important;
         flex-direction: row !important;
         flex-wrap: wrap !important;
         align-items: center !important;
@@ -4777,6 +4794,19 @@
   // it on remounts (log-in, chatroom switch).
   let chatBar = null;
 
+  // Kick's action bar, found from its send button. Kick used to put the send
+  // button in the bar's right group, beside the gear; since its December 2026
+  // redesign it sits in the message-input row instead, and the bar under it
+  // holds only points, Kicks, drops and the gear, which fit one row at every
+  // chat width. That row is not a bar to fold: folding it hid the gear behind
+  // a "Show more" placed above the message box.
+  const CHAT_INPUT_SEL = '#chat-input-wrapper, [data-testid="chat-input"], [contenteditable="true"], textarea';
+  const chatBarFromSend = (send) => {
+    const group = send?.parentElement;
+    if (!group || group.querySelector(CHAT_INPUT_SEL)) return null;
+    return group.parentElement || null;
+  };
+
   const chatBarRightGroup = (bar) => bar.querySelector(':scope > * > #send-message-button')?.parentElement || null;
 
   // Anything to fold: logged out the left group can be empty (or hold only
@@ -4842,8 +4872,7 @@
   // query in a handful of nodes, writing only when something changed.
   const refreshChatBar = () => {
     if (!chatSlot) return;
-    const send = chatSlot.querySelector('#send-message-button');
-    const bar = send?.parentElement?.parentElement || null;
+    const bar = chatBarFromSend(chatSlot.querySelector('#send-message-button'));
     if (bar !== chatBar) {
       unbindChatBar();
       if (!bar) return;
@@ -5552,6 +5581,10 @@
 
   // Widen a found card to the parent it shares with Kick's action column.
   const withActionColumn = (card, player) => {
+    // Since Kick's December 2026 redesign the follow button is inside the
+    // card. Its parent is then a display: contents wrapper, which clones to a
+    // box of no size.
+    if (card.querySelector(INFO_ACTION_SELECTORS)) return card;
     const parent = card.parentElement;
     if (!parent || parent === document.body) return card;
     if (player && parent.contains(player)) return card;
@@ -5595,7 +5628,8 @@
     const isRendered = (el) => el.getClientRects().length > 0;
     // 2. Avatar-anchored search (primary). The avatar is the most distinct
     //    element of the streamer card: Kick tags it
-    //    `img[data-testid="channel-avatar"]` (formerly `img#channel-avatar`)
+    //    `[data-testid="channel-avatar"]` (an <img> until the December 2026
+    //    redesign made it a <div>; formerly `img#channel-avatar`)
     //    inside a plain button, and older layouts wrapped it in a link back
     //    to the streamer's own profile — `a[href="/${username}"]`. Walk up
     //    from it until we hit an ancestor that also contains a category
@@ -5608,7 +5642,7 @@
     //    order, and the sidebar's recommended channels wrap their avatars in
     //    the same profile links.
     const avatars = [...document.querySelectorAll(
-      'img[data-testid="channel-avatar"], img#channel-avatar'
+      '[data-testid="channel-avatar"], img#channel-avatar'
     )];
     if (usernameSlug) {
       const slug = CSS.escape(usernameSlug);
@@ -5676,10 +5710,13 @@
   // the avatar / name / title, so it has to be found and cloned separately,
   // then appended to the overlay as a sibling of the streamer-card clone.
   const findViewerCountSource = () => {
-    // Direct selectors first.
+    // Direct selectors first. Kick renders the count three times: a chip in
+    // the player's top-left corner, the channel card, and the card's hidden
+    // mobile copy, which never updates. Only the card's shown copy will do.
+    const player = document.querySelector('#injected-channel-player, [data-testid="player"]');
     for (const s of VIEWER_COUNT_SELECTORS) {
       try {
-        const el = queryKickNode(s);
+        const el = pickViewerCountNode(document.querySelectorAll(s), player);
         if (el) return el;
       } catch (err) {}
     }
@@ -5688,6 +5725,14 @@
     // capture the badge (number + label) and not a larger ancestor that
     // happens to enclose it.
     return pickViewerCountText(document.querySelectorAll('div, span, p, a, button'));
+  };
+  const pickViewerCountNode = (nodes, player) => {
+    for (const el of nodes) {
+      if (isKfcOwnedNode(el) || player?.contains(el)) continue;
+      if (el.getClientRects().length === 0) continue;
+      return el;
+    }
+    return null;
   };
   // The smallest candidate whose text reads like a viewer count. Not one in
   // the chat or the chatter card: at mount time the chat is still in Kick's
@@ -5852,6 +5897,21 @@
     return last;
   };
 
+  // Kick's action column (follow, sub, more): the follow button's widest
+  // ancestor that holds none of the channel's name or avatar. Before Kick's
+  // December 2026 redesign that was a child of the card; now it shares a row
+  // with the name inside the card, and the title sits in a second row.
+  const INFO_IDENTITY_SEL = '[data-testid="channel-avatar"], [data-testid="channel-username"], img, picture, h1';
+  const findInfoActionColumn = (root) => {
+    let node = root.querySelector(INFO_ACTION_SELECTORS);
+    if (!node) return null;
+    while (node.parentElement && node.parentElement !== root &&
+      !node.parentElement.querySelector(INFO_IDENTITY_SEL)) {
+      node = node.parentElement;
+    }
+    return node.parentElement ? node : null;
+  };
+
   const transformClonedCard = (cardClone, source) => {
     overlayTwins = new Map();
     // Pair cloned buttons with their originals while the two trees still
@@ -5863,9 +5923,12 @@
       if (node.tagName === 'BUTTON') buttonTwins.push([node, sourceNodes[i]]);
       if (sourceNodes[i] === infoViewerSource) viewerTwin = node;
     });
-    // The action column carries Kick's own viewer count; the overlay shows
-    // it inline after the category instead (below).
-    viewerTwin?.remove();
+    // In the action column (Kick's layout before December 2026) the viewer
+    // count is moved inline after the category (below). Since the redesign it
+    // sits beside the follower count under the name, where it stays.
+    const viewerInCard = !!viewerTwin &&
+      !findInfoActionColumn(cardClone)?.contains(viewerTwin);
+    if (!viewerInCard) viewerTwin?.remove();
     // The clone sits inside the player, ahead of Kick's card in document
     // order, so a copied id (`#channel-avatar`, `#channel-username`) would
     // answer Kick's own getElementById lookups. SVG ids stay: the verified
@@ -5874,11 +5937,9 @@
       if (!(el instanceof SVGElement)) el.removeAttribute('id');
     }
     makeProfileAffordancesClickable(cardClone);
-    const actionColumn = Array.from(cardClone.children).find((child) =>
-      child.querySelector(INFO_ACTION_SELECTORS)
-    );
+    const actionColumn = findInfoActionColumn(cardClone);
     if (actionColumn) {
-      cardClone.classList.add('kfc-info-stacked');
+      actionColumn.parentElement.classList.add('kfc-info-stacked');
       actionColumn.classList.add('kfc-info-actions');
     }
     // Hide chevron / dropdown indicator buttons: a button containing only
@@ -5920,7 +5981,7 @@
       node.style.setProperty('text-shadow', 'none', 'important');
     }
     const lastTag = markTagPills(categoryLink);
-    if (infoViewerSource && document.body.contains(infoViewerSource)) {
+    if (!viewerInCard && infoViewerSource && document.body.contains(infoViewerSource)) {
       const viewerClone = infoViewerSource.cloneNode(true);
       viewerClone.classList.add('kfc-info-viewer-inline');
       styleViewerCountClone(viewerClone);

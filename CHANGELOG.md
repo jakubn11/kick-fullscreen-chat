@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Stream info overlay after Kick's December 2026 redesign.** Kick rebuilt its channel card, and the overlay shrank to an empty strip: the name, follower count and avatar column had no width, and the follow button floated over the title. The card is a size container now, which in the overlay (as wide as what it holds) collapses to nothing, and the follow button moved inside the card, so the overlay also cloned an empty `display: contents` wrapper. The overlay finds the card from Kick's new avatar (a `<div>` now), keeps it whole, stacks the follow row under the name, and starts below the viewer-count chip Kick now shows in the player's top-left corner instead of covering it.
+- **The viewer count in the stream info overlay is live again.** It was cloned from the card's hidden mobile copy, which never updates, so it stayed at the count from when fullscreen began (and appeared twice). It now comes from the card on screen, beside the follower count, where Kick puts it.
+- **The chat's settings gear is back under the message box.** Kick moved the green send button out of the chat's action bar into the message row. The fold that hid points, Kicks and drops behind **Show more** then took the whole bar, gear included, and put **Show more** above the message box. The action bar now holds only points, drops and the gear, which fit at every chat width, so with Kick's new layout nothing is folded; the old layout still folds as before.
+
 ## [0.31.13] - 2026-12-14
 
 ### Added
