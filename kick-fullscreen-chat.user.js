@@ -2312,26 +2312,26 @@
       #${WRAP_ID}.kfc-unarmed > *:not(button) {
         pointer-events: auto;
       }
-      /* Chat toggle button — styled in the kick-* family design language
-         (dark #101013 surface, neutral translucent border, blur backdrop,
-         layered shadow) rather than reusing Kick's native button classes.
-         The single green (#22c55e) accent is the icon; the surface stays
-         neutral per the "one green accent per component" rule. Padding, type
-         and the 18px icon match kick-quality-saver's video button (7px 12px,
-         500 13px/1.2) and .kfc-control-btn, so every button in the cluster —
-         including the kqs one docked beside them — is the same 34px tall. */
+      /* Chat toggle button — the family floating button (DESIGN.md) rather
+         than Kick's native button classes. The icon is white and turns green
+         when the button is on. The height, type and icon size match
+         .kfc-control-btn and kick-quality-saver's video button, so every
+         button in the cluster, the kqs one docked in it included, is 40px
+         tall. */
       #${BTN_ID} {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 7px 12px;
-        font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+        box-sizing: border-box;
+        height: 40px;
+        padding: 0 12px;
+        font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         color: #fff;
-        background: #101013;
-        border: 1px solid rgba(255,255,255,.1);
+        background: #181b1f;
+        border: 1px solid rgba(255,255,255,.05);
         border-radius: 8px;
-        box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
         cursor: pointer;
@@ -2340,37 +2340,38 @@
         -webkit-appearance: none;
         appearance: none;
       }
-      /* Hover/focus is the design system's green tint (rgba(34,197,94,.1))
-         composited over the opaque #101013 surface so text contrast holds. */
+      /* Hover/focus: the family's light wash over the opaque surface. */
       #${BTN_ID}:hover,
       #${BTN_ID}:focus-visible {
-        background: linear-gradient(rgba(34,197,94,.1), rgba(34,197,94,.1)), #101013;
+        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #181b1f;
       }
       #${BTN_ID}:disabled {
         opacity: .3;
         pointer-events: none;
       }
       #${BTN_ID} svg {
-        width: 18px;
-        height: 18px;
-        fill: #22c55e;
+        width: 20px;
+        height: 20px;
+        fill: #fff;
         transition: transform .15s ease;
       }
       .kfc-active #${BTN_ID} svg { transform: scaleX(-1); }
 
       /* Icon-only control buttons (layout-mode + info toggle), same
-         kick-* family glass surface as the Chat button but square and compact.
-         The green icon is the single accent per the design system. */
+         kick-* family surface as the Chat button but square. */
       .kfc-control-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 7px;
+        box-sizing: border-box;
+        width: 40px;
+        height: 40px;
+        padding: 0;
         color: #fff;
-        background: #101013;
-        border: 1px solid rgba(255,255,255,.1);
+        background: #181b1f;
+        border: 1px solid rgba(255,255,255,.05);
         border-radius: 8px;
-        box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
         cursor: pointer;
@@ -2381,16 +2382,18 @@
       }
       .kfc-control-btn:hover,
       .kfc-control-btn:focus-visible {
-        background: linear-gradient(rgba(34,197,94,.1), rgba(34,197,94,.1)), #101013;
+        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #181b1f;
       }
       .kfc-control-btn svg {
-        width: 18px;
-        height: 18px;
-        fill: #22c55e;
+        width: 20px;
+        height: 20px;
+        fill: #fff;
       }
-      /* When the info overlay is hidden, dim the toggle's icon so its state
-         reads as "off" without inventing a new colour token. */
-      #${INFO_BTN_ID}.kfc-off svg { fill: rgba(255,255,255,.45); }
+      /* On: a green icon on the raised surface, for every toggle in the
+         cluster. The info toggle carries .kfc-off instead of .kfc-on. */
+      #${INFO_BTN_ID}:not(.kfc-off) { background: #23272b; }
+      .kfc-control-btn.kfc-on svg,
+      #${INFO_BTN_ID}:not(.kfc-off) svg { fill: #22c55e; }
 
       /* Visibility: the Chat button only shows when chat is closed; the
          layout-mode toggle only when chat is open. The info toggle is always
@@ -2405,23 +2408,19 @@
          button, so Chat stays in the cluster, pressed, as the way to close. */
       #${WRAP_ID}.kfc-chat-open.kfc-messages-only #${BTN_ID} {
         display: inline-flex;
-        background: linear-gradient(rgba(34,197,94,.18), rgba(34,197,94,.18)), #101013;
-        border-color: rgba(34,197,94,.5);
+        background: #23272b;
       }
+      #${WRAP_ID}.kfc-chat-open.kfc-messages-only #${BTN_ID} svg { fill: #22c55e; }
       /* Pressed/active look when overlay mode is on, so the toggle's state is
          legible without a second icon. */
       #${MODE_BTN_ID}.kfc-on {
-        background: linear-gradient(rgba(34,197,94,.18), rgba(34,197,94,.18)), #101013;
-        border-color: rgba(34,197,94,.5);
+        background: #23272b;
       }
       #${SETTINGS_BTN_ID}.kfc-on {
-        background: linear-gradient(rgba(34,197,94,.18), rgba(34,197,94,.18)), #101013;
-        border-color: rgba(34,197,94,.5);
+        background: #23272b;
       }
-      /* The settings panel shares kick-quality-saver's panel design: a
-         14px-radius card, a titled header with a red-on-hover close button,
-         inset groups per topic, chips with a green ring when selected, and
-         switches with an animated thumb. It is anchored under the control wrap
+      /* The settings panel shares kick-quality-saver's panel design, the
+         family settings card (DESIGN.md). It is anchored under the control wrap
          (no modal backdrop), and it carries NO backdrop-filter: the surface is
          opaque, so blurring what sits behind it only costs a compositing
          layer over the video.
@@ -2441,23 +2440,19 @@
         position: absolute;
         top: calc(100% + .5rem);
         right: 0;
-        width: 300px;
+        width: 320px;
         max-height: 76vh;
         overflow-y: auto;
         display: none;
         flex-direction: column;
-        gap: .7rem;
+        gap: 1.25rem;
         padding: 1rem;
         color: #fff;
-        background: #101013;
-        border: 1px solid rgba(255,255,255,.1);
-        border-radius: 14px;
-        box-shadow:
-          0 24px 64px -16px rgba(0,0,0,.8),
-          0 2px 10px rgba(0,0,0,.45),
-          inset 0 1px 0 rgba(255,255,255,.06);
+        background: #181b1f;
+        border-radius: 18px;
+        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
         box-sizing: border-box;
-        font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       #${WRAP_ID}.kfc-settings-open #${SETTINGS_PANEL_ID} {
         display: flex;
@@ -2472,7 +2467,7 @@
         from { opacity: 0; transform: translateY(-8px); }
       }
       #${SETTINGS_PANEL_ID} :focus-visible {
-        outline: 2px solid rgba(34,197,94,.65);
+        outline: 2px solid #22c55e;
         outline-offset: 2px;
       }
       /* The family scrollbar (kqs .kqs-card): thin, translucent, inset by a
@@ -2537,22 +2532,21 @@
         min-width: 0;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-name {
-        font: 600 13.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 700 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: -.01em;
         color: #fff;
       }
       /* Status line under the title, as the quality-saver card's .kqs-sub: the
          chat layout first, in green, then the width preset. */
       #${SETTINGS_PANEL_ID} .kfc-settings-sub {
-        font: 500 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: rgba(255,255,255,.45);
+        font: 400 12px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #a9adb5;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-sub b {
         font-weight: 600;
-        color: #4ade80;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-close {
         margin-left: auto;
@@ -2560,68 +2554,57 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
         padding: 0;
+        border: 0;
         border-radius: 8px;
-        background: rgba(255,255,255,.05);
-        border: 1px solid rgba(255,255,255,.09);
-        color: #fca5a5;
-        font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: transparent;
+        color: #fff;
+        font: 600 13px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         cursor: pointer;
         -webkit-appearance: none;
         appearance: none;
-        transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+        transition: background .15s ease, transform .1s ease;
       }
-      /* Same treatment as the Reset chip below: a red glyph at rest on the
-         neutral chip surface, red tint on hover. */
       #${SETTINGS_PANEL_ID} .kfc-settings-close:hover,
       #${SETTINGS_PANEL_ID} .kfc-settings-close:focus-visible {
-        background: rgba(239,68,68,.14);
-        border-color: rgba(248,113,113,.5);
-        color: #fca5a5;
+        background: rgba(255,255,255,.05);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-close:active { transform: scale(.97); }
 
-      /* One inset group per topic. */
+      /* One group per topic: a label over its controls. */
       #${SETTINGS_PANEL_ID} .kfc-settings-group {
         display: flex;
         flex-direction: column;
-        gap: .6rem;
-        padding: .7rem;
-        border-radius: 11px;
-        background: rgba(255,255,255,.026);
-        border: 1px solid rgba(255,255,255,.06);
+        gap: 8px;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-title {
-        font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-        letter-spacing: .09em;
-        text-transform: uppercase;
-        color: rgba(255,255,255,.45);
+        font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #fff;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-row {
         display: grid;
-        gap: .6rem;
+        gap: 8px;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-label {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        font-weight: 600;
-        color: rgba(255,255,255,.88);
+        font-weight: 400;
+        color: #fff;
       }
       /* The live value of each row (width in px, opacity %, delay in s) is
          the family green Tag, like the quality-saver panel's channel tag. */
       #${SETTINGS_PANEL_ID} .kfc-settings-label > span:last-child {
         flex: none;
-        padding: 3px 5px;
-        border-radius: 5px;
-        font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-        letter-spacing: .02em;
+        padding: 4px 6px;
+        border-radius: 6px;
+        font: 600 12px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         color: #4ade80;
         background: rgba(34,197,94,.1);
-        border: 1px solid rgba(34,197,94,.22);
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check {
         display: flex;
@@ -2633,31 +2616,25 @@
         align-items: center;
         gap: 12px;
         padding: 7px 0;
-        font-weight: 600;
-        line-height: 1;
-        color: rgba(255,255,255,.88);
+        font-weight: 400;
+        line-height: 1.3;
+        color: #fff;
         cursor: pointer;
       }
       /* Toggle rows live in a gap-less container (like the quality-saver
          panel's .kqs-switches), so their own 7px top/bottom padding is the
-         only vertical spacing — each row gets equal padding above and below,
-         with the hairline separator centered between adjacent rows. Putting
-         them straight in the group instead would add the group's .6rem gap
+         only vertical spacing — each row gets equal padding above and below.
+         Putting them straight in the group instead would add the group's gap
          under every row, so the text rode high with a big gap beneath it. */
       #${SETTINGS_PANEL_ID} .kfc-settings-switches {
         display: flex;
         flex-direction: column;
       }
       /* When the toggle block ends a group, its last row's 7px bottom padding
-         would sit on top of the group's own .7rem padding, leaving the group
-         roomier at the bottom than the title-topped top. Pull it back by 7px so
-         the last toggle sits the same distance from the group edge as the title
-         does at the top. */
+         would add to the gap between groups. Pull it back by 7px so every group
+         is the same distance from the next. */
       #${SETTINGS_PANEL_ID} .kfc-settings-group > .kfc-settings-switches:last-child {
         margin-bottom: -7px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-check + .kfc-settings-check {
-        border-top: 1px solid rgba(255,255,255,.05);
       }
       #${SETTINGS_PANEL_ID} input[type="range"] {
         width: 100%;
@@ -2764,22 +2741,22 @@
         appearance: none;
         position: relative;
         flex: 0 0 auto;
-        width: 34px;
-        height: 19px;
+        width: 40px;
+        height: 24px;
         margin: 0;
         border-radius: 999px;
-        background: rgba(255,255,255,.14);
-        border: 1px solid rgba(255,255,255,.35);
+        background: transparent;
+        border: 1px solid rgba(255,255,255,.4);
         cursor: pointer;
-        transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+        transition: background .18s ease, border-color .18s ease;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]::before {
         content: '';
         position: absolute;
         top: 50%;
-        left: 2px;
-        width: 13px;
-        height: 13px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
         transform: translateY(-50%);
         border-radius: 50%;
         background: #fff;
@@ -2788,11 +2765,10 @@
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked {
         background: #22c55e;
-        border-color: rgba(34,197,94,.65);
-        box-shadow: 0 0 0 3px rgba(34,197,94,.1);
+        border-color: #22c55e;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked::before {
-        transform: translate(15px, -50%);
+        transform: translate(16px, -50%);
       }
       /* Two columns, not four: these presets are words ("Compact"), not the
          short quality codes the sibling panel's chips carry, and they overflow
@@ -2800,18 +2776,20 @@
       #${SETTINGS_PANEL_ID} .kfc-settings-buttons {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
+        padding: 4px;
+        border-radius: 12px;
+        background: #090b0f;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-chip {
         box-sizing: border-box;
         min-width: 0;
-        min-height: 32px;
+        min-height: 36px;
         padding: 0 .4rem;
-        color: rgba(255,255,255,.88);
-        background: rgba(255,255,255,.05);
-        border: 1px solid rgba(255,255,255,.09);
+        color: #a9adb5;
+        background: #23272b;
+        border: 0;
         border-radius: 8px;
-        font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 600 14px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
@@ -2819,30 +2797,26 @@
         cursor: pointer;
         -webkit-appearance: none;
         appearance: none;
-        transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+        transition: background .15s ease, color .15s ease, transform .1s ease;
       }
       /* Keyboard focus takes the hover look as well as the ring (0.30.1), as on
-         the close and reset buttons and the sibling scripts' chips. The family
-         green tint, with the border left as it is at rest. */
+         the close and reset buttons and the sibling scripts' chips. */
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:hover,
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:focus-visible {
-        background: rgba(34,197,94,.1);
+        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
         color: #fff;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:active { transform: scale(.97); }
-      /* The width preset matching the current chat width (persisted across
-         reloads) is shown selected with a green tint, border and ring. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip.kfc-selected {
-        background: rgba(34,197,94,.14);
-        border-color: rgba(34,197,94,.5);
-        color: #4ade80;
-        box-shadow: 0 0 0 3px rgba(34,197,94,.07);
+      /* The width presets are a pick-one choice: a dark track with the preset
+         matching the current chat width (persisted across reloads) lifted. */
+      #${SETTINGS_PANEL_ID} .kfc-settings-buttons .kfc-settings-chip {
+        min-height: 34px;
+        background: transparent;
+        padding: 0 2px;
       }
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip.kfc-selected:hover,
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip.kfc-selected:focus-visible {
-        background: rgba(34,197,94,.18);
-        border-color: rgba(34,197,94,.6);
-        color: #4ade80;
+      #${SETTINGS_PANEL_ID} .kfc-settings-buttons .kfc-settings-chip.kfc-selected {
+        background: #23272b;
+        color: #fff;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-reset-row {
         display: grid;
@@ -2866,16 +2840,13 @@
       #${SETTINGS_PANEL_ID} .kfc-settings-reset:hover,
       #${SETTINGS_PANEL_ID} .kfc-settings-reset:focus-visible {
         background: rgba(239,68,68,.14);
-        border-color: rgba(248,113,113,.5);
         color: #fca5a5;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed,
       #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed:hover,
       #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed:focus-visible {
         background: rgba(248,113,113,.18);
-        border-color: #f87171;
         color: #fca5a5;
-        box-shadow: 0 0 0 3px rgba(248,113,113,.08);
       }
       @media (prefers-reduced-motion: reduce) {
         #${WRAP_ID}.kfc-settings-open #${SETTINGS_PANEL_ID} { animation: none; }
@@ -3158,13 +3129,12 @@
         height: 32px;
         margin: 0;
         padding: 0 11px 0 7px;
-        font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         color: #fff;
         white-space: nowrap;
-        background: #101013;
-        border: 1px solid rgba(255,255,255,.1);
+        background: #23272b;
+        border: 0;
         border-radius: 8px;
-        box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
         cursor: pointer;
         transition: background .08s;
         outline: none;
@@ -3173,7 +3143,7 @@
       }
       #${BAR_MORE_ID}:hover,
       #${BAR_MORE_ID}:focus-visible {
-        background: linear-gradient(rgba(34,197,94,.1), rgba(34,197,94,.1)), #101013;
+        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
       }
       /* Keyboard focus on the script's floating buttons: the hover tint plus
          the family focus ring (DESIGN.md, 0.31.0). A mouse click never shows
@@ -3181,21 +3151,18 @@
       #${BTN_ID}:focus-visible,
       .kfc-control-btn:focus-visible,
       #${BAR_MORE_ID}:focus-visible {
-        outline: 2px solid rgba(34,197,94,.65);
+        outline: 2px solid #22c55e;
         outline-offset: 2px;
-      }
-      .kfc-chat-slot.kfc-bar-open #${BAR_MORE_ID} {
-        background: linear-gradient(rgba(34,197,94,.18), rgba(34,197,94,.18)), #101013;
-        border-color: rgba(34,197,94,.5);
       }
       #${BAR_MORE_ID} svg {
         flex-shrink: 0;
         width: 18px;
         height: 18px;
-        fill: #22c55e;
+        fill: #fff;
         transition: transform .15s ease;
       }
       .kfc-chat-slot.kfc-bar-open #${BAR_MORE_ID} svg {
+        fill: #22c55e;
         transform: rotate(180deg);
       }
       /* Open, the points/Kicks/drops group takes the first row on its own
@@ -3334,7 +3301,7 @@
          dividers and similar rules stay visible; green ones keep their accent. */
       .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
       .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
-        background-color: rgba(255,255,255,.45) !important;
+        background-color: rgba(255,255,255,.4) !important;
       }
 
       /* Messages only: just the message list, nothing around it. Kick's chat
@@ -3522,11 +3489,11 @@
           rgba(0,0,0,var(--kfc-info-bg-opacity,.6)),
           rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 0.58)));
         padding: .75rem 1rem;
-        border-radius: 8px;
+        border-radius: 12px;
         box-sizing: border-box;
         user-select: text;
         -webkit-user-select: text;
-        text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5);
+        text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5);
       }
       /* Kick's card is a size container (@container) since its December 2026
          redesign. In the overlay, which takes the width of what it holds, a
@@ -3715,22 +3682,21 @@
         padding-left: 0 !important;
       }
 
-      /* The family toast spec, shared with every sibling kick-* toast: opaque
-         #101013, neutral border, 8px radius, the family shadow, 8px 12px
-         padding, 500 13px/1.3 system-ui text. (kick-chat-utils's scrolling
-         stack would clip the outer shadow, so its cards keep only the inset.) */
+      /* The family toast spec, shared with every sibling kick-* toast: see
+         DESIGN.md. (kick-chat-utils's scrolling stack would clip the shadow, so
+         its cards have none.) */
       #${TOAST_ID} {
         position: fixed;
         top: 24px;
         right: 24px;
         z-index: 2147483647;
-        background: #101013;
+        background: #181b1f;
         color: #fff;
-        padding: 8px 12px;
-        border-radius: 8px;
-        font: 500 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-        border: 1px solid rgba(255,255,255,.1);
-        box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+        padding: 10px 14px;
+        border-radius: 12px;
+        font: 500 14px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        border: 1px solid rgba(255,255,255,.05);
+        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
         opacity: 0;
@@ -6432,7 +6398,7 @@
     return wrap;
   };
 
-  // One inset group per topic: a small uppercase label followed by its rows.
+  // One group per topic: a label followed by its rows.
   const createSettingsGroup = (titleText, ...children) => {
     const group = document.createElement('div');
     group.className = 'kfc-settings-group';
