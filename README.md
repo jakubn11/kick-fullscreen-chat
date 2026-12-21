@@ -36,7 +36,7 @@
 - **Messages only (optional):** a setting strips the docked chat down to the messages and nothing else — no chat header, leaderboard, pinned message or message box, and no Reply button or highlight when you hover a message. The **Chat** button stays in the cluster while it's on, so you can still close the chat
 - **Mute ads (optional):** while Kick plays an ad, the player is muted, and the sound comes back when the ad ends. Off by default; Kick's ads are part of the stream, so they can't be skipped
 - **Settings persist:** preferences are saved to `localStorage`, restored on the next page load, and kept in step across every open Kick tab (no network, no `GM_*` grants)
-- A clean dark glass control set with green icon accents, matching the sibling kick-quality-saver, [kick-third-party-emotes](https://github.com/jakubn11/kick-third-party-emotes), kick-chat-utils, and kick-vod-resume userscripts' design language
+- A clean dark glass control set with white icons that turn green when on, matching the sibling kick-quality-saver, [kick-third-party-emotes](https://github.com/jakubn11/kick-third-party-emotes), kick-chat-utils, and kick-vod-resume userscripts' design language
 - Hides itself when chat is open — Kick's native **Hide chat** button inside the chat panel takes over (with **Messages only** on, Kick's header is hidden, so **Chat** stays and closes the chat)
 - Auto-fades after a configurable delay of mouse inactivity (2–8s, default 4s), kept in sync with Kick's own controls/timeline; reappears instantly on mouse movement
 - Auto-teardown: clicking Kick's native **Hide chat** restores fullscreen video and re-shows the **Chat** button so chat can be re-opened
