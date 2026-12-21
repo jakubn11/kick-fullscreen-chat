@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Reset settings asks before it resets.** One click on it reset every setting at once, with no way back. It now follows the family's destructive-action rule: the first click arms it and the row splits into **Confirm reset** and **Cancel**; Cancel or closing the panel disarms it. It is shown only while some setting differs from its default.
+
 ### Fixed
+- **Kick's "See original" / "See translation" button works in the stream info overlay.** Kick now offers a translated stream title with a button to switch back to the original. The overlay copied the button but took it for a tag pill and left it dead; it now presses Kick's own button, and the overlay shows the title Kick switches to.
+- **A short stream title no longer wraps in the stream info overlay.** A title that fits on one line broke before its last word ("Monday / vibes..."): Kick shifts the title 4px left and widens it by the same 4px, and the overlay's width cap dropped the widening. The overlay now drops the shift too.
 - **Reduce motion now covers the control buttons too.** With the system setting on, the button cluster still slid when the chat opened, and the Chat and **Show more** icons still flipped and turned. The cluster now only fades and the icons change at once, as DESIGN.md asks.
 
 ## [0.31.14] - 2026-12-19

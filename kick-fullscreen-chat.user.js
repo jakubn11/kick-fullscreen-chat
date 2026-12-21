@@ -83,6 +83,8 @@
       groupAds: 'Ads',
       muteAds: 'Mute ads',
       reset: 'Reset settings',
+      confirmReset: 'Confirm reset',
+      cancel: 'Cancel',
     }),
     ar: Object.freeze({
       duplicate: 'v{v} يتوقف: v{running} يعمل بالفعل في هذه الصفحة. النسختان تتشاركان المعرّفات نفسها وتتنازعان على الأزرار — عطّل النسخة المكررة أو أزلها.',
@@ -130,6 +132,8 @@
       groupAds: 'الإعلانات',
       muteAds: 'كتم الإعلانات',
       reset: 'إعادة ضبط الإعدادات',
+      confirmReset: 'تأكيد',
+      cancel: 'إلغاء',
     }),
     bg: Object.freeze({
       duplicate: 'v{v} се спира: v{running} вече работи на тази страница. Двете копия споделят едни и същи DOM id-та и се борят за бутоните — изключи или премахни дубликата.',
@@ -177,6 +181,8 @@
       groupAds: 'Реклами',
       muteAds: 'Заглуши рекламите',
       reset: 'Нулирай настройките',
+      confirmReset: 'Потвърди',
+      cancel: 'Отказ',
     }),
     cs: Object.freeze({
       duplicate: 'v{v} se vypíná: na této stránce už běží v{running}. Dvě kopie sdílejí stejná DOM id a přetahují se o ovládání — vypni nebo odinstaluj duplikát.',
@@ -224,6 +230,8 @@
       groupAds: 'Reklamy',
       muteAds: 'Ztlumit reklamy',
       reset: 'Obnovit nastavení',
+      confirmReset: 'Potvrdit',
+      cancel: 'Zrušit',
     }),
     da: Object.freeze({
       duplicate: 'v{v} trækker sig: v{running} kører allerede på siden. To kopier deler de samme DOM-id’er og kæmper om knapperne — slå dubletten fra eller afinstaller den.',
@@ -271,6 +279,8 @@
       groupAds: 'Reklamer',
       muteAds: 'Slå lyden fra under reklamer',
       reset: 'Nulstil indstillinger',
+      confirmReset: 'Bekræft',
+      cancel: 'Annuller',
     }),
     de: Object.freeze({
       duplicate: 'v{v} hält an: v{running} läuft bereits auf dieser Seite. Zwei Kopien teilen dieselben DOM-IDs und streiten um die Bedienelemente — deaktiviere oder deinstalliere das Duplikat.',
@@ -318,6 +328,8 @@
       groupAds: 'Werbung',
       muteAds: 'Werbung stummschalten',
       reset: 'Einstellungen zurücksetzen',
+      confirmReset: 'Bestätigen',
+      cancel: 'Abbrechen',
     }),
     el: Object.freeze({
       duplicate: 'Το v{v} σταματά: το v{running} τρέχει ήδη σε αυτή τη σελίδα. Δύο αντίγραφα μοιράζονται τα ίδια DOM id και μάχονται για τα κουμπιά — απενεργοποίησε ή απεγκατέστησε το διπλό.',
@@ -365,6 +377,8 @@
       groupAds: 'Διαφημίσεις',
       muteAds: 'Σίγαση διαφημίσεων',
       reset: 'Επαναφορά ρυθμίσεων',
+      confirmReset: 'Επιβεβαίωση',
+      cancel: 'Άκυρο',
     }),
     es: Object.freeze({
       duplicate: 'v{v} se detiene: v{running} ya se está ejecutando en esta página. Dos copias comparten los mismos id del DOM y se pelean por los controles: desactiva o desinstala el duplicado.',
@@ -412,6 +426,8 @@
       groupAds: 'Anuncios',
       muteAds: 'Silenciar anuncios',
       reset: 'Restablecer ajustes',
+      confirmReset: 'Confirmar',
+      cancel: 'Cancelar',
     }),
     fi: Object.freeze({
       duplicate: 'v{v} väistyy: v{running} on jo käynnissä tällä sivulla. Kaksi kopiota käyttää samoja DOM-tunnisteita ja kilpailee painikkeista — poista kaksoiskappale käytöstä tai asennuksesta.',
@@ -459,6 +475,8 @@
       groupAds: 'Mainokset',
       muteAds: 'Mykistä mainokset',
       reset: 'Palauta asetukset',
+      confirmReset: 'Vahvista',
+      cancel: 'Peruuta',
     }),
     fr: Object.freeze({
       duplicate: 'v{v} s’arrête : v{running} tourne déjà sur cette page. Deux copies partagent les mêmes id du DOM et se disputent les contrôles — désactivez ou désinstallez le doublon.',
@@ -506,6 +524,8 @@
       groupAds: 'Pubs',
       muteAds: 'Couper le son des pubs',
       reset: 'Réinitialiser les réglages',
+      confirmReset: 'Confirmer',
+      cancel: 'Annuler',
     }),
     hu: Object.freeze({
       duplicate: 'A v{v} leáll: a v{running} már fut ezen az oldalon. A két példány ugyanazokat a DOM-azonosítókat használja és a vezérlőkön veszekszik — kapcsold ki vagy távolítsd el a duplikátumot.',
@@ -553,6 +573,8 @@
       groupAds: 'Reklámok',
       muteAds: 'Reklámok némítása',
       reset: 'Beállítások visszaállítása',
+      confirmReset: 'Megerősítés',
+      cancel: 'Mégse',
     }),
     id: Object.freeze({
       duplicate: 'v{v} berhenti: v{running} sudah berjalan di halaman ini. Dua salinan memakai id DOM yang sama dan berebut kontrol — nonaktifkan atau hapus duplikatnya.',
@@ -600,6 +622,8 @@
       groupAds: 'Iklan',
       muteAds: 'Bisukan iklan',
       reset: 'Atur ulang pengaturan',
+      confirmReset: 'Konfirmasi',
+      cancel: 'Batal',
     }),
     it: Object.freeze({
       duplicate: 'v{v} si ferma: v{running} è già in esecuzione su questa pagina. Due copie condividono gli stessi id del DOM e si contendono i controlli: disattiva o disinstalla il duplicato.',
@@ -647,6 +671,8 @@
       groupAds: 'Pubblicità',
       muteAds: 'Silenzia pubblicità',
       reset: 'Ripristina impostazioni',
+      confirmReset: 'Conferma',
+      cancel: 'Annulla',
     }),
     ja: Object.freeze({
       duplicate: 'v{v} は停止します: このページではすでに v{running} が動作しています。2 つのコピーが同じ DOM id を使い操作を奪い合うので、重複を無効にするか削除してください。',
@@ -694,6 +720,8 @@
       groupAds: '広告',
       muteAds: '広告をミュート',
       reset: '設定をリセット',
+      confirmReset: '確認',
+      cancel: 'キャンセル',
     }),
     ko: Object.freeze({
       duplicate: 'v{v} 중지: 이 페이지에서 이미 v{running}이(가) 실행 중입니다. 두 사본이 같은 DOM id를 쓰며 컨트롤을 두고 다투므로 중복을 끄거나 제거하세요.',
@@ -741,6 +769,8 @@
       groupAds: '광고',
       muteAds: '광고 음소거',
       reset: '설정 초기화',
+      confirmReset: '확인',
+      cancel: '취소',
     }),
     nl: Object.freeze({
       duplicate: 'v{v} stopt: v{running} draait al op deze pagina. Twee kopieën delen dezelfde DOM-id’s en vechten om de knoppen — schakel het duplicaat uit of verwijder het.',
@@ -788,6 +818,8 @@
       groupAds: 'Advertenties',
       muteAds: 'Advertenties dempen',
       reset: 'Instellingen herstellen',
+      confirmReset: 'Bevestigen',
+      cancel: 'Annuleren',
     }),
     no: Object.freeze({
       duplicate: 'v{v} trekker seg: v{running} kjører allerede på siden. To kopier deler de samme DOM-id-ene og kjemper om knappene — slå av eller avinstaller duplikatet.',
@@ -835,6 +867,8 @@
       groupAds: 'Reklame',
       muteAds: 'Demp reklame',
       reset: 'Tilbakestill innstillinger',
+      confirmReset: 'Bekreft',
+      cancel: 'Avbryt',
     }),
     pl: Object.freeze({
       duplicate: 'v{v} wyłącza się: na tej stronie działa już v{running}. Dwie kopie dzielą te same id w DOM i walczą o przyciski — wyłącz lub odinstaluj duplikat.',
@@ -882,6 +916,8 @@
       groupAds: 'Reklamy',
       muteAds: 'Wycisz reklamy',
       reset: 'Przywróć ustawienia',
+      confirmReset: 'Potwierdź',
+      cancel: 'Anuluj',
     }),
     pt: Object.freeze({
       duplicate: 'v{v} vai parar: v{running} já está rodando nesta página. Duas cópias usam os mesmos ids do DOM e disputam os controles — desative ou desinstale a duplicata.',
@@ -929,6 +965,8 @@
       groupAds: 'Anúncios',
       muteAds: 'Silenciar anúncios',
       reset: 'Redefinir ajustes',
+      confirmReset: 'Confirmar',
+      cancel: 'Cancelar',
     }),
     ro: Object.freeze({
       duplicate: 'v{v} se oprește: v{running} rulează deja pe această pagină. Două copii folosesc aceleași id-uri DOM și se luptă pe butoane — dezactivează sau dezinstalează duplicatul.',
@@ -976,6 +1014,8 @@
       groupAds: 'Reclame',
       muteAds: 'Dezactivează sunetul reclamelor',
       reset: 'Resetează setările',
+      confirmReset: 'Confirmă',
+      cancel: 'Renunță',
     }),
     ru: Object.freeze({
       duplicate: 'v{v} отключается: на этой странице уже работает v{running}. Две копии делят одни и те же id в DOM и спорят за кнопки — отключите или удалите дубликат.',
@@ -1023,6 +1063,8 @@
       groupAds: 'Реклама',
       muteAds: 'Выключать звук рекламы',
       reset: 'Сбросить настройки',
+      confirmReset: 'Подтвердить',
+      cancel: 'Отмена',
     }),
     sk: Object.freeze({
       duplicate: 'v{v} sa vypína: na tejto stránke už beží v{running}. Dve kópie zdieľajú rovnaké DOM id a preťahujú sa o ovládanie — vypni alebo odinštaluj duplikát.',
@@ -1070,6 +1112,8 @@
       groupAds: 'Reklamy',
       muteAds: 'Stlmiť reklamy',
       reset: 'Obnoviť nastavenia',
+      confirmReset: 'Potvrdiť',
+      cancel: 'Zrušiť',
     }),
     sv: Object.freeze({
       duplicate: 'v{v} kliver åt sidan: v{running} körs redan på sidan. Två kopior delar samma DOM-id och slåss om knapparna — stäng av eller avinstallera dubbletten.',
@@ -1117,6 +1161,8 @@
       groupAds: 'Annonser',
       muteAds: 'Stäng av ljud för annonser',
       reset: 'Återställ inställningar',
+      confirmReset: 'Bekräfta',
+      cancel: 'Avbryt',
     }),
     th: Object.freeze({
       duplicate: 'v{v} หยุดทำงาน: หน้านี้มี v{running} ทำงานอยู่แล้ว สองสำเนาใช้ DOM id เดียวกันและแย่งปุ่มกัน ปิดหรือถอนการติดตั้งสำเนาที่ซ้ำ',
@@ -1164,6 +1210,8 @@
       groupAds: 'โฆษณา',
       muteAds: 'ปิดเสียงโฆษณา',
       reset: 'รีเซ็ตการตั้งค่า',
+      confirmReset: 'ยืนยัน',
+      cancel: 'ยกเลิก',
     }),
     tr: Object.freeze({
       duplicate: 'v{v} devre dışı kalıyor: bu sayfada zaten v{running} çalışıyor. İki kopya aynı DOM kimliklerini kullanıp kontroller için çekişir — yinelenen kopyayı kapat veya kaldır.',
@@ -1211,6 +1259,8 @@
       groupAds: 'Reklamlar',
       muteAds: 'Reklamları sessize al',
       reset: 'Ayarları sıfırla',
+      confirmReset: 'Onayla',
+      cancel: 'İptal',
     }),
     uk: Object.freeze({
       duplicate: 'v{v} вимикається: на цій сторінці вже працює v{running}. Дві копії ділять ті самі id у DOM і змагаються за кнопки — вимкніть або видаліть дублікат.',
@@ -1258,6 +1308,8 @@
       groupAds: 'Реклама',
       muteAds: 'Вимикати звук реклами',
       reset: 'Скинути налаштування',
+      confirmReset: 'Підтвердити',
+      cancel: 'Скасувати',
     }),
     vi: Object.freeze({
       duplicate: 'v{v} dừng lại: v{running} đã chạy trên trang này. Hai bản dùng chung id DOM và tranh nhau nút điều khiển — tắt hoặc gỡ bản trùng.',
@@ -1305,6 +1357,8 @@
       groupAds: 'Quảng cáo',
       muteAds: 'Tắt tiếng quảng cáo',
       reset: 'Đặt lại cài đặt',
+      confirmReset: 'Xác nhận',
+      cancel: 'Hủy',
     }),
     zh: Object.freeze({
       duplicate: 'v{v} 停止运行：此页面已在运行 v{running}。两个副本共用相同的 DOM id 并争夺控件——请停用或卸载重复的副本。',
@@ -1352,6 +1406,8 @@
       groupAds: '广告',
       muteAds: '广告静音',
       reset: '重置设置',
+      confirmReset: '确认',
+      cancel: '取消',
     }),
   });
   const kickLang = () => {
@@ -2788,6 +2844,18 @@
         border-color: rgba(34,197,94,.6);
         color: #4ade80;
       }
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset-row.kfc-armed {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset-row[hidden],
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset-cancel[hidden] {
+        display: none;
+      }
       #${SETTINGS_PANEL_ID} .kfc-settings-reset {
         width: 100%;
         color: #fca5a5;
@@ -2800,6 +2868,14 @@
         background: rgba(239,68,68,.14);
         border-color: rgba(248,113,113,.5);
         color: #fca5a5;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed,
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed:hover,
+      #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed:focus-visible {
+        background: rgba(248,113,113,.18);
+        border-color: #f87171;
+        color: #fca5a5;
+        box-shadow: 0 0 0 3px rgba(248,113,113,.08);
       }
       @media (prefers-reduced-motion: reduce) {
         #${WRAP_ID}.kfc-settings-open #${SETTINGS_PANEL_ID} { animation: none; }
@@ -3629,6 +3705,14 @@
            but in our overlay the row has more room. */
         max-width: 100% !important;
         width: 100% !important;
+      }
+      /* Kick nudges the title 4px left (-ml-1 pl-1, with max-w
+         calc(100% + .25rem) to make up for it). The cap above drops the
+         make-up, so a title that fits on one line lost 4px and wrapped its
+         last word; the overlay doesn't need the nudge. */
+      #${INFO_ID} ${STREAM_TITLE_SEL} {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
       }
 
       /* The family toast spec, shared with every sibling kick-* toast: opaque
@@ -4491,6 +4575,7 @@
     // The header's status line and the Chat width tag show the same width;
     // a divider drag reaches here, not syncControlState().
     renderSettingsStatus();
+    renderResetRow();
     const widthValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-width-value`);
     if (widthValue && widthValue.textContent !== `${chatWidth}px`) widthValue.textContent = `${chatWidth}px`;
   };
@@ -5872,6 +5957,12 @@
     return text.length > 0 && text.length <= 30;
   };
 
+  // Kick's title translation toggle ("See original" / "See translation")
+  // is short plain text like a tag pill, but it shares a box with the title
+  // and does something: it switches the title Kick shows, which the overlay
+  // then mirrors.
+  const isTitleControl = (btn) => !!btn.parentElement?.querySelector(STREAM_TITLE_SEL);
+
   // Kick's event pill (calendar icon + event name) links to the event page.
   // It has an icon and can be long, so it fails looksLikeTagPill; the
   // `/events/` href is the language-free marker (its title is translated).
@@ -5965,7 +6056,7 @@
     }
     for (const [btn, native] of buttonTwins) {
       if (!cardClone.contains(btn) || btn.style.display === 'none') continue;
-      if (looksLikeTagPill(btn)) continue;
+      if (looksLikeTagPill(btn) && !isTitleControl(btn)) continue;
       wireOverlayAction(btn, native);
     }
     const categoryLink = cardClone.querySelector(
@@ -6371,6 +6462,30 @@
     return [overlay ? t.groupOverlay : t.sideBySide, preset ? preset[0] : `${chatWidth}px`];
   };
 
+  // Reset settings is shown only while something differs from the defaults
+  // (debug is left alone by the reset, so it doesn't count). Closing the
+  // panel disarms it: syncControlState() runs on every close.
+  let resetArmed = false;
+  const settingsAtDefaults = () =>
+    chatWidth === parseInt(CHAT_WIDTH, 10) && chatSide === 'right' && !overlayMode &&
+    !infoHidden && infoBgOpacity === 60 && infoShowActions && infoShowTags &&
+    overlayOpacity === 55 && autoHideOverlayChat && autoHideControls &&
+    !openChatAsOverlay && restoreChatOnFullscreen && !messagesOnly &&
+    idleDelayMs === 4000 && !muteAds;
+  const renderResetRow = (row = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-reset-row`)) => {
+    if (!row) return;
+    const t = uiText();
+    const atDefaults = settingsAtDefaults();
+    if (atDefaults || !settingsOpen) resetArmed = false;
+    row.hidden = atDefaults;
+    row.classList.toggle('kfc-armed', resetArmed);
+    const [button, cancel] = row.children;
+    const label = resetArmed ? t.confirmReset : t.reset;
+    if (button.textContent !== label) button.textContent = label;
+    button.classList.toggle('kfc-armed', resetArmed);
+    cancel.hidden = !resetArmed;
+  };
+
   // Writes only on a change: the divider drag calls this through
   // setChatWidth() on every move.
   const renderSettingsStatus = (sub = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-sub`)) => {
@@ -6639,13 +6754,45 @@
       ),
     ));
 
+    // The family destructive action: the first press arms it, the second
+    // resets; Cancel, Escape or closing the panel disarms it.
+    const resetRow = document.createElement('div');
+    resetRow.className = 'kfc-settings-reset-row';
     const resetButton = document.createElement('button');
     resetButton.type = 'button';
     resetButton.className = 'kfc-settings-chip kfc-settings-reset';
-    resetButton.textContent = t.reset;
     blurOnPointerActivate(resetButton);
-    resetButton.addEventListener('click', resetSessionSettings);
-    panel.appendChild(resetButton);
+    resetButton.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        renderResetRow();
+        return;
+      }
+      const hadFocus = resetRow.contains(document.activeElement);
+      resetArmed = false;
+      resetSessionSettings();
+      renderResetRow();
+      // The row hides at the defaults; keep a keyboard user in the panel.
+      if (hadFocus) panel.querySelector('.kfc-settings-close')?.focus();
+    });
+    const cancelButton = document.createElement('button');
+    cancelButton.type = 'button';
+    cancelButton.className = 'kfc-settings-chip kfc-settings-reset-cancel';
+    cancelButton.textContent = t.cancel;
+    blurOnPointerActivate(cancelButton);
+    cancelButton.addEventListener('click', () => {
+      const hadFocus = cancelButton === document.activeElement;
+      resetArmed = false;
+      renderResetRow();
+      if (hadFocus) resetButton.focus();
+    });
+    resetRow.appendChild(resetButton);
+    resetRow.appendChild(cancelButton);
+    panel.appendChild(resetRow);
+    // Sliders and switches save without going through syncControlState().
+    panel.addEventListener('input', () => renderResetRow());
+    panel.addEventListener('change', () => renderResetRow());
+    renderResetRow(resetRow);
 
     return panel;
   };
@@ -6976,6 +7123,7 @@
       );
     }
     renderSettingsStatus();
+    renderResetRow();
     const widthValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-width-value`);
     if (widthValue) widthValue.textContent = `${chatWidth}px`;
     const infoOpacityInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input`);

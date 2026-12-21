@@ -927,7 +927,22 @@ check('recordError never throws', recordThrew, false);
   const groups = panel.children.filter((c) => c.classes.has('kfc-settings-group'));
   check('panel groups: Chat, Overlay, Stream info, Controls, then Ads',
     groups.map((g) => g.children[0].textContent), ['Chat', 'Overlay', 'Stream info', 'Controls', 'Ads']);
-  check('Reset ends the panel', panel.children[panel.children.length - 1].classes.has('kfc-settings-reset'), true);
+  const resetRow = panel.children[panel.children.length - 1];
+  check('Reset ends the panel', resetRow.classes.has('kfc-settings-reset-row'), true);
+  const resetLabel = () => [resetRow.hidden, resetRow.children[0].textContent, resetRow.children[1].hidden];
+  check('Reset is hidden while every setting is at its default', resetLabel()[0], true);
+  chatWidth = 520;
+  renderResetRow(resetRow);
+  check('a changed setting shows Reset, unarmed', resetLabel(), [false, 'Reset settings', true]);
+  settingsOpen = true;
+  resetArmed = true;
+  renderResetRow(resetRow);
+  check('armed: the confirm label and Cancel', resetLabel(), [false, 'Confirm reset', false]);
+  settingsOpen = false;
+  renderResetRow(resetRow);
+  check('closing the panel disarms Reset', [resetArmed, resetLabel()[1]], [false, 'Reset settings']);
+  chatWidth = DEFAULTS.chatWidth;
+  renderResetRow(resetRow);
   check('the header mark is the split-screen line glyph, not the Chat icon',
     find(panel, 'kfc-settings-mark').innerHTML, MARK_SVG);
   check('the width chips follow the presets',
@@ -1038,6 +1053,15 @@ check('recordError never throws', recordThrew, false);
   check('pickViewerCountNode: skips the player chip and the hidden copy',
     pickViewerCountNode([chip, hidden, card], player).name, 'card');
   check('pickViewerCountNode: nothing shown outside the player', pickViewerCountNode([chip, hidden], player), null);
+
+  // The title's translation toggle shares a box with the title; a tag pill
+  // sits in the category row.
+  const translate = t('button', {});
+  t('div', {}, [t('div', {}, [t('h2', { 'data-testid': 'livestream-title' })]), translate]);
+  check('isTitleControl: the translation toggle beside the title', isTitleControl(translate), true);
+  const pill = t('button', {});
+  t('div', {}, [t('a', {}), pill]);
+  check('isTitleControl: a tag pill in the category row', isTitleControl(pill), false);
 }
 
 say(`${passed} passed, ${failures} failed`);
