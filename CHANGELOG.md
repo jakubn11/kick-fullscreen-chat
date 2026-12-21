@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- `GREASYFORK.md` says the **Show more** fold is only for Kick's older chat layout; since 0.31.14 nothing is folded in the new one.
+
 ## [0.32.0] - 2026-12-21
 
 ### Changed
