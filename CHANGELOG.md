@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Reduce motion now covers the control buttons too.** With the system setting on, the button cluster still slid when the chat opened, and the Chat and **Show more** icons still flipped and turned. The cluster now only fades and the icons change at once, as DESIGN.md asks.
+
 ## [0.31.14] - 2026-12-19
 
 ### Fixed

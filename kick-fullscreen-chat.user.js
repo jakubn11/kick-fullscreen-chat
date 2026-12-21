@@ -3666,6 +3666,11 @@
           transform: none;
           transition: opacity .2s ease;
         }
+        /* The cluster jumps to its place beside the chat, still fading, and
+           the icons that flip or turn do so at once. */
+        #${WRAP_ID} { transition: opacity .2s ease; }
+        #${BTN_ID} svg,
+        #${BAR_MORE_ID} svg { transition: none; }
       }
     `;
     document.head.appendChild(style);
