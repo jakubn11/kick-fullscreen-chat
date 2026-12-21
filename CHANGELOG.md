@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.31.15] - 2026-12-21
+
 ### Changed
 - **Reset settings asks before it resets.** One click on it reset every setting at once, with no way back. It now follows the family's destructive-action rule: the first click arms it and the row splits into **Confirm reset** and **Cancel**; Cancel or closing the panel disarms it. It is shown only while some setting differs from its default.
 
