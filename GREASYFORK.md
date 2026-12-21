@@ -4,10 +4,12 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.31.14** — Fixes for Kick's December 2026 redesign
+**0.31.15** — Overlay fixes and a safer reset
 
-- **Stream info overlay** — after Kick rebuilt its channel card, the overlay shrank to an empty strip with a floating Follow button. It shows the avatar, name, followers and live viewer count, Follow, and the title again, and starts below the viewer chip Kick now puts in the player's corner.
-- **Chat settings gear** — Kick moved the send button into the message row, which made the folded chat bar hide the gear behind **Show more** above the message box. The bar is left as Kick lays it out now: points and the gear under the message box.
+- **See original / See translation** — Kick's button for switching a translated stream title back to the original now works in the fullscreen stream info.
+- **Short titles** stay on one line in the stream info instead of wrapping before their last word.
+- **Reset settings** asks first: the first click shows **Confirm reset** and **Cancel**, and the button appears only once a setting differs from its default.
+- **Reduce motion** now also stops the control buttons sliding and the Chat and **Show more** icons turning.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
