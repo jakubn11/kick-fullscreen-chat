@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-21
+
 ### Changed
 - **The script follows Kick's new design.** The fullscreen buttons are 40px tall with white icons, which turn green while they are on. The settings panel takes Kick's new greys, rounder corners and larger text, and is a little wider (320px). The chat width presets are one switcher, as in Kick's own chat settings, and hover is Kick's soft white instead of green.
 - `DESIGN.md` describes the new look, and `test/family-style.js` now also checks corner sizes, the smallest text size, the font and the focus ring.
