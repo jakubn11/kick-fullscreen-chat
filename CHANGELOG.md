@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Kick's rank label is readable in the stream info overlay.** The label beside the channel name ("#8 Top gifted") was squeezed onto two lines and cut off at the top and bottom. It now stays on one line at its full width; if there isn't room, it ends with "…" and the channel name keeps its space.
+
 ## [0.35.3] - 2026-12-22
 
 ### Fixed

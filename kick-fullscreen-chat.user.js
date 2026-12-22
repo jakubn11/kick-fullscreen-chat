@@ -4502,9 +4502,11 @@
          specifically and is a no-op on shorter text that already fits.
          Headings (the streamer name) are excluded so a long username
          doesn't sprawl across two lines — except the title, a heading
-         itself, which is named outright. */
-      #${INFO_ID} [class*="truncate"]:not(h1):not(h2):not(h3),
-      #${INFO_ID} [class*="line-clamp"]:not(h1):not(h2):not(h3),
+         itself, which is named outright. So are the name row and the tags:
+         Kick's rank label beside the name ("#8 Top gifted") is a truncate
+         box in a 20px pill, where a second line is cut in half. */
+      #${INFO_ID} [class*="truncate"]:not(h1):not(h2):not(h3):not(:is(.kfc-info-name, .kfc-info-tag) *),
+      #${INFO_ID} [class*="line-clamp"]:not(h1):not(h2):not(h3):not(:is(.kfc-info-name, .kfc-info-tag) *),
       #${INFO_ID} ${STREAM_TITLE_SEL} {
         display: -webkit-box !important;
         -webkit-box-orient: vertical !important;
@@ -4531,6 +4533,20 @@
            still fits two lines of the narrower overlay. */
         font-size: 14px !important;
         line-height: 20px !important;
+      }
+
+      /* Kick gives the rank label no width of its own (w-0, grow), so in the
+         overlay, which is as wide as what it holds, it got only what the
+         follower row left over. It takes its full width here, and when the row
+         is too narrow it is cut with an ellipsis before the name is: the
+         shrink factor is that large because a name losing even a fraction of
+         a pixel gets an ellipsis too. */
+      #${INFO_ID} .kfc-info-name > :has(> [data-slot="tag"]) {
+        flex: 0 100000 auto !important;
+        width: auto !important;
+      }
+      #${INFO_ID} .kfc-info-name [data-slot="tag"] {
+        flex-shrink: 1 !important;
       }
 
       /* The family toast spec, shared with every sibling kick-* toast: see
