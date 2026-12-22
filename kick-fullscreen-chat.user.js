@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.35.0
+// @version      0.35.1
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.35.0';
+  const VERSION = '0.35.1';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -3993,7 +3993,11 @@
       /* Strip Kick's opaque chat backgrounds in overlay mode so the slot's
          frosted backdrop (and the video behind it) shows through instead of a
          solid dark panel. Backgrounds only — text, emotes (<img>), and badges
-         are untouched. Left out:
+         are untouched.
+         Only in Kick's classic design. The new one (data-theme="next") paints
+         no panel at all: every background there belongs to a card, a pop-up, a
+         field, a badge or a progress bar, and has to stay.
+         Left out of the strip:
          - buttons, so controls that rely on a fill (e.g. Kick's green "Chat"
            send button) keep their normal look;
          - bg-green-* accents and 1px separator lines (h-px / w-px): Kick draws
@@ -4009,8 +4013,9 @@
          The exclusions sit in :where() so they add no specificity: the rule
          stays at (0,2,0) and the restore rules below (composer backing,
          separator lines) win. As a plain :not() list it weighed (0,5,1), so
-         before 0.27.6 the composer's dark backing never applied. */
-      .kfc-chat-slot.kfc-overlay *:where(:not(button):not([class*="bg-green" i]):not([class*="h-px" i]):not([class*="w-px" i]):not(#chatroom-footer [class*="z-popover"] *):not(:has(> div > [data-testid="pinned-message-content"]))) {
+         before 0.27.6 the composer's dark backing never applied. The design
+         is matched in :where() for the same reason. */
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay *:where(:not(button):not([class*="bg-green" i]):not([class*="h-px" i]):not([class*="w-px" i]):not(#chatroom-footer [class*="z-popover"] *):not(:has(> div > [data-testid="pinned-message-content"]))) {
         background-color: transparent !important;
       }
       /* Restore a dark backing on the message composer so the input stays
@@ -4021,11 +4026,13 @@
          dark fill inside Kick's border with no box-in-a-box. [contenteditable]
          with any value also covers the locked "Followers only" composer.
          Plain inputs and textareas (e.g. the emote picker's search) get the
-         same backing on themselves and their wrapper. */
-      .kfc-chat-slot.kfc-overlay textarea,
-      .kfc-chat-slot.kfc-overlay input:not([type="checkbox"]):not([type="radio"]),
-      .kfc-chat-slot.kfc-overlay div:has(> textarea),
-      .kfc-chat-slot.kfc-overlay div:has(> input:not([type="checkbox"]):not([type="radio"])),
+         same backing on themselves and their wrapper, in the classic design
+         only: the new one keeps its own rounded search boxes, and a fill on
+         the bare input drew a dark box inside them. */
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay textarea,
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay input:not([type="checkbox"]):not([type="radio"]),
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay div:has(> textarea),
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay div:has(> input:not([type="checkbox"]):not([type="radio"])),
       .kfc-chat-slot.kfc-overlay div:has(> * > [contenteditable]) {
         /* Near-solid dark so the input reads clearly over video, matching the
            normal-mode composer rather than the translucent panel. */
@@ -4033,9 +4040,11 @@
       }
       /* Thin separator lines (h-px / w-px) use a dark-grey fill that vanishes
          over video. Brighten the neutral ones so the gifters-bar top/bottom
-         dividers and similar rules stay visible; green ones keep their accent. */
-      .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
-      .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
+         dividers and similar rules stay visible; green ones keep their accent.
+         Classic design only: the new one's "New messages" line is green under
+         another class name, and this turned it grey. */
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
         background-color: rgba(255,255,255,.4) !important;
       }
 

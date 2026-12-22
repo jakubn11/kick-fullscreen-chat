@@ -1299,6 +1299,20 @@ check('recordError never throws', recordThrew, false);
   check('a gap (sleep, hidden tab) restarts the grace period', run(1, '/b'), '');
 }
 
+// ── Overlay chat keeps the new design's fills (0.35.1) ────────────────────
+// Kick's new design paints only cards, pop-ups, fields and bars in the chat, so
+// the strip and the plain-input backing must not reach them.
+{
+  const css = readFile('kick-fullscreen-chat.user.js');
+  const classic = ':where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay ';
+  const lines = css.split('\n').map((line) => line.trim());
+  const strips = lines.filter((line) => line.includes('.kfc-overlay *'));
+  check('the background strip is there, once', strips.length, 1);
+  check('it runs in the classic design only', strips.every((line) => line.startsWith(classic)), true);
+  const fields = lines.filter((line) => /\.kfc-overlay (div:has\(> )?(textarea|input)/.test(line));
+  check('the plain-field backing too', [fields.length, fields.every((line) => line.startsWith(classic))], [4, true]);
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');
