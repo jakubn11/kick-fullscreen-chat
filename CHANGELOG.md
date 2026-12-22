@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A simpler stream info overlay in fullscreen.** The viewer count was shown twice (Kick's own chip in the corner and the overlay's *watching* line), and the title sat in a second box inside the overlay. Kick's chip now fades out while the overlay is up and comes back when it fades or is hidden; the inner box is gone, the title is a size smaller and lines up with the avatar, and the overlay is narrower (600px at most, was 720px).
 - `GREASYFORK.md` says the **Show more** fold is only for Kick's older chat layout; since 0.31.14 nothing is folded in the new one.
 
+### Fixed
+- **Turning off Show tags hides the event pill again.** Kick's new design wraps the event link (calendar icon and event name) in one more element, so the overlay no longer took it for a tag and left it beside the category.
+
 ## [0.32.0] - 2026-12-21
 
 ### Changed

@@ -5958,7 +5958,9 @@
   // It has an icon and can be long, so it fails looksLikeTagPill; the
   // `/events/` href is the language-free marker (its title is translated).
   const EVENT_PILL_SEL = 'a[href*="/events/" i]';
-  const isTagLike = (el) => el.matches(EVENT_PILL_SEL) || looksLikeTagPill(el);
+  // Since the December 2026 redesign the link sits inside the pill's <span>.
+  const isTagLike = (el) =>
+    el.matches(EVENT_PILL_SEL) || !!el.querySelector(EVENT_PILL_SEL) || looksLikeTagPill(el);
 
   // Marks the tag and event pills after the category `.kfc-info-tag` so the
   // Show tags setting can hide them, and returns the last node of the run

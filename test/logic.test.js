@@ -1062,6 +1062,35 @@ check('recordError never throws', recordThrew, false);
   const pill = t('button', {});
   t('div', {}, [t('a', {}), pill]);
   check('isTitleControl: a tag pill in the category row', isTitleControl(pill), false);
+
+  // Kick's category row since the redesign: [category] [scroller: event pill
+  // (its link inside a <span>), language badge]. Show tags hides them all.
+  const node = (tag, text, kids = []) => {
+    const n = {
+      tag, textContent: text, children: kids, nextElementSibling: null, marked: false,
+      classList: { add: (c) => { if (c === 'kfc-info-tag') n.marked = true; } },
+      matches: (sel) => (sel === EVENT_PILL_SEL ? tag === 'event-link' : tag === sel),
+    };
+    kids.forEach((k, i) => { k.nextElementSibling = kids[i + 1] || null; });
+    n.querySelector = (sel) => {
+      const parts = sel.split(',').map((p) => p.trim());
+      for (const k of kids) {
+        const hit = parts.some((p) => k.matches(p)) ? k : k.querySelector(sel);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return n;
+  };
+  const eventPill = node('span', 'GENK', [node('event-link', 'GENK', [node('svg', '')])]);
+  const language = node('div', 'Czech', [node('span', 'Czech')]);
+  const scroller = node('div', 'GENKCzech', [eventPill, language]);
+  const category = node('a', 'Grand Theft Auto V');
+  node('div', '', [category, scroller]);
+  const lastTag = markTagPills(category);
+  check('markTagPills: the event pill wrapped in a span, the language badge and their box',
+    [eventPill.marked, language.marked, scroller.marked, lastTag === scroller], [true, true, true, true]);
+  check('markTagPills: the category is no tag', category.marked, false);
 }
 
 say(`${passed} passed, ${failures} failed`);
