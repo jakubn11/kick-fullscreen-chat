@@ -152,3 +152,4 @@ Each of these was a bug in an earlier version. If your symptom is listed, check 
 | Turning off **Show tags** in the fullscreen settings leaves the event tag (calendar icon) in the stream info | Update to **0.33.0+** — the tag is found in Kick's new design and hides with the others. |
 | Turning off **Show tags** leaves the captions badge (`CC Portuguese +4`) in the stream info | Update to **0.34.0+** — it hides with the tags. |
 | The scrollbar of the fullscreen settings runs into the panel's rounded corners | Update to **0.34.0+** — it stops where the corners begin. |
+| In overlay mode the chat settings menu is see-through, or the boxes and the goal's progress bar at the top of chat are missing | Update to **0.35.1+** — Kick's new design keeps its own backgrounds there. |
