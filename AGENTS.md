@@ -45,6 +45,7 @@ Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` in
 - `findKickShowChatBtn()` matches the **show** direction only, since it clicks what it finds.
 - Player gestures exist because the marked video has `pointer-events: none`. The click only resumes; don't restore Kick's play/pause toggle.
 - **Refocus guard**: `controlsAcceptActivation()` has an untimed half (`pointerParked`) and a timed half (`CONTROLS_FOCUS_GUARD_MS`, latched on the way out). Keep both; route anything that must not fire on a refocus click through it. The panel applies it in capture without an `isTrusted` check.
+- The chat shortcut is `H` (`onChatShortcut()`), never `C`: Kick's player opens **Create clip** on it. It must stay off while typing (`isTypingTarget()`), and while the **Chat** button is missing or disabled.
 - New panel controls use `blurOnPointerActivate()` (bound to the label for switches).
 - **aria-labels are a contract**: every control label contains "chat" (kqs relies on it), but never right after the leading verb (Kick-toggle regexes would match).
 - Loading prefs does not call `clampChatWidth()` (it would measure the windowed viewport and shrink the width for good).

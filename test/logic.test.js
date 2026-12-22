@@ -1093,6 +1093,48 @@ check('recordError never throws', recordThrew, false);
   check('markTagPills: the category is no tag', category.marked, false);
 }
 
+// ── The H key opens and closes the chat ────────────────────────────────────
+
+{
+  const savedById = document.getElementById;
+  const savedFs = document.fullscreenElement;
+  const field = (sel) => ({ isContentEditable: false, closest: (s) => (s === TYPING_SEL && sel ? {} : null) });
+  const plain = field(false);
+  let btn = { disabled: false };
+  document.getElementById = (id) => (id === BTN_ID ? btn : null);
+  document.fullscreenElement = null; // toggleSideChat() stops there; preventDefault tells
+  document.activeElement = plain;
+  const press = (over = {}) => {
+    let took = false;
+    onChatShortcut({
+      key: 'h', code: 'KeyH', isTrusted: true, target: plain,
+      preventDefault: () => { took = true; }, ...over,
+    });
+    return took;
+  };
+  check('H toggles the chat', press(), true);
+  check('…with Caps Lock too', press({ key: 'H' }), true);
+  check('…and on a Cyrillic layout, by position', press({ key: 'р' }), true);
+  check('a Latin layout with another letter there does not', press({ key: 'd' }), false);
+  check('C is Kick\'s clip key', press({ key: 'c', code: 'KeyC' }), false);
+  for (const mod of ['ctrlKey', 'metaKey', 'altKey', 'shiftKey', 'repeat', 'isComposing', 'defaultPrevented']) {
+    check(`not with ${mod}`, press({ [mod]: true }), false);
+  }
+  check('not a scripted key press', press({ isTrusted: false }), false);
+  check('not while typing in a field', press({ target: field(true) }), false);
+  check('not in a contenteditable box', press({ target: { ...plain, isContentEditable: true } }), false);
+  document.activeElement = field(true);
+  check('not while a field has the focus', press(), false);
+  document.activeElement = plain;
+  btn = { disabled: true };
+  check('not while the player reloads', press(), false);
+  btn = null;
+  check('not outside fullscreen', press(), false);
+  document.getElementById = savedById;
+  document.fullscreenElement = savedFs;
+  delete document.activeElement;
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');

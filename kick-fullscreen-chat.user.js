@@ -6947,6 +6947,50 @@
     });
   };
 
+  const toggleSideChat = () => {
+    const target = document.fullscreenElement || document.webkitFullscreenElement;
+    log('toggle chat, fullscreen target:', target, 'active:', active);
+    if (!target) return;
+    try {
+      if (active) disableSideChat(target);
+      else enableSideChat(target);
+    } catch (err) {
+      log('toggle failed:', err);
+    }
+  };
+
+  // ── Keyboard shortcut ──────────────────────────────────────────────────
+  // H opens and closes the side chat in fullscreen. Not C, which would match
+  // Twitch: Kick's player uses it to make a clip.
+  const CHAT_KEY = 'h';
+  // Anything that takes typed text, the chat's message box included. Sliders,
+  // switches and buttons take no letters, so one left focused doesn't block it.
+  const TYPING_SEL =
+    'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), ' +
+    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
+  const isTypingTarget = (el) =>
+    !!el && (!!el.isContentEditable || !!el.closest?.(TYPING_SEL));
+  // The letter typed; the key's position only where the layout types no Latin
+  // letters there (Cyrillic, Arabic, Greek…).
+  const isChatKey = (e) => {
+    const key = (e.key || '').toLowerCase();
+    return key === CHAT_KEY || (!/^[a-z]$/.test(key) && key.length === 1 && e.code === 'KeyH');
+  };
+  const onChatShortcut = (e) => {
+    if (!isChatKey(e) || !e.isTrusted || e.repeat || e.isComposing || e.defaultPrevented) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    // composedPath: the target is retargeted when the field is in a shadow root.
+    if (isTypingTarget(e.composedPath?.()[0] || e.target) || isTypingTarget(document.activeElement)) return;
+    // The button exists only while the player is fullscreen, and is disabled
+    // while the player reloads, when opening the chat can land on Kick's 404.
+    const btn = document.getElementById(BTN_ID);
+    if (!btn || (!active && btn.disabled)) return;
+    if (!controlsAcceptActivation({ pointer: false })) return;
+    e.preventDefault();
+    toggleSideChat();
+  };
+  document.addEventListener('keydown', onChatShortcut);
+
   const ensureButton = (fsEl) => {
     if (!fsEl) return;
     let wrap = document.getElementById(WRAP_ID);
@@ -6983,17 +7027,9 @@
       btn.setAttribute('dir', 'ltr');
       btn.innerHTML = `${BTN_SVG}<span></span>`;
       btn.querySelector('span').textContent = uiText().chat;
-      wireControlButton(btn, () => {
-        const target = document.fullscreenElement || document.webkitFullscreenElement;
-        log('button clicked, fullscreen target:', target, 'active:', active);
-        if (!target) return;
-        try {
-          if (active) disableSideChat(target);
-          else enableSideChat(target);
-        } catch (err) {
-          log('toggle failed:', err);
-        }
-      });
+      btn.title = `${uiText().chat} (${CHAT_KEY.toUpperCase()})`;
+      btn.setAttribute('aria-keyshortcuts', CHAT_KEY.toUpperCase());
+      wireControlButton(btn, toggleSideChat);
 
       wrap.appendChild(infoBtn);
       wrap.appendChild(modeBtn);

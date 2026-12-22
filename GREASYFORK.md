@@ -36,6 +36,7 @@ Open any Kick channel and enter fullscreen with the player's fullscreen icon. Th
 | Action | Result |
 |--------|--------|
 | Click **Chat** | Video shrinks and chat docks beside it |
+| Press **H** | Opens and closes the chat (not while you type) |
 | Drag the divider | Resizes chat; the width is remembered |
 | Double-click the divider | Resets chat width to 340px |
 | Layout toggle (while chat is open) | Switches between side-by-side and overlay |
