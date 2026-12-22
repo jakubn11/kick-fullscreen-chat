@@ -7,13 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Changed
-- **The new look: part of Kick.** The **Chat**, layout, stream info and settings buttons moved from the corner of the video into Kick's own control bar, beside Kick's gear, in Kick's size and shape. They come and go with Kick's controls. A button that is on has a green icon.
-- **Settings are a menu like Kick's own**, with a page each for the chat, the overlay, the stream info and the controls. Every setting is still there.
+- **The new look.** The **Chat**, layout, stream info and settings buttons moved from the corner of the video into Kick's own control bar, beside Kick's gear, together in one dark group. They come and go with Kick's controls. A button that is on has a green icon.
+- **Settings are a menu** instead of a card, with a page each for the chat, the overlay, the stream info and the controls. Every setting is still there. The width presets, and the stream info's place, size and backdrop, are picked right on their page; what the stream info shows has a page of its own.
 - **The stream info is two lines of text** on a soft gradient at the edge of the video: the title, then the channel, the category and the viewers. The other backdrops, the picture, the followers and the tags are still in its settings.
 - **The overlay chat is a gradient, not a box.** Kick's own cards, menus and message box in it stay solid.
-- **Notices are one line of plain text** above the seek bar. When Kick's chat crashes, the notice has a button that opens the side chat again.
+- **Notices are one line** above the seek bar. When Kick's chat crashes, the notice has a button that opens the side chat again.
 - **Show more / Show less** under the chat is plain text with an arrow.
-- The slider for opacity shows its value in green, and the divider turns green while you point at it or drag it.
+- The divider turns green while you point at it or drag it.
+- **One modern look for all five scripts:** flat, almost black panels with round corners, options side by side in a track, and green as the only accent. The chosen option is green on a soft green tint; switches and sliders are full green.
 - **Design spec** rewritten for the new look, in all five kick-* scripts. The code they share (the bar button, the notice, the menu) is pasted into each one, and `test/family-style.js` fails when the copies differ.
 
 ## [0.35.5] - 2026-12-22

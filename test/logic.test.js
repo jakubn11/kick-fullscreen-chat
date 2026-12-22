@@ -879,29 +879,35 @@ check('recordError never throws', recordThrew, false);
     ['Chat', 'Overlay', 'Stream info', 'Controls', 'Mute ads']);
   check('each says what it is set to', settingsPage().rows.filter((r) => r && r.page).map((r) => r.value),
     ['Side by side', '55%', 'Top left', '4s']);
-  check('Stream info has every part, tags and buttons included', labels(infoPage),
-    ['Show stream info', 'Position', 'Size', 'Backdrop', 'Opacity',
-      'Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']);
-  row(infoPage, 'Tags').flip();
+  check('Stream info: every choice on the one page, each under its name',
+    infoPage().rows.filter(Boolean).map((r) => r.head || r.label),
+    ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
+      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Soft', 'Solid', 'Glass', 'None', 'Opacity', 'Shown parts']);
+  check('the parts have a page of their own, tags and buttons included', labels(row(infoPage, 'Shown parts').page),
+    ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']);
+  const partsBefore = row(infoPage, 'Shown parts').value;
+  row(infoPartsPage, 'Tags').flip();
+  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['4/8', '5/8']);
   check('a switch changes its setting and nothing else',
-    [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPage, 'Tags').on], [true, true, true]);
+    [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPartsPage, 'Tags').on], [true, true, true]);
   check('which Reset can then undo', labels(settingsPage).pop(), 'Reset settings');
   const resetRow = row(settingsPage, 'Reset settings');
   check('and asks before it does', [resetRow.danger, resetRow.confirm, resetRow.cancel], [true, 'Confirm reset', 'Cancel']);
   resetRow.run();
   check('Reset puts every default back', settings(), DEFAULTS);
-  const position = row(infoPage, 'Position').page;
-  position().rows[3].pick();
-  check('a choice page marks what is picked',
-    [infoPosition, position().rows.map((r) => r.checked)], ['bottom-right', [false, false, false, true]]);
+  const positions = () => infoPage().rows.slice(2, 6);
+  positions()[3].pick();
+  check('a choice marks what is picked',
+    [infoPosition, positions().map((r) => r.checked)], ['bottom-right', [false, false, false, true]]);
   infoStyle = 'solid';
   check('a solid backdrop has no opacity to set', labels(infoPage).includes('Opacity'), false);
   reset();
   check('the width presets, the current one marked',
-    widthPage().rows.filter((r) => r.pick).map((r) => [r.label, r.value, r.checked]),
-    [['Compact', '280px', false], ['Default', '340px', true], ['Wide', '520px', false], ['Max', '640px', false]]);
-  check('the slider sets any width between', [widthPage().rows[4].slide(455), chatWidth], ['455px', 455]);
-  check('a width between presets reads in px', row(chatPage, 'Chat width').value, '455px');
+    chatPage().rows.filter((r) => r.pick).map((r) => [r.label, r.checked]),
+    [['Compact', false], ['Default', true], ['Wide', false], ['Max', false]]);
+  check('the slider sets any width between', [row(chatPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
+  check('a width between presets picks none, and reads in px',
+    [chatPage().rows.some((r) => r.pick && r.checked), row(chatPage, 'Chat width').value], [false, '455px']);
   active = true;
   overlayMode = true;
   check('open chat: the layout it is in', settingsPage().rows.find((r) => r && r.label === 'Chat').value, 'Overlay');

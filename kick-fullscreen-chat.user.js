@@ -58,6 +58,7 @@
       toSide: 'Switch to side-by-side chat',
       toOverlay: 'Switch to overlay chat',
       showInfo: 'Show stream info',
+      shownParts: 'Shown parts',
       hideInfo: 'Hide stream info',
       overlayOpacity: 'Overlay opacity',
       backdrop: 'Backdrop',
@@ -129,6 +130,7 @@
       toSide: 'التبديل إلى الدردشة الجانبية',
       toOverlay: 'التبديل إلى الدردشة فوق الفيديو',
       showInfo: 'إظهار معلومات البث',
+      shownParts: 'الأجزاء الظاهرة',
       hideInfo: 'إخفاء معلومات البث',
       overlayOpacity: 'عتامة الطبقة',
       backdrop: 'الخلفية',
@@ -200,6 +202,7 @@
       toSide: 'Превключи към чат отстрани',
       toOverlay: 'Превключи към чат върху видеото',
       showInfo: 'Покажи информацията за стрийма',
+      shownParts: 'Показани части',
       hideInfo: 'Скрий информацията за стрийма',
       overlayOpacity: 'Плътност на слоя',
       backdrop: 'Фон',
@@ -271,6 +274,7 @@
       toSide: 'Přepnout na chat vedle videa',
       toOverlay: 'Přepnout na chat přes video',
       showInfo: 'Zobrazit info o streamu',
+      shownParts: 'Zobrazené části',
       hideInfo: 'Skrýt info o streamu',
       overlayOpacity: 'Krytí překryvu',
       backdrop: 'Pozadí',
@@ -342,6 +346,7 @@
       toSide: 'Skift til chat ved siden af',
       toOverlay: 'Skift til chat over videoen',
       showInfo: 'Vis streaminfo',
+      shownParts: 'Viste dele',
       hideInfo: 'Skjul streaminfo',
       overlayOpacity: 'Overlejringens dækkraft',
       backdrop: 'Baggrund',
@@ -413,6 +418,7 @@
       toSide: 'Zum Chat neben dem Video wechseln',
       toOverlay: 'Zum Chat über dem Video wechseln',
       showInfo: 'Stream-Infos zeigen',
+      shownParts: 'Angezeigte Teile',
       hideInfo: 'Stream-Infos ausblenden',
       overlayOpacity: 'Overlay-Deckkraft',
       backdrop: 'Hintergrund',
@@ -484,6 +490,7 @@
       toSide: 'Συνομιλία δίπλα στο βίντεο',
       toOverlay: 'Συνομιλία πάνω στο βίντεο',
       showInfo: 'Εμφάνιση πληροφοριών ροής',
+      shownParts: 'Στοιχεία που φαίνονται',
       hideInfo: 'Απόκρυψη πληροφοριών ροής',
       overlayOpacity: 'Αδιαφάνεια επικάλυψης',
       backdrop: 'Φόντο',
@@ -555,6 +562,7 @@
       toSide: 'Cambiar a chat al lado',
       toOverlay: 'Cambiar a chat sobre el vídeo',
       showInfo: 'Mostrar info del directo',
+      shownParts: 'Partes visibles',
       hideInfo: 'Ocultar info del directo',
       overlayOpacity: 'Opacidad de la capa',
       backdrop: 'Fondo',
@@ -626,6 +634,7 @@
       toSide: 'Vaihda chattiin videon vieressä',
       toOverlay: 'Vaihda chattiin videon päällä',
       showInfo: 'Näytä striimin tiedot',
+      shownParts: 'Näytettävät osat',
       hideInfo: 'Piilota striimin tiedot',
       overlayOpacity: 'Peittokuvan peittävyys',
       backdrop: 'Tausta',
@@ -697,6 +706,7 @@
       toSide: 'Passer au chat à côté',
       toOverlay: 'Passer au chat sur la vidéo',
       showInfo: 'Afficher les infos du stream',
+      shownParts: 'Éléments affichés',
       hideInfo: 'Masquer les infos du stream',
       overlayOpacity: 'Opacité de la superposition',
       backdrop: 'Fond',
@@ -768,6 +778,7 @@
       toSide: 'Váltás a videó melletti chatre',
       toOverlay: 'Váltás a videó feletti chatre',
       showInfo: 'Streaminfó megjelenítése',
+      shownParts: 'Megjelenített részek',
       hideInfo: 'Streaminfó elrejtése',
       overlayOpacity: 'Fedőréteg fedettsége',
       backdrop: 'Háttér',
@@ -839,6 +850,7 @@
       toSide: 'Beralih ke chat di samping',
       toOverlay: 'Beralih ke chat di atas video',
       showInfo: 'Tampilkan info stream',
+      shownParts: 'Bagian yang tampil',
       hideInfo: 'Sembunyikan info stream',
       overlayOpacity: 'Opasitas overlay',
       backdrop: 'Latar',
@@ -910,6 +922,7 @@
       toSide: 'Passa alla chat affiancata',
       toOverlay: 'Passa alla chat sopra il video',
       showInfo: 'Mostra info della live',
+      shownParts: 'Parti visibili',
       hideInfo: 'Nascondi info della live',
       overlayOpacity: 'Opacità sovrapposizione',
       backdrop: 'Sfondo',
@@ -981,6 +994,7 @@
       toSide: '横並びチャットに切り替え',
       toOverlay: 'オーバーレイチャットに切り替え',
       showInfo: '配信情報を表示',
+      shownParts: '表示する項目',
       hideInfo: '配信情報を隠す',
       overlayOpacity: 'オーバーレイの不透明度',
       backdrop: '背景',
@@ -1052,6 +1066,7 @@
       toSide: '옆 채팅으로 전환',
       toOverlay: '오버레이 채팅으로 전환',
       showInfo: '방송 정보 보기',
+      shownParts: '표시할 항목',
       hideInfo: '방송 정보 숨기기',
       overlayOpacity: '오버레이 불투명도',
       backdrop: '배경',
@@ -1123,6 +1138,7 @@
       toSide: 'Naar chat naast de video',
       toOverlay: 'Naar chat over de video',
       showInfo: 'Streaminfo tonen',
+      shownParts: 'Getoonde onderdelen',
       hideInfo: 'Streaminfo verbergen',
       overlayOpacity: 'Dekking overlay',
       backdrop: 'Achtergrond',
@@ -1194,6 +1210,7 @@
       toSide: 'Bytt til chat ved siden av',
       toOverlay: 'Bytt til chat over videoen',
       showInfo: 'Vis strøminfo',
+      shownParts: 'Viste deler',
       hideInfo: 'Skjul strøminfo',
       overlayOpacity: 'Overleggets dekkevne',
       backdrop: 'Bakgrunn',
@@ -1265,6 +1282,7 @@
       toSide: 'Przełącz na czat obok',
       toOverlay: 'Przełącz na czat na wideo',
       showInfo: 'Pokaż info o transmisji',
+      shownParts: 'Widoczne elementy',
       hideInfo: 'Ukryj info o transmisji',
       overlayOpacity: 'Krycie nakładki',
       backdrop: 'Tło',
@@ -1336,6 +1354,7 @@
       toSide: 'Mudar para chat ao lado',
       toOverlay: 'Mudar para chat sobre o vídeo',
       showInfo: 'Mostrar info da live',
+      shownParts: 'Partes visíveis',
       hideInfo: 'Ocultar info da live',
       overlayOpacity: 'Opacidade da sobreposição',
       backdrop: 'Fundo',
@@ -1407,6 +1426,7 @@
       toSide: 'Comută la chat alături',
       toOverlay: 'Comută la chat peste video',
       showInfo: 'Arată info despre stream',
+      shownParts: 'Părți afișate',
       hideInfo: 'Ascunde info despre stream',
       overlayOpacity: 'Opacitatea suprapunerii',
       backdrop: 'Fundal',
@@ -1478,6 +1498,7 @@
       toSide: 'Переключить на чат сбоку',
       toOverlay: 'Переключить на чат поверх видео',
       showInfo: 'Показать инфо о стриме',
+      shownParts: 'Видимые элементы',
       hideInfo: 'Скрыть инфо о стриме',
       overlayOpacity: 'Непрозрачность оверлея',
       backdrop: 'Фон',
@@ -1549,6 +1570,7 @@
       toSide: 'Prepnúť na chat vedľa videa',
       toOverlay: 'Prepnúť na chat cez video',
       showInfo: 'Zobraziť info o streame',
+      shownParts: 'Zobrazené časti',
       hideInfo: 'Skryť info o streame',
       overlayOpacity: 'Krytie prekrytia',
       backdrop: 'Pozadie',
@@ -1620,6 +1642,7 @@
       toSide: 'Byt till chatt bredvid',
       toOverlay: 'Byt till chatt över videon',
       showInfo: 'Visa streaminfo',
+      shownParts: 'Visade delar',
       hideInfo: 'Dölj streaminfo',
       overlayOpacity: 'Överläggets opacitet',
       backdrop: 'Bakgrund',
@@ -1691,6 +1714,7 @@
       toSide: 'สลับเป็นแชทด้านข้าง',
       toOverlay: 'สลับเป็นแชทซ้อนบนวิดีโอ',
       showInfo: 'แสดงข้อมูลสตรีม',
+      shownParts: 'ส่วนที่แสดง',
       hideInfo: 'ซ่อนข้อมูลสตรีม',
       overlayOpacity: 'ความทึบของชั้นซ้อน',
       backdrop: 'พื้นหลัง',
@@ -1762,6 +1786,7 @@
       toSide: 'Yan sohbete geç',
       toOverlay: 'Video üstü sohbete geç',
       showInfo: 'Yayın bilgisini göster',
+      shownParts: 'Gösterilen bölümler',
       hideInfo: 'Yayın bilgisini gizle',
       overlayOpacity: 'Katman opaklığı',
       backdrop: 'Arka plan',
@@ -1833,6 +1858,7 @@
       toSide: 'Перемкнути на чат збоку',
       toOverlay: 'Перемкнути на чат поверх відео',
       showInfo: 'Показати інфо про стрим',
+      shownParts: 'Видимі елементи',
       hideInfo: 'Сховати інфо про стрим',
       overlayOpacity: 'Непрозорість оверлею',
       backdrop: 'Фон',
@@ -1904,6 +1930,7 @@
       toSide: 'Chuyển sang chat bên cạnh',
       toOverlay: 'Chuyển sang chat phủ video',
       showInfo: 'Hiện thông tin stream',
+      shownParts: 'Phần hiển thị',
       hideInfo: 'Ẩn thông tin stream',
       overlayOpacity: 'Độ mờ đục lớp phủ',
       backdrop: 'Nền',
@@ -1975,6 +2002,7 @@
       toSide: '切换到侧边聊天',
       toOverlay: '切换到浮层聊天',
       showInfo: '显示直播信息',
+      shownParts: '显示的内容',
       hideInfo: '隐藏直播信息',
       overlayOpacity: '浮层不透明度',
       backdrop: '背景',
@@ -2145,7 +2173,8 @@
 
   // ── Family: part of Kick ───────────────────────────────────────────────────
   // The two ways the kick-* scripts show anything: a button in the control bar
-  // of Kick's player, and a menu drawn like Kick's own (DESIGN.md). Everything
+  // of Kick's player, and a menu that opens from it, both in the family's own
+  // look (DESIGN.md). Everything
   // from here to "End of family" is the same in every script that has it;
   // test/family-style.js compares the copies. Change them all together.
 
@@ -2154,7 +2183,6 @@
   const FAMILY_ICONS = {
     back: ['M15 5l-7 7 7 7'],
     next: ['M9 5l7 7-7 7'],
-    check: ['M5 12.5l4.5 4.5L19 7.5'],
     close: ['M6 6l12 12', 'M18 6L6 18'],
     pin: ['M9 4h6l-1 6 4 3v2H6v-2l4-3z', 'M12 15v5'],
   };
@@ -2411,7 +2439,17 @@
         gap: 2px;
         flex: none;
         align-items: center;
+        box-sizing: border-box;
+        height: 40px;
+        margin: 0 6px;
+        padding: 3px;
+        border-radius: 14px;
+        background: rgba(18,20,23,.88);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
         pointer-events: auto;
+      }
+      [${FAMILY_SLOT_ATTR}]:not(:has(> button:not([hidden]))) {
+        display: none;
       }
       [${FAMILY_SLOT_ATTR}] > button {
         display: inline-flex;
@@ -2421,15 +2459,16 @@
         flex: none;
         box-sizing: border-box;
         width: auto;
-        min-width: 48px;
-        height: 48px;
-        padding: 0 12px;
-        border-radius: 8px;
+        min-width: 40px;
+        height: 34px;
+        padding: 0 9px;
+        border-radius: 10px;
         color: #fff;
         font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         cursor: pointer;
+        transition: background-color .12s ease, color .12s ease;
       }
       [${FAMILY_SLOT_ATTR}] > button[hidden],
       [${FAMILY_SLOT_ATTR}] > button > span:empty {
@@ -2441,9 +2480,8 @@
         height: 20px;
       }
       [${FAMILY_SLOT_ATTR}] > button:hover,
-      [${FAMILY_SLOT_ATTR}] > button:focus-visible,
-      [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] {
-        background: rgba(255,255,255,.1);
+      [${FAMILY_SLOT_ATTR}] > button:focus-visible {
+        background: rgba(255,255,255,.08);
       }
       [${FAMILY_SLOT_ATTR}] > button:focus-visible {
         outline: 2px solid #22c55e;
@@ -2452,9 +2490,12 @@
       [${FAMILY_SLOT_ATTR}] > button[aria-pressed="false"] {
         color: #a9adb5;
       }
-      [${FAMILY_SLOT_ATTR}] > button[aria-pressed="true"] > svg,
-      [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] > svg {
+      [${FAMILY_SLOT_ATTR}] > button[aria-pressed="true"] {
         color: #22c55e;
+      }
+      [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] {
+        background: rgba(34,197,94,.15);
+        color: #4ade80;
       }
       [${FAMILY_SLOT_ATTR}] > button:disabled {
         opacity: .3;
@@ -2465,17 +2506,16 @@
         top: 12px;
         right: 12px;
         z-index: 300;
-        padding: 4px;
-        border-radius: 12px;
-        background: #181b1f;
+        margin: 0;
+        background: #121417;
       }
     `;
     (document.head || document.documentElement).append(style);
   }
 
   // ── Family: notice ─────────────────────────────────────────────────────────
-  // One line of plain text above the seek bar, with at most one underlined
-  // action. It goes by itself after `ms`, and waits while it is pointed at.
+  // One line above the seek bar, with at most one button. It goes by itself after
+  // `ms`, and waits while it is pointed at.
 
   const FAMILY_NOTICES_ATTR = 'data-kick-family-notices';
 
@@ -2536,12 +2576,12 @@
         left: calc(24px + var(--kfc-video-shift, 0px) + var(--kfc-control-shift, 0px));
         z-index: 300;
         display: grid;
+        justify-items: start;
         gap: 6px;
         max-width: min(560px, calc(100% - 48px));
         color: #fff;
         font: 600 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: start;
-        text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5);
         pointer-events: none;
       }
       body > [${FAMILY_NOTICES_ATTR}] {
@@ -2549,21 +2589,33 @@
         bottom: 24px;
       }
       [${FAMILY_NOTICES_ATTR}] > div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 5px 16px;
+        border-radius: 14px;
+        background: #121417;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 28px rgba(0,0,0,.4);
         pointer-events: auto;
         animation: kick-family-notice-in .2s ease;
       }
       [${FAMILY_NOTICES_ATTR}] button {
-        margin: -8px 0 -8px 4px;
-        padding: 8px;
+        flex: none;
+        margin: 0;
+        margin-inline-end: -11px;
+        min-height: 34px;
+        padding: 0 14px;
         border: 0;
-        border-radius: 8px;
-        background: none;
-        color: #22c55e;
+        border-radius: 10px;
+        background: rgba(255,255,255,.08);
+        color: #fff;
         font: inherit;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        text-shadow: inherit;
         cursor: pointer;
+      }
+      [${FAMILY_NOTICES_ATTR}] button:hover {
+        background: rgba(255,255,255,.14);
       }
       [${FAMILY_NOTICES_ATTR}] button:focus-visible {
         outline: 2px solid #22c55e;
@@ -2580,11 +2632,14 @@
   }
 
   // ── Family: menu ───────────────────────────────────────────────────────────
-  // A card of rows like Kick's settings menus. `page` functions return
+  // A card with a title, a ✕ and one column of rows. `page` functions return
   // `{ title, rows }` and are called again on every refresh, so a row never has
   // to be kept in step by hand. Rows:
-  //   { page, label, value }                      opens another page
-  //   { pick, label, checked, value, pinned, unpin, unpinLabel }
+  //   { page, label, value, icon }                opens another page
+  //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
+  //                                               chosen one lit in green
+  //   { tap, label, title }                       neighbours share a grid of buttons
+  //   { head }                                    the name of the track under it
   //   { flip, label, on }                         a switch
   //   { slide, label, value, min, max, step, now }
   //   { run, label, danger, confirm, cancel }     confirm: asks once more
@@ -2617,6 +2672,7 @@
     const renderRow = (row) => {
       if (row.line) return familyNode('div', 'fm-line');
       if (row.node) return row.node;
+      if (row.head) return familyNode('div', 'fm-group', row.head);
       if (row.note) return familyNode('div', 'fm-note', row.note);
       if (row.warn) {
         const node = familyNode('div', 'fm-warn', familyNode('b', '', row.warn), familyNode('span', '', row.text));
@@ -2625,7 +2681,7 @@
       }
       if (row.page) {
         return button(row, () => { armed = null; stack.push(row.page); refresh(true); },
-          label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
+          row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
       }
       if (row.flip) {
         const node = button(row, act(row.flip), label(row), familyNode('span', 'fm-switch', familyNode('i')));
@@ -2634,22 +2690,32 @@
         return node;
       }
       if (row.pick) {
-        const node = button(row, act(row.pick), label(row), value(row),
-          row.checked ? familyIcon(FAMILY_ICONS.check, 18) : null);
+        const node = button(row, act(row.pick), label(row));
         node.setAttribute('aria-pressed', String(!!row.checked));
         if (!row.unpin) return node;
-        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 18));
+        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
         unpin.title = row.unpinLabel;
         unpin.setAttribute('aria-label', row.unpinLabel);
         unpin.addEventListener('click', act(row.unpin));
         return familyNode('div', 'fm-pair', node, unpin);
+      }
+      if (row.tap) {
+        const node = button(row, act(row.tap), label(row));
+        node.title = row.title;
+        node.setAttribute('aria-label', row.title);
+        return node;
       }
       if (row.slide) {
         const shown = value(row);
         const input = document.createElement('input');
         Object.assign(input, { type: 'range', min: row.min, max: row.max, step: row.step || 1, value: row.now });
         input.setAttribute('aria-label', row.label);
-        input.addEventListener('input', () => { shown.textContent = String(row.slide(Number(input.value))); });
+        const fill = () => input.style.setProperty('--fm-at', `${((input.value - row.min) / (row.max - row.min)) * 100}%`);
+        fill();
+        input.addEventListener('input', () => {
+          shown.textContent = String(row.slide(Number(input.value)));
+          fill();
+        });
         input.addEventListener('change', () => refresh());
         return familyNode('div', 'fm-slide', familyNode('div', 'fm-head', label(row), shown), input);
       }
@@ -2676,6 +2742,36 @@
       return familyNode('div', 'fm-row fm-static', label(row), value(row));
     };
 
+    // Four go two by two, so none is left alone on a line.
+    const grid = (kind, name, cells) => {
+      const node = familyNode('div', kind, ...cells);
+      node.setAttribute('role', 'group');
+      if (name) node.setAttribute('aria-label', name);
+      const columns = cells.length === 4 ? 2 : Math.min(cells.length, 3);
+      node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
+      return node;
+    };
+    const renderRows = (rows) => {
+      const nodes = [];
+      const kindOf = (row) => (row.pick ? 'fm-track' : row.tap ? 'fm-keys' : '');
+      let kind = '';
+      let cells = [];
+      let name = '';
+      const flush = () => {
+        if (cells.length) nodes.push(grid(kind, name, cells));
+        cells = [];
+        name = '';
+      };
+      for (const row of rows.filter(Boolean)) {
+        if (kindOf(row) !== kind) flush();
+        kind = kindOf(row);
+        if (row.head) name = row.head;
+        (kind ? cells : nodes).push(renderRow(row));
+      }
+      flush();
+      return nodes;
+    };
+
     const place = () => {
       if (!card) return;
       const el = anchor();
@@ -2688,8 +2784,10 @@
         const r = el.getBoundingClientRect();
         const below = r.top < innerHeight / 2;
         // Above the control bar the seek bar lies between.
+        // From a button on the bar's left the menu opens to the right, over the picture.
+        const right = el.closest(`[${FAMILY_SLOT_ATTR}="left"]`) ? innerWidth - r.left - card.offsetWidth : innerWidth - r.right;
         geometry = {
-          right: Math.max(12, Math.min(innerWidth - r.right, innerWidth - card.offsetWidth - 12)),
+          right: Math.max(12, Math.min(right, innerWidth - card.offsetWidth - 12)),
           y: below ? r.bottom + 8 : innerHeight - r.top + 28,
           below,
         };
@@ -2699,7 +2797,7 @@
       card.style.right = g ? `${g.right}px` : '';
       card.style.top = g && g.below ? `${g.y}px` : '';
       card.style.bottom = g && !g.below ? `${g.y}px` : '';
-      card.style.maxHeight = g ? `min(560px, ${innerHeight - g.y - 12}px)` : '';
+      card.style.maxHeight = g ? `min(640px, ${innerHeight - g.y - 12}px)` : '';
     };
 
     const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
@@ -2734,7 +2832,7 @@
       x.title = words().close;
       x.addEventListener('click', () => close());
       head.append(title, x);
-      body = familyNode('div', 'fm-body', ...page.rows.filter(Boolean).map(renderRow));
+      body = familyNode('div', 'fm-body', ...renderRows(page.rows));
       card.setAttribute('aria-label', page.title);
       card.replaceChildren(head, body);
       body.scrollTop = scroll;
@@ -2854,12 +2952,13 @@
         z-index: 2147483647;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        width: min(320px, calc(100vw - 24px));
+        width: min(340px, calc(100vw - 24px));
         max-height: 76vh;
-        padding: 8px 0;
-        border-radius: 18px;
-        background: #181b1f;
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 20px;
+        background: #121417;
+        box-shadow: 0 20px 60px rgba(0,0,0,.5);
         color: #fff;
         font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: start;
@@ -2887,18 +2986,18 @@
       ${root} .fm-bar {
         display: flex;
         align-items: center;
-        gap: 4px;
-        min-height: 44px;
-        padding: 0 8px;
+        gap: 6px;
+        min-height: 56px;
+        padding: 4px 10px 0 20px;
       }
       ${root} .fm-title {
         flex: 1;
         min-width: 0;
-        padding-inline-start: 12px;
-        font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 600 17px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        letter-spacing: -.2px;
       }
-      ${root} .fm-icon + .fm-title {
-        padding-inline-start: 0;
+      ${root} .fm-bar > .fm-icon:first-child {
+        margin-inline-start: -12px;
       }
       ${root} .fm-icon {
         display: grid;
@@ -2907,12 +3006,12 @@
         width: 36px;
         height: 36px;
         padding: 0;
-        border-radius: 8px;
+        border-radius: 10px;
       }
       ${root} .fm-body {
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0 8px;
+        padding: 4px 12px 12px;
         scrollbar-width: thin;
         scrollbar-color: rgba(255,255,255,.14) transparent;
       }
@@ -2922,8 +3021,11 @@
         gap: 12px;
         width: 100%;
         min-height: 44px;
-        padding: 6px 12px;
+        padding: 6px 8px;
         border-radius: 12px;
+      }
+      ${root} .fm-row > svg:first-child {
+        color: #a9adb5;
       }
       ${root} .fm-label {
         flex: 1;
@@ -2942,20 +3044,15 @@
         margin-inline-start: -8px;
         color: #a9adb5;
       }
-      ${root} [aria-pressed="true"],
-      ${root} .fm-pair:has([aria-pressed="true"]) {
-        background: #23272b;
-      }
-      ${root} [aria-pressed="true"]:not(.fm-icon) > svg,
-      ${root} .fm-pair > .fm-icon,
       ${root} .fm-head > .fm-value {
-        color: #22c55e;
+        color: #fff;
+        font-weight: 600;
       }
       ${root} .fm-static {
         cursor: default;
       }
       ${root} .fm-static > .fm-icon {
-        margin: -4px -8px -4px 0;
+        margin: -4px -4px -4px 0;
         color: #a9adb5;
       }
       ${root} button.fm-row:hover,
@@ -2964,43 +3061,94 @@
       ${root} .fm-icon:focus-visible {
         background-color: rgba(255,255,255,.05);
       }
+      ${root} .fm-track,
+      ${root} .fm-keys {
+        display: grid;
+        gap: 4px;
+        margin: 4px 4px 10px;
+      }
+      ${root} .fm-track {
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.05);
+      }
+      ${root} .fm-keys {
+        gap: 8px;
+      }
+      ${root} .fm-track .fm-row,
+      ${root} .fm-keys .fm-row {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px 6px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      ${root} .fm-keys .fm-row,
+      ${root} .fm-two > .fm-row {
+        background-color: rgba(255,255,255,.08);
+        font-weight: 600;
+      }
+      ${root} .fm-keys .fm-row:hover,
+      ${root} .fm-keys .fm-row:focus-visible,
+      ${root} .fm-two > .fm-row:hover,
+      ${root} .fm-two > .fm-row:focus-visible {
+        background-color: rgba(255,255,255,.14);
+      }
+      ${root} .fm-track > [aria-pressed="true"],
+      ${root} .fm-track > .fm-pair {
+        border-radius: 10px;
+        background-color: rgba(34,197,94,.15);
+        color: #4ade80;
+        font-weight: 600;
+      }
       ${root} .fm-pair {
         display: flex;
         align-items: center;
-        border-radius: 12px;
       }
-      ${root} .fm-pair > .fm-row[aria-pressed="true"] {
-        background: none;
+      ${root} .fm-pair > .fm-row {
+        flex: 1;
+        width: auto;
+        padding-inline-end: 0;
       }
       ${root} .fm-pair > .fm-icon {
-        margin-inline-end: 4px;
+        width: 26px;
+        height: 40px;
+      }
+      ${root} .fm-pair > .fm-row:hover {
+        background: none;
       }
       ${root} .fm-two {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 4px;
+        gap: 8px;
+        margin: 4px 4px 0;
+      }
+      ${root} .fm-two > .fm-row {
+        text-align: center;
       }
       ${root} .fm-danger {
         color: #fca5a5;
       }
-      ${root} button.fm-armed {
-        background: rgba(248,113,113,.18);
+      ${root} button.fm-danger:hover,
+      ${root} button.fm-danger:focus-visible,
+      ${root} .fm-two > .fm-armed {
+        background-color: rgba(248,113,113,.18);
       }
       ${root} .fm-switch {
         position: relative;
         flex: none;
-        width: 36px;
-        height: 20px;
+        width: 42px;
+        height: 24px;
         border-radius: 999px;
-        background: rgba(255,255,255,.28);
+        background: rgba(255,255,255,.18);
         transition: background .18s ease;
       }
       ${root} .fm-switch > i {
         position: absolute;
         top: 3px;
         left: 3px;
-        width: 14px;
-        height: 14px;
+        width: 18px;
+        height: 18px;
         border-radius: 50%;
         background: #fff;
         transition: transform .18s cubic-bezier(.2,.8,.2,1);
@@ -3009,10 +3157,10 @@
         background: #22c55e;
       }
       ${root} [aria-checked="true"] > .fm-switch > i {
-        transform: translateX(16px);
+        transform: translateX(18px);
       }
       ${root} .fm-slide {
-        padding: 10px 12px 12px;
+        padding: 10px 8px 12px;
       }
       ${root} .fm-head {
         display: flex;
@@ -3024,23 +3172,52 @@
         width: 100%;
         height: 20px;
         margin: 0;
-        accent-color: #22c55e;
+        border-radius: 8px;
+        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 4px no-repeat,
+          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 4px no-repeat;
+        appearance: none;
+        -webkit-appearance: none;
         cursor: pointer;
+      }
+      ${root} input[type="range"]:dir(rtl) {
+        background-position: right;
+      }
+      ${root} input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.5);
+        -webkit-appearance: none;
+      }
+      ${root} input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.5);
       }
       ${root} .fm-line {
         height: 1px;
-        margin: 6px 12px;
-        background: rgba(255,255,255,.05);
+        margin: 6px 8px;
+        background: rgba(255,255,255,.08);
+      }
+      ${root} .fm-group {
+        padding: 10px 8px 2px;
+        color: #a9adb5;
+        font: 600 13px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       ${root} .fm-note {
-        padding: 4px 12px 10px;
+        padding: 4px 8px 8px;
         color: #a9adb5;
         font-size: 12px;
       }
       ${root} .fm-warn {
         display: grid;
         gap: 4px;
-        margin: 0 4px 6px;
+        margin: 4px 4px 8px;
         padding: 10px 12px;
         border: 1px solid rgba(251,146,60,.35);
         border-radius: 12px;
@@ -3057,7 +3234,7 @@
         margin-inline-end: 8px;
         border-radius: 999px;
         background: #fb923c;
-        color: #181b1f;
+        color: #121417;
         font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: center;
       }
@@ -4546,9 +4723,9 @@
       }
       #${INFO_ID}.kfc-info-solid {
         padding: 1rem;
-        background: #181b1f;
-        border-radius: 18px;
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+        background: #121417;
+        border-radius: 14px;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 28px rgba(0,0,0,.4);
         text-shadow: none;
       }
       #${INFO_ID}.kfc-info-glass {
@@ -7606,10 +7783,10 @@
       title: 'Fullscreen Chat',
       rows: [
         broken.length ? { warn: t.kickChanged, text: t.kickBroken.replace('{list}', broken.join(', ')) } : null,
-        { label: t.groupChat, value: overlay ? t.groupOverlay : t.sideBySide, page: chatPage },
-        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage },
-        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage },
-        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage },
+        { label: t.groupChat, value: overlay ? t.groupOverlay : t.sideBySide, page: chatPage, icon: BAR_ICONS.chat },
+        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage, icon: BAR_ICONS.overlay },
+        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage, icon: BAR_ICONS.info },
+        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage, icon: BAR_ICONS.settings },
         flipRow(t.muteAds, muteAds, (on) => {
           muteAds = on;
           updateAdMuteWatch();
@@ -7624,36 +7801,9 @@
 
   const chatPage = () => {
     const t = uiText();
-    const preset = chatWidthPresets(t).find(([, width]) => width === chatWidth);
     return {
       title: t.groupChat,
       rows: [
-        { label: t.chatWidth, value: preset ? preset[0] : `${chatWidth}px`, page: widthPage },
-        flipRow(t.dockLeft, chatSide === 'left', (on) => {
-          chatSide = on ? 'left' : 'right';
-          nudgePlayerResize();
-        }),
-        flipRow(t.openAsOverlay, openChatAsOverlay, (on) => { openChatAsOverlay = on; }),
-        flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
-        flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
-      ],
-    };
-  };
-
-  const widthPage = () => {
-    const t = uiText();
-    return {
-      title: t.chatWidth,
-      rows: [
-        ...chatWidthPresets(t).map(([label, width]) => ({
-          label,
-          value: `${width}px`,
-          checked: width === chatWidth,
-          pick: () => {
-            setChatWidth(width);
-            nudgePlayerResize();
-          },
-        })),
         {
           label: t.chatWidth, value: `${chatWidth}px`, now: chatWidth, min: CHAT_WIDTH_MIN, max: CHAT_WIDTH_MAX, step: 10,
           slide: (width) => {
@@ -7662,6 +7812,17 @@
             return `${chatWidth}px`;
           },
         },
+        ...pickRows(chatWidthPresets(t).map(([label, width]) => [width, label]), chatWidth, (width) => {
+          setChatWidth(width);
+          nudgePlayerResize();
+        }),
+        flipRow(t.dockLeft, chatSide === 'left', (on) => {
+          chatSide = on ? 'left' : 'right';
+          nudgePlayerResize();
+        }),
+        flipRow(t.openAsOverlay, openChatAsOverlay, (on) => { openChatAsOverlay = on; }),
+        flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
+        flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
       ],
     };
   };
@@ -7689,18 +7850,17 @@
 
   const infoPage = () => {
     const t = uiText();
-    const choice = (label, choices, current, change) => ({
-      label,
-      value: wordFor(choices(t), current()),
-      page: () => ({ title: label, rows: pickRows(choices(), current(), change) }),
-    });
+    const shown = INFO_PARTS.filter(([key]) => infoParts[key]).length;
     return {
       title: t.groupInfo,
       rows: [
         flipRow(t.showInfo, !infoHidden, (on) => { infoHidden = !on; }),
-        choice(t.infoPosition, infoPositions, () => infoPosition, (value) => { infoPosition = value; }),
-        choice(t.infoSize, infoSizes, () => infoSize, (value) => { infoSize = value; }),
-        choice(t.backdrop, infoStyles, () => infoStyle, (value) => { infoStyle = value; }),
+        { head: t.infoPosition },
+        ...pickRows(infoPositions(t), infoPosition, (value) => { infoPosition = value; }),
+        { head: t.infoSize },
+        ...pickRows(infoSizes(t), infoSize, (value) => { infoSize = value; }),
+        { head: t.backdrop },
+        ...pickRows(infoStyles(t), infoStyle, (value) => { infoStyle = value; }),
         infoStyleHasOpacity() ? {
           label: t.opacity, value: `${infoBgOpacity}%`, now: infoBgOpacity, min: 0, max: 90, step: 5,
           slide: (value) => {
@@ -7709,9 +7869,16 @@
             return `${value}%`;
           },
         } : null,
-        { line: true },
-        ...INFO_PARTS.map(([key, , word]) => flipRow(t[word], infoParts[key], (on) => { infoParts[key] = on; })),
+        { label: t.shownParts, value: `${shown}/${INFO_PARTS.length}`, page: infoPartsPage },
       ],
+    };
+  };
+
+  const infoPartsPage = () => {
+    const t = uiText();
+    return {
+      title: t.shownParts,
+      rows: INFO_PARTS.map(([key, , word]) => flipRow(t[word], infoParts[key], (on) => { infoParts[key] = on; })),
     };
   };
 
