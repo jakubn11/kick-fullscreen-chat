@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-22
+
 ### Fixed
 - **Overlay chat keeps Kick's cards and menus readable.** In Kick's new design the chat settings menu was see-through with messages running through it, the boxes at the top of chat (gifters, subscription goal) and the goal's progress bar were gone, and the chatters list lost its count badge and drew a dark block in its search box. The green **New messages** line was grey. They now look as they do in normal chat, and the video still shows through behind the messages.
 
