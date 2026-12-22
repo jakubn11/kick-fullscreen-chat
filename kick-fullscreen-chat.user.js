@@ -3064,7 +3064,10 @@
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar {
         width: 8px;
       }
+      /* The track stops where the 18px corners begin, or the thumb runs into
+         the curve at the top and bottom. */
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar-track {
+        margin: 18px 0;
         background: transparent;
       }
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar-thumb {
@@ -4145,7 +4148,7 @@
         transform: scale(var(--kfc-info-scale));
         transform-origin: top left;
       }
-      #${INFO_ID}.kfc-info-small { --kfc-info-scale: .8; }
+      #${INFO_ID}.kfc-info-small { --kfc-info-scale: .85; }
       #${INFO_ID}.kfc-info-large { --kfc-info-scale: 1.25; }
       #${INFO_ID}.kfc-info-right { transform-origin: top right; }
       #${INFO_ID}.kfc-info-bottom { transform-origin: bottom left; }
@@ -6627,7 +6630,11 @@
   // `/events/` href is the language-free marker (its title is translated).
   const EVENT_PILL_SEL = 'a[href*="/events/" i]';
   // Since the December 2026 redesign the link sits inside the pill's <span>.
+  // Its captions badge ("CC Portuguese +4") has an icon and a hidden list of
+  // languages, so it fails looksLikeTagPill too.
+  const CAPTION_BADGE_SEL = '[data-testid="caption-badge"]';
   const isTagLike = (el) =>
+    el.matches(CAPTION_BADGE_SEL) || !!el.querySelector(CAPTION_BADGE_SEL) ||
     el.matches(EVENT_PILL_SEL) || !!el.querySelector(EVENT_PILL_SEL) || looksLikeTagPill(el);
 
   // Marks the tag and event pills after the category `.kfc-info-tag` so the

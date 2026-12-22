@@ -53,6 +53,7 @@ Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` in
 - Mute ads is a poll, not an observer. It unmutes only what it muted and never touches `volume`.
 - Resize moves schedule one rAF and never read layout. Drag-to-close fires on `pointerup`, not `pointercancel`.
 - **Every info-overlay source lookup skips our own nodes** (`queryKickNode()`, `isKfcOwnedNode()`); the clone comes first in document order. Popups move with a CSS `translate`, never Kick's `transform`.
+- The overlay's settings are classes on its wrapper, set only in `applyInfoOverlayPrefs()`; the defaults must leave the overlay exactly as it was before 0.34.0. Scale it with `transform`, never `zoom`.
 - Idle: the cluster is never clickable while invisible (`.kfc-unarmed` on idle→visible only). `CONTROLS_FADE_MS` matches the opacity transition.
 - **Never move an original popover**; clone it (React's portal unmount would throw). The reply thread has to stay usable, so only the panel *inside* Kick's box moves (`#kfc-thread`), never the box, and never into the chat slot.
 - Chat crash detection is language-free: `#chatroom-messages` gone from the slot for `CHAT_LIST_GONE_MS`. Never read the slot's text while the list is in it: that text is chat, which any viewer writes. On a crash, dump recent errors and call `disableSideChat()`.
