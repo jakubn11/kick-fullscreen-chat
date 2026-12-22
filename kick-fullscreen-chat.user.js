@@ -4040,9 +4040,11 @@
       }
       /* Thin separator lines (h-px / w-px) use a dark-grey fill that vanishes
          over video. Brighten the neutral ones so the gifters-bar top/bottom
-         dividers and similar rules stay visible; green ones keep their accent. */
-      .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
-      .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
+         dividers and similar rules stay visible; green ones keep their accent.
+         Classic design only: the new one's "New messages" line is green under
+         another class name, and this turned it grey. */
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
+      :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
         background-color: rgba(255,255,255,.4) !important;
       }
 
