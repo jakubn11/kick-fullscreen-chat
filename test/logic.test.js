@@ -31,7 +31,7 @@ function table(fnName, fn, cases) {
 const settings = () => ({
   chatWidth, chatSide, overlayOpacity, autoHideOverlayChat, autoHideControls,
   openChatAsOverlay, restoreChatOnFullscreen, messagesOnly, idleDelayMs, muteAds,
-  infoHidden, infoBgOpacity, infoShowActions, infoShowTags,
+  infoHidden, infoBgOpacity,
   ...infoParts, infoPosition, infoSize, infoStyle, debug: debugOn,
 });
 const DEFAULTS = settings();
@@ -39,8 +39,8 @@ const NON_DEFAULTS = {
   chatWidth: 520, chatSide: 'left', overlayOpacity: 80, autoHideOverlayChat: false,
   autoHideControls: false, openChatAsOverlay: true, restoreChatOnFullscreen: false,
   messagesOnly: true, idleDelayMs: 7000, muteAds: true, infoHidden: true, infoBgOpacity: 20,
-  infoShowActions: false, infoShowTags: false, infoShowAvatar: false, infoShowName: false, infoShowFollowers: false,
-  infoShowViewers: false, infoShowTitle: false, infoShowCategory: false,
+  infoShowAvatar: false, infoShowName: false, infoShowFollowers: false,
+  infoShowViewers: false, infoShowTitle: false, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
   infoPosition: 'bottom-right', infoSize: 'large', infoStyle: 'glass', debug: true,
 };
 const reset = () => {
@@ -56,8 +56,6 @@ const reset = () => {
   muteAds = DEFAULTS.muteAds;
   infoHidden = DEFAULTS.infoHidden;
   infoBgOpacity = DEFAULTS.infoBgOpacity;
-  infoShowActions = DEFAULTS.infoShowActions;
-  infoShowTags = DEFAULTS.infoShowTags;
   for (const [key] of INFO_PARTS) infoParts[key] = DEFAULTS[key];
   infoPosition = DEFAULTS.infoPosition;
   infoSize = DEFAULTS.infoSize;
@@ -78,8 +76,8 @@ check('defaults', DEFAULTS, {
   chatWidth: 340, chatSide: 'right', overlayOpacity: 55, autoHideOverlayChat: true,
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
-  infoShowActions: true, infoShowTags: true, infoShowAvatar: true, infoShowName: true, infoShowFollowers: true,
-  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true,
+  infoShowAvatar: true, infoShowName: true, infoShowFollowers: true,
+  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true, infoShowTags: true, infoShowActions: true,
   infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
 });
 
@@ -937,6 +935,16 @@ check('recordError never throws', recordThrew, false);
   const groups = panel.children.filter((c) => c.classes.has('kfc-settings-group'));
   check('panel groups: Chat, Overlay, Stream info, Controls, then Ads',
     groups.map((g) => g.children[0].textContent), ['Chat', 'Overlay', 'Stream info', 'Controls', 'Ads']);
+  const partChips = find(groups[2], 'kfc-settings-toggles').children;
+  check('Stream info opens with every part it can show or hide, tags and buttons included',
+    [groups[2].children[1].classes.has('kfc-settings-toggles'), partChips.map((c) => c.textContent)],
+    [true, ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']]);
+  check('Stream info has no separate switches', find(groups[2], 'kfc-settings-switches'), null);
+  infoParts.infoShowTags = false;
+  check('the Tags chip follows the saved setting',
+    partChips.filter((c) => !infoChoiceOn(c.dataset.kfcChoice)).map((c) => c.textContent), ['Tags']);
+  check('hidden tags count as a change Reset can undo', settingsAtDefaults(), false);
+  infoParts.infoShowTags = true;
   const resetRow = panel.children[panel.children.length - 1];
   check('Reset ends the panel', resetRow.classes.has('kfc-settings-reset-row'), true);
   const resetLabel = () => [resetRow.hidden, resetRow.children[0].textContent, resetRow.children[1].hidden];

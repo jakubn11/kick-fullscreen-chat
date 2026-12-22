@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Everything the stream info shows is set in one place.** **Show follow, sub & share** and **Show tags** sat at the bottom of the **Stream info** settings, after position, size and background, and looked like they belonged to nothing. They are now two more chips, **Buttons** and **Tags**, beside **Picture**, **Name** and the other parts at the top of the section. What you had chosen is kept.
+
 ## [0.35.3] - 2026-12-22
 
 ### Fixed

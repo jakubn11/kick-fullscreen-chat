@@ -76,8 +76,6 @@
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Auto-hide overlay chat',
       groupInfo: 'Stream info',
-      showActions: 'Show follow, sub & share',
-      showTags: 'Show tags',
       infoPosition: 'Position',
       infoSize: 'Size',
       opacity: 'Opacity',
@@ -95,6 +93,8 @@
       partViewers: 'Viewers',
       partTitle: 'Title',
       partCategory: 'Category',
+      partTags: 'Tags',
+      partActions: 'Buttons',
       small: 'Small',
       medium: 'Medium',
       large: 'Large',
@@ -147,8 +147,6 @@
       groupOverlay: 'الطبقة',
       autoHideOverlay: 'إخفاء دردشة الطبقة تلقائيًا',
       groupInfo: 'معلومات البث',
-      showActions: 'إظهار المتابعة والاشتراك والمشاركة',
-      showTags: 'إظهار الوسوم',
       infoPosition: 'الموضع',
       infoSize: 'الحجم',
       opacity: 'العتامة',
@@ -166,6 +164,8 @@
       partViewers: 'المشاهدون',
       partTitle: 'العنوان',
       partCategory: 'الفئة',
+      partTags: 'الوسوم',
+      partActions: 'الأزرار',
       small: 'صغير',
       medium: 'متوسط',
       large: 'كبير',
@@ -218,8 +218,6 @@
       groupOverlay: 'Слой',
       autoHideOverlay: 'Автоскриване на чата',
       groupInfo: 'Информация за стрийма',
-      showActions: 'Следване и абонамент',
-      showTags: 'Покажи таговете',
       infoPosition: 'Позиция',
       infoSize: 'Размер',
       opacity: 'Плътност',
@@ -237,6 +235,8 @@
       partViewers: 'Зрители',
       partTitle: 'Заглавие',
       partCategory: 'Категория',
+      partTags: 'Тагове',
+      partActions: 'Бутони',
       small: 'Малък',
       medium: 'Среден',
       large: 'Голям',
@@ -289,8 +289,6 @@
       groupOverlay: 'Překryv',
       autoHideOverlay: 'Automaticky skrývat chat',
       groupInfo: 'Info o streamu',
-      showActions: 'Zobrazit sledovat, odběr a sdílet',
-      showTags: 'Zobrazit štítky',
       infoPosition: 'Umístění',
       infoSize: 'Velikost',
       opacity: 'Krytí',
@@ -308,6 +306,8 @@
       partViewers: 'Diváci',
       partTitle: 'Název',
       partCategory: 'Kategorie',
+      partTags: 'Štítky',
+      partActions: 'Tlačítka',
       small: 'Malé',
       medium: 'Střední',
       large: 'Velké',
@@ -360,8 +360,6 @@
       groupOverlay: 'Overlejring',
       autoHideOverlay: 'Skjul chatten automatisk',
       groupInfo: 'Streaminfo',
-      showActions: 'Vis følg, abonnér og del',
-      showTags: 'Vis tags',
       infoPosition: 'Placering',
       infoSize: 'Størrelse',
       opacity: 'Dækkraft',
@@ -379,6 +377,8 @@
       partViewers: 'Seere',
       partTitle: 'Titel',
       partCategory: 'Kategori',
+      partTags: 'Tags',
+      partActions: 'Knapper',
       small: 'Lille',
       medium: 'Mellem',
       large: 'Stor',
@@ -431,8 +431,6 @@
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Chat automatisch ausblenden',
       groupInfo: 'Stream-Infos',
-      showActions: 'Folgen, Abo & Teilen zeigen',
-      showTags: 'Tags zeigen',
       infoPosition: 'Position',
       infoSize: 'Größe',
       opacity: 'Deckkraft',
@@ -450,6 +448,8 @@
       partViewers: 'Zuschauer',
       partTitle: 'Titel',
       partCategory: 'Kategorie',
+      partTags: 'Tags',
+      partActions: 'Buttons',
       small: 'Klein',
       medium: 'Mittel',
       large: 'Groß',
@@ -502,8 +502,6 @@
       groupOverlay: 'Επικάλυψη',
       autoHideOverlay: 'Αυτόματη απόκρυψη συνομιλίας',
       groupInfo: 'Πληροφορίες ροής',
-      showActions: 'Ακολούθηση & συνδρομή',
-      showTags: 'Εμφάνιση ετικετών',
       infoPosition: 'Θέση',
       infoSize: 'Μέγεθος',
       opacity: 'Αδιαφάνεια',
@@ -521,6 +519,8 @@
       partViewers: 'Θεατές',
       partTitle: 'Τίτλος',
       partCategory: 'Κατηγορία',
+      partTags: 'Ετικέτες',
+      partActions: 'Κουμπιά',
       small: 'Μικρό',
       medium: 'Μεσαίο',
       large: 'Μεγάλο',
@@ -573,8 +573,6 @@
       groupOverlay: 'Capa',
       autoHideOverlay: 'Ocultar el chat en capa',
       groupInfo: 'Info del directo',
-      showActions: 'Seguir, suscribirse y compartir',
-      showTags: 'Mostrar etiquetas',
       infoPosition: 'Posición',
       infoSize: 'Tamaño',
       opacity: 'Opacidad',
@@ -592,6 +590,8 @@
       partViewers: 'Espectadores',
       partTitle: 'Título',
       partCategory: 'Categoría',
+      partTags: 'Etiquetas',
+      partActions: 'Botones',
       small: 'Pequeño',
       medium: 'Mediano',
       large: 'Grande',
@@ -644,8 +644,6 @@
       groupOverlay: 'Peittokuva',
       autoHideOverlay: 'Piilota videon päällä oleva chat',
       groupInfo: 'Striimin tiedot',
-      showActions: 'Näytä seuraa, tilaa ja jaa',
-      showTags: 'Näytä tunnisteet',
       infoPosition: 'Sijainti',
       infoSize: 'Koko',
       opacity: 'Peittävyys',
@@ -663,6 +661,8 @@
       partViewers: 'Katsojat',
       partTitle: 'Otsikko',
       partCategory: 'Kategoria',
+      partTags: 'Tunnisteet',
+      partActions: 'Painikkeet',
       small: 'Pieni',
       medium: 'Keskikoko',
       large: 'Suuri',
@@ -715,8 +715,6 @@
       groupOverlay: 'Superposition',
       autoHideOverlay: 'Masquer le chat superposé',
       groupInfo: 'Infos du stream',
-      showActions: 'Suivre, s’abonner et partager',
-      showTags: 'Afficher les tags',
       infoPosition: 'Position',
       infoSize: 'Taille',
       opacity: 'Opacité',
@@ -734,6 +732,8 @@
       partViewers: 'Spectateurs',
       partTitle: 'Titre',
       partCategory: 'Catégorie',
+      partTags: 'Tags',
+      partActions: 'Boutons',
       small: 'Petite',
       medium: 'Moyenne',
       large: 'Grande',
@@ -786,8 +786,6 @@
       groupOverlay: 'Fedőréteg',
       autoHideOverlay: 'Fedő chat automatikus elrejtése',
       groupInfo: 'Streaminfó',
-      showActions: 'Követés, feliratkozás, megosztás',
-      showTags: 'Címkék megjelenítése',
       infoPosition: 'Elhelyezés',
       infoSize: 'Méret',
       opacity: 'Fedettség',
@@ -805,6 +803,8 @@
       partViewers: 'Nézők',
       partTitle: 'Cím',
       partCategory: 'Kategória',
+      partTags: 'Címkék',
+      partActions: 'Gombok',
       small: 'Kicsi',
       medium: 'Közepes',
       large: 'Nagy',
@@ -857,8 +857,6 @@
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Sembunyikan chat otomatis',
       groupInfo: 'Info stream',
-      showActions: 'Ikuti, langganan & bagikan',
-      showTags: 'Tampilkan tag',
       infoPosition: 'Posisi',
       infoSize: 'Ukuran',
       opacity: 'Opasitas',
@@ -876,6 +874,8 @@
       partViewers: 'Penonton',
       partTitle: 'Judul',
       partCategory: 'Kategori',
+      partTags: 'Tag',
+      partActions: 'Tombol',
       small: 'Kecil',
       medium: 'Sedang',
       large: 'Besar',
@@ -928,8 +928,6 @@
       groupOverlay: 'Sovrapposizione',
       autoHideOverlay: 'Chat a scomparsa',
       groupInfo: 'Info della live',
-      showActions: 'Segui, abbonati e condividi',
-      showTags: 'Mostra tag',
       infoPosition: 'Posizione',
       infoSize: 'Dimensione',
       opacity: 'Opacità',
@@ -947,6 +945,8 @@
       partViewers: 'Spettatori',
       partTitle: 'Titolo',
       partCategory: 'Categoria',
+      partTags: 'Tag',
+      partActions: 'Pulsanti',
       small: 'Piccola',
       medium: 'Media',
       large: 'Grande',
@@ -999,8 +999,6 @@
       groupOverlay: 'オーバーレイ',
       autoHideOverlay: 'オーバーレイチャットを自動で隠す',
       groupInfo: '配信情報',
-      showActions: 'フォロー・サブスク・共有を表示',
-      showTags: 'タグを表示',
       infoPosition: '位置',
       infoSize: 'サイズ',
       opacity: '不透明度',
@@ -1018,6 +1016,8 @@
       partViewers: '視聴者数',
       partTitle: 'タイトル',
       partCategory: 'カテゴリー',
+      partTags: 'タグ',
+      partActions: 'ボタン',
       small: '小',
       medium: '中',
       large: '大',
@@ -1070,8 +1070,6 @@
       groupOverlay: '오버레이',
       autoHideOverlay: '오버레이 채팅 자동 숨김',
       groupInfo: '방송 정보',
-      showActions: '팔로우·구독·공유 보기',
-      showTags: '태그 보기',
       infoPosition: '위치',
       infoSize: '크기',
       opacity: '불투명도',
@@ -1089,6 +1087,8 @@
       partViewers: '시청자',
       partTitle: '제목',
       partCategory: '카테고리',
+      partTags: '태그',
+      partActions: '버튼',
       small: '작게',
       medium: '보통',
       large: '크게',
@@ -1141,8 +1141,6 @@
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Chat automatisch verbergen',
       groupInfo: 'Streaminfo',
-      showActions: 'Volgen, abonneren & delen tonen',
-      showTags: 'Tags tonen',
       infoPosition: 'Positie',
       infoSize: 'Grootte',
       opacity: 'Dekking',
@@ -1160,6 +1158,8 @@
       partViewers: 'Kijkers',
       partTitle: 'Titel',
       partCategory: 'Categorie',
+      partTags: 'Tags',
+      partActions: 'Knoppen',
       small: 'Klein',
       medium: 'Middel',
       large: 'Groot',
@@ -1212,8 +1212,6 @@
       groupOverlay: 'Overlegg',
       autoHideOverlay: 'Skjul overleggschat automatisk',
       groupInfo: 'Strøminfo',
-      showActions: 'Vis følg, abonner og del',
-      showTags: 'Vis tagger',
       infoPosition: 'Plassering',
       infoSize: 'Størrelse',
       opacity: 'Dekkevne',
@@ -1231,6 +1229,8 @@
       partViewers: 'Seere',
       partTitle: 'Tittel',
       partCategory: 'Kategori',
+      partTags: 'Tagger',
+      partActions: 'Knapper',
       small: 'Liten',
       medium: 'Middels',
       large: 'Stor',
@@ -1283,8 +1283,6 @@
       groupOverlay: 'Nakładka',
       autoHideOverlay: 'Autoukrywanie czatu na wideo',
       groupInfo: 'Info o transmisji',
-      showActions: 'Pokaż obserwuj, sub i udostępnij',
-      showTags: 'Pokaż tagi',
       infoPosition: 'Położenie',
       infoSize: 'Rozmiar',
       opacity: 'Krycie',
@@ -1302,6 +1300,8 @@
       partViewers: 'Widzowie',
       partTitle: 'Tytuł',
       partCategory: 'Kategoria',
+      partTags: 'Tagi',
+      partActions: 'Przyciski',
       small: 'Małe',
       medium: 'Średnie',
       large: 'Duże',
@@ -1354,8 +1354,6 @@
       groupOverlay: 'Sobreposição',
       autoHideOverlay: 'Ocultar chat sobreposto',
       groupInfo: 'Info da live',
-      showActions: 'Seguir, inscrever e compartilhar',
-      showTags: 'Mostrar tags',
       infoPosition: 'Posição',
       infoSize: 'Tamanho',
       opacity: 'Opacidade',
@@ -1373,6 +1371,8 @@
       partViewers: 'Espectadores',
       partTitle: 'Título',
       partCategory: 'Categoria',
+      partTags: 'Tags',
+      partActions: 'Botões',
       small: 'Pequeno',
       medium: 'Médio',
       large: 'Grande',
@@ -1425,8 +1425,6 @@
       groupOverlay: 'Suprapunere',
       autoHideOverlay: 'Ascunde automat chatul',
       groupInfo: 'Info despre stream',
-      showActions: 'Urmărire, abonare, distribuire',
-      showTags: 'Arată etichetele',
       infoPosition: 'Poziție',
       infoSize: 'Mărime',
       opacity: 'Opacitate',
@@ -1444,6 +1442,8 @@
       partViewers: 'Spectatori',
       partTitle: 'Titlu',
       partCategory: 'Categorie',
+      partTags: 'Etichete',
+      partActions: 'Butoane',
       small: 'Mică',
       medium: 'Medie',
       large: 'Mare',
@@ -1496,8 +1496,6 @@
       groupOverlay: 'Оверлей',
       autoHideOverlay: 'Автоскрытие чата',
       groupInfo: 'Инфо о стриме',
-      showActions: 'Подписка, саб и «поделиться»',
-      showTags: 'Показать теги',
       infoPosition: 'Положение',
       infoSize: 'Размер',
       opacity: 'Непрозрачность',
@@ -1515,6 +1513,8 @@
       partViewers: 'Зрители',
       partTitle: 'Название',
       partCategory: 'Категория',
+      partTags: 'Теги',
+      partActions: 'Кнопки',
       small: 'Маленький',
       medium: 'Средний',
       large: 'Большой',
@@ -1567,8 +1567,6 @@
       groupOverlay: 'Prekrytie',
       autoHideOverlay: 'Automaticky skrývať chat',
       groupInfo: 'Info o streame',
-      showActions: 'Sledovať, odber a zdieľať',
-      showTags: 'Zobraziť štítky',
       infoPosition: 'Umiestnenie',
       infoSize: 'Veľkosť',
       opacity: 'Krytie',
@@ -1586,6 +1584,8 @@
       partViewers: 'Diváci',
       partTitle: 'Názov',
       partCategory: 'Kategória',
+      partTags: 'Štítky',
+      partActions: 'Tlačidlá',
       small: 'Malé',
       medium: 'Stredné',
       large: 'Veľké',
@@ -1638,8 +1638,6 @@
       groupOverlay: 'Överlägg',
       autoHideOverlay: 'Dölj överläggschatt automatiskt',
       groupInfo: 'Streaminfo',
-      showActions: 'Visa följ, prenumerera och dela',
-      showTags: 'Visa taggar',
       infoPosition: 'Placering',
       infoSize: 'Storlek',
       opacity: 'Opacitet',
@@ -1657,6 +1655,8 @@
       partViewers: 'Tittare',
       partTitle: 'Titel',
       partCategory: 'Kategori',
+      partTags: 'Taggar',
+      partActions: 'Knappar',
       small: 'Liten',
       medium: 'Mellan',
       large: 'Stor',
@@ -1709,8 +1709,6 @@
       groupOverlay: 'ชั้นซ้อน',
       autoHideOverlay: 'ซ่อนแชทซ้อนอัตโนมัติ',
       groupInfo: 'ข้อมูลสตรีม',
-      showActions: 'แสดงติดตาม สมัคร และแชร์',
-      showTags: 'แสดงแท็ก',
       infoPosition: 'ตำแหน่ง',
       infoSize: 'ขนาด',
       opacity: 'ความทึบ',
@@ -1728,6 +1726,8 @@
       partViewers: 'ผู้ชม',
       partTitle: 'ชื่อสตรีม',
       partCategory: 'หมวดหมู่',
+      partTags: 'แท็ก',
+      partActions: 'ปุ่ม',
       small: 'เล็ก',
       medium: 'กลาง',
       large: 'ใหญ่',
@@ -1780,8 +1780,6 @@
       groupOverlay: 'Katman',
       autoHideOverlay: 'Katman sohbetini otomatik gizle',
       groupInfo: 'Yayın bilgisi',
-      showActions: 'Takip, abonelik ve paylaşım',
-      showTags: 'Etiketleri göster',
       infoPosition: 'Konum',
       infoSize: 'Boyut',
       opacity: 'Opaklık',
@@ -1799,6 +1797,8 @@
       partViewers: 'İzleyiciler',
       partTitle: 'Başlık',
       partCategory: 'Kategori',
+      partTags: 'Etiketler',
+      partActions: 'Düğmeler',
       small: 'Küçük',
       medium: 'Orta',
       large: 'Büyük',
@@ -1851,8 +1851,6 @@
       groupOverlay: 'Оверлей',
       autoHideOverlay: 'Автоприховування чату',
       groupInfo: 'Інфо про стрим',
-      showActions: 'Підписка, саб і «поділитися»',
-      showTags: 'Показати теги',
       infoPosition: 'Розташування',
       infoSize: 'Розмір',
       opacity: 'Непрозорість',
@@ -1870,6 +1868,8 @@
       partViewers: 'Глядачі',
       partTitle: 'Назва',
       partCategory: 'Категорія',
+      partTags: 'Теги',
+      partActions: 'Кнопки',
       small: 'Малий',
       medium: 'Середній',
       large: 'Великий',
@@ -1922,8 +1922,6 @@
       groupOverlay: 'Lớp phủ',
       autoHideOverlay: 'Tự ẩn chat lớp phủ',
       groupInfo: 'Thông tin stream',
-      showActions: 'Hiện theo dõi, đăng ký & chia sẻ',
-      showTags: 'Hiện thẻ',
       infoPosition: 'Vị trí',
       infoSize: 'Kích thước',
       opacity: 'Độ mờ đục',
@@ -1941,6 +1939,8 @@
       partViewers: 'Người xem',
       partTitle: 'Tiêu đề',
       partCategory: 'Danh mục',
+      partTags: 'Thẻ',
+      partActions: 'Nút',
       small: 'Nhỏ',
       medium: 'Vừa',
       large: 'Lớn',
@@ -1993,8 +1993,6 @@
       groupOverlay: '浮层',
       autoHideOverlay: '自动隐藏浮层聊天',
       groupInfo: '直播信息',
-      showActions: '显示关注、订阅和分享',
-      showTags: '显示标签',
       infoPosition: '位置',
       infoSize: '大小',
       opacity: '不透明度',
@@ -2012,6 +2010,8 @@
       partViewers: '观众',
       partTitle: '标题',
       partCategory: '分类',
+      partTags: '标签',
+      partActions: '按钮',
       small: '小',
       medium: '中',
       large: '大',
@@ -2115,10 +2115,9 @@
   let overlayMode = false;                  // chat floats over video vs. shrinks it
   let infoHidden = false;                   // streamer-info overlay hidden by the user
   let infoBgOpacity = 60;                   // streamer-info overlay backdrop opacity, 0..90 (%)
-  let infoShowActions = true;               // Kick's follow / sub / share buttons in the info overlay
-  let infoShowTags = true;                  // Kick's tag pills in the info overlay
-  // The info overlay's other parts, by the name each is saved under, and what
-  // it can be set to; the first of each list is the default look (0.34.0).
+  // The info overlay's parts, by the name each is saved under ("actions" is
+  // Kick's follow / sub / share buttons), and what it can be set to; the first
+  // of each list below them is the default look (0.34.0).
   const INFO_PARTS = [
     ['infoShowAvatar', 'avatar', 'partPicture'],
     ['infoShowName', 'name', 'partName'],
@@ -2126,6 +2125,8 @@
     ['infoShowViewers', 'viewers', 'partViewers'],
     ['infoShowTitle', 'title', 'partTitle'],
     ['infoShowCategory', 'category', 'partCategory'],
+    ['infoShowTags', 'tags', 'partTags'],
+    ['infoShowActions', 'actions', 'partActions'],
   ];
   const INFO_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
   const INFO_SIZES = ['medium', 'small', 'large'];
@@ -2167,8 +2168,6 @@
           muteAds,
           infoHidden,
           infoBgOpacity,
-          infoShowActions,
-          infoShowTags,
           ...infoParts,
           infoPosition,
           infoSize,
@@ -2233,8 +2232,6 @@
     if (typeof s.infoBgOpacity === 'number') {
       infoBgOpacity = Math.max(0, Math.min(90, s.infoBgOpacity));
     }
-    if (typeof s.infoShowActions === 'boolean') infoShowActions = s.infoShowActions;
-    if (typeof s.infoShowTags === 'boolean') infoShowTags = s.infoShowTags;
     for (const [key] of INFO_PARTS) {
       if (typeof s[key] === 'boolean') infoParts[key] = s[key];
     }
@@ -5436,8 +5433,6 @@
     overlayMode = false;
     infoHidden = false;
     infoBgOpacity = 60;
-    infoShowActions = true;
-    infoShowTags = true;
     for (const [key] of INFO_PARTS) infoParts[key] = true;
     infoPosition = INFO_POSITIONS[0];
     infoSize = INFO_SIZES[0];
@@ -7213,8 +7208,6 @@
   const applyInfoOverlayPrefs = () => {
     if (!infoOverlay) return;
     infoOverlay.classList.toggle('kfc-hidden', infoHidden);
-    infoOverlay.classList.toggle('kfc-info-no-actions', !infoShowActions);
-    infoOverlay.classList.toggle('kfc-info-no-tags', !infoShowTags);
     for (const [key, part] of INFO_PARTS) {
       infoOverlay.classList.toggle(`kfc-info-no-${part}`, !infoParts[key]);
     }
@@ -7230,12 +7223,12 @@
       shows(infoParts.infoShowTitle, '.kfc-info-title') ||
       shows(infoParts.infoShowCategory, '.kfc-info-category') ||
       shows(infoParts.infoShowViewers, '.kfc-info-viewer-inline') ||
-      shows(infoShowTags, '.kfc-info-tag');
+      shows(infoParts.infoShowTags, '.kfc-info-tag');
     infoOverlay.classList.toggle('kfc-info-no-identity', !identity);
     infoOverlay.classList.toggle('kfc-info-no-stream', !stream);
     infoOverlay.classList.toggle(
       'kfc-info-empty',
-      !identity && !stream && !shows(infoShowActions, '.kfc-info-actions')
+      !identity && !stream && !shows(infoParts.infoShowActions, '.kfc-info-actions')
     );
     infoOverlay.classList.toggle('kfc-info-right', infoPosition.endsWith('right'));
     infoOverlay.classList.toggle('kfc-info-bottom', infoPosition.startsWith('bottom'));
@@ -7488,7 +7481,7 @@
   let resetArmed = false;
   const settingsAtDefaults = () =>
     chatWidth === parseInt(CHAT_WIDTH, 10) && chatSide === 'right' && !overlayMode &&
-    !infoHidden && infoBgOpacity === 60 && infoShowActions && infoShowTags &&
+    !infoHidden && infoBgOpacity === 60 &&
     INFO_PARTS.every(([key]) => infoParts[key]) && infoPosition === INFO_POSITIONS[0] &&
     infoSize === INFO_SIZES[0] && infoStyle === INFO_STYLES[0] &&
     overlayOpacity === 55 && autoHideOverlayChat && autoHideControls &&
@@ -7795,18 +7788,6 @@
         ['none', t.styleNone],
       ], infoStyle, (value) => { infoStyle = value; }),
       infoOpacityRange.row,
-      createSettingsSwitches(
-        createSettingsCheckbox(t.showActions, infoShowActions, (checked) => {
-          infoShowActions = checked;
-          syncControlState();
-          persistSettings();
-        }, 'kfc-settings-info-actions-input'),
-        createSettingsCheckbox(t.showTags, infoShowTags, (checked) => {
-          infoShowTags = checked;
-          syncControlState();
-          persistSettings();
-        }, 'kfc-settings-info-tags-input'),
-      ),
     ));
 
     panel.appendChild(createSettingsGroup(
@@ -8272,10 +8253,6 @@
     if (messagesOnlyInput) messagesOnlyInput.checked = messagesOnly;
     const dockLeftInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-dock-left-input`);
     if (dockLeftInput) dockLeftInput.checked = chatSide === 'left';
-    const infoActionsInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-actions-input`);
-    if (infoActionsInput) infoActionsInput.checked = infoShowActions;
-    const infoTagsInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-tags-input`);
-    if (infoTagsInput) infoTagsInput.checked = infoShowTags;
     document.querySelectorAll(`#${SETTINGS_PANEL_ID} [data-kfc-choice]`)
       .forEach((chip) => markSettingsChip(chip, infoChoiceOn(chip.dataset.kfcChoice)));
     const infoOpacityRow = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-row`);
