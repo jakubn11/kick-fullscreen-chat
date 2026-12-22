@@ -4,10 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.35.3** — Lighter fullscreen
+**0.35.4** — Tidier stream info
 
-- **Fixed:** fullscreen with chat no longer makes the page work hard on every chat message. On busy channels it could stutter, and the page stayed slow after leaving fullscreen until a reload. Nothing looks different.
-- **Since 0.35.2:** in overlay chat, messages no longer show faintly through Kick's pop-ups.
+- **Changed:** everything the stream info shows is set in one place. **Tags** and **Buttons** (follow, subscribe, share) are chips beside the other parts at the top of the **Stream info** settings. Your choices are kept.
+- **Fixed:** Kick's rank label beside the channel name ("#8 Top gifted") is no longer cut off in the stream info.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
