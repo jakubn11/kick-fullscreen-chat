@@ -46,20 +46,20 @@ Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` in
 - The `console.error` wrapper is installed only while side chat is open. `recordError()` never throws.
 - `findKickShowChatBtn()` matches the **show** direction only, since it clicks what it finds.
 - Player gestures exist because the marked video has `pointer-events: none`. The click only resumes; don't restore Kick's play/pause toggle.
-- **Refocus guard**: `controlsAcceptActivation()` has an untimed half (`pointerParked`) and a timed half (`CONTROLS_FOCUS_GUARD_MS`, latched on the way out). Keep both; route anything that must not fire on a refocus click through it. The panel applies it in capture without an `isTrusted` check.
+- **Refocus guard**: `controlsAcceptActivation()` has an untimed half (`pointerParked`) and a timed half (`CONTROLS_FOCUS_GUARD_MS`, latched on the way out). Keep both; route anything that must not fire on a refocus click through it. Every bar button of ours goes through it (`barButton()` in `buildControls()`), on top of the shared code's own `isTrusted` and refocus checks.
 - The chat shortcut is `H` (`onChatShortcut()`), never `C`: Kick's player opens **Create clip** on it. It must stay off while typing (`isTypingTarget()`), and while the **Chat** button is missing or disabled.
-- New panel controls use `blurOnPointerActivate()` (bound to the label for switches).
-- **aria-labels are a contract**: every control label contains "chat" (kqs relies on it), but never right after the leading verb (Kick-toggle regexes would match).
+- Menu rows are described, not built: a page returns rows and the shared `createFamilyMenu()` draws them. New settings go through `flipRow()`, `pickRows()` or a `slide` row, so they save and refresh by themselves.
+- **aria-labels are a contract**: every control label contains "chat" (kqs skips such labels when it looks for Kick's gear), but never right after the leading verb (Kick-toggle regexes would match).
 - Loading prefs does not call `clampChatWidth()` (it would measure the windowed viewport and shrink the width for good).
 - Cross-tab sync applies only fields that differ between `oldValue` and `newValue`.
 - Mute ads is a poll, not an observer. It unmutes only what it muted and never touches `volume`.
 - Resize moves schedule one rAF and never read layout. Drag-to-close fires on `pointerup`, not `pointercancel`.
 - **Every info-overlay source lookup skips our own nodes** (`queryKickNode()`, `isKfcOwnedNode()`); the clone comes first in document order. Popups move with a CSS `translate`, never Kick's `transform`.
-- The overlay's settings are classes on its wrapper, set only in `applyInfoOverlayPrefs()`; the defaults must leave the overlay exactly as it was before 0.34.0. Scale it with `transform`, never `zoom`.
-- Idle: the cluster is never clickable while invisible (`.kfc-unarmed` on idle→visible only). `CONTROLS_FADE_MS` matches the opacity transition.
+- The overlay's settings are classes on its wrapper, set only in `applyInfoOverlayPrefs()`. Parts off by default: picture, followers, tags, Kick's buttons (`INFO_PARTS`). Scale it with `transform`, never `zoom`.
+- Idle: the stream info is never clickable while invisible (`.kfc-unarmed` on idle→visible only). `CONTROLS_FADE_MS` matches the opacity transition. The buttons need no fade of ours: they live in Kick's bar, which Kick removes.
 - **Never move an original popover**; clone it (React's portal unmount would throw). The reply thread has to stay usable, so only the panel *inside* Kick's box moves (`#kfc-thread`), never the box, and never into the chat slot.
 - Chat crash detection is language-free: `#chatroom-messages` gone from the slot for `CHAT_LIST_GONE_MS`. Never read the slot's text while the list is in it: that text is chat, which any viewer writes. On a crash, dump recent errors and call `disableSideChat()`.
-- Debugging "the panel opens by itself": log stacks on `DOMTokenList.prototype.toggle` for `kfc-settings-open` before blaming a guard.
+- Debugging "the menu opens by itself": log a stack in the settings button's action (`controls.menu.toggle`) before blaming a guard.
 
 ## DOM And Routing Notes
 
@@ -87,7 +87,7 @@ Full notes (measurements, version history, each CSS rule's reason) are in the no
 - The emote picker's `overflow-x: hidden` (for the grid's hover star) skips the tab strip, which is an `overflow-y-auto` box too and must keep scrolling sideways.
 - Fading Kick's controls is opacity only, no layout changes.
 - The search and observer are scoped to `videoRoots`, not `fsEl`.
-- `--kfc-control-inset` / `--kfc-control-shift` are read by kick-vod-resume too, and the info overlay's bottom corners read its `--kvr-row-top`. kick-chat-utils reads the overlay's `#kfc-info-overlay`, `.kfc-info-right` and `.kfc-info-bottom`. Rename any of them in both scripts together.
+- Kick's own bar row follows `--kfc-control-inset` / `--kfc-control-shift`, and notices follow `--kfc-video-shift` + `--kfc-control-shift` in every kick-* script (the shared `familyNoticeStyles()`). Renaming one means changing all five.
 - Nothing in the info overlay is clickable while `.kfc-idle` or `.kfc-unarmed`. The stream title is an `<h2>` (`STREAM_TITLE_SEL`): find the channel name with `PROFILE_NAME_SEL`, never a bare `h1, h2, h3`.
 
 ## Reload-Resilience Notes
@@ -102,22 +102,23 @@ When Kick re-mounts the player (quality change, live seek, DVR exit, popstate), 
 
 The full rules, pre-commit checks and list of existing measures are in the notes (*Security*).
 
-- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The only markup written is the hardcoded SVG constants (`BTN_SVG`, `MARK_SVG`, `MODE_SVG`, `INFO_SVG`, `SETTINGS_SVG`, `BAR_MORE_SVG`) and an empty `<span></span>` whose label is set with `textContent`; never interpolate DOM text, URL fragments or user input.
+- **Never use `innerHTML`, `outerHTML` or `insertAdjacentHTML` with untrusted data.** The script writes no markup: icons are built with `createElementNS` from path data (`familyIcon()`), words with `textContent`. Keep it that way.
 - Never use `eval`, `new Function(string)`, or string `setTimeout` / `setInterval`.
 - **No network requests and no third-party services.** Adding one needs a `@connect` entry, a justified and documented domain, and a security review.
 - **Persistence is one `localStorage` key, `kfc-settings`** (UI preferences only). Every access is in `try/catch`; every value, including one from another tab, goes through `applySettings()`. No other keys, no cookies, nothing untrusted or sensitive.
 - Raise `suppressObserver` around every script write to `data-chat`, or the observer tears down the layout just enabled.
-- Never remove or weaken: the `looksLikePlayer` check in `onFullscreenChange`; the `isTrusted` checks on control activations and both player gestures; `@grant none`; `showToast()` instead of `alert()` (which steals focus and breaks fullscreen).
+- Never remove or weaken: the `looksLikePlayer` check in `onFullscreenChange`; the `isTrusted` checks on control activations and both player gestures; `@grant none`; `showNotice()` instead of `alert()` (which steals focus and breaks fullscreen).
 
 ## UI Design System
 
 The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and checked by `test/family-style.js`. Where it and this file disagree, DESIGN.md wins. Values and reference implementations are in the notes (*UI Design System*).
 
-- Self-painted buttons are DESIGN.md's floating buttons (40px tall), styled in `injectStyles()`, never with Kick's classes. Disabled = `btn.disabled`. On = `#23272b` with a green icon, off = a quieter icon, never a new token. Per-button visibility is CSS; never hide the whole wrap.
-- **`#kfc-toggle-wrap` is shared with kick-quality-saver.** `ensureButton()` re-appends the same wrap and keeps foreign children. Renaming `#kfc-toggle-wrap` / `.kfc-idle` / `.kfc-chat-open`, changing how the wrap moves, or changing control aria-labels breaks kqs. Change both together.
-- The settings panel is the family card (in step with `.kqs-card` and `#kte-panel`), opens with fade + 8px drop (no scale), has no backdrop or blur, and is capped at `76vh` with the family scrollbar. **Check every new row at 720p.** Groups run Chat · Overlay · Stream info · Controls · Ads, then **Reset settings** (the family order; a logic test holds it). The header's mark is `MARK_SVG` (icon.svg's split-screen glyph as a line), not the Chat button's `BTN_SVG`; its status line (`.kfc-settings-sub`, `renderSettingsStatus()`) reads layout · width preset and is redrawn from `syncControlState()` and `updateWidthChips()`.
-- Divider: 2px neutral, green on hover/drag. The toast is the family toast with no green.
-- **No new self-painted tooltips, menus or popovers.** Own UI is limited to the cluster, one panel, the chat slot, the divider, one toast, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
+- **The four buttons are DESIGN.md's bar buttons** in Kick's control bar: `createFamilyBar({ side: 'right' })` with `order` 20 stream info, 30 layout, 40 chat, 50 settings (kick-quality-saver is 10). Kick rebuilds its bar whenever it fades in, and the shared code puts them back; never cache the bar. Disabled = `button.disabled`; on = green icon.
+- **Settings are the family menu** (`createFamilyMenu()`): `settingsPage` → Chat · Overlay · Stream info (→ its parts) · Controls, then **Mute ads** and **Reset settings** (only when something differs). A logic test holds the order. **Check a new page at 720p.**
+- The code between `── Family: …` and `── End of family` is identical in all five scripts: change it everywhere at once. `test/family-style.js` compares the copies.
+- Divider: 2px neutral, green on hover/drag. Notices are the family notice (`showNotice()`), with an action only after a chat crash.
+- The stream info is text on a gradient, no box and no green (`layoutInfoLines()` puts name, category and viewers on one line); the overlay chat's slot is a gradient too. The other backdrops are options.
+- **No new self-painted tooltips, menus or popovers.** Own UI is limited to the four bar buttons, one menu, the chat slot, the divider, one notice, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
 
 ## Code Style
 
@@ -139,9 +140,9 @@ Run `test/run.sh` first. Everything else needs fullscreen on live Kick. The full
 
 - **1–7** install, **Chat** button, side chat in and out, Kick's **Hide chat**, quality change / seek / Go to live
 - **8–12** divider and drag-to-close, overlay mode, info overlay, dock left, settings persistence and reset
-- **13–17** panel keyboard focus, the refocus guard (repeat 15–16 about ten times)
+- **13–17** menu keyboard focus, the refocus guard (repeat 15–16 about ten times)
 - **18–24** narrow chat bar, two copies, with kick-quality-saver, click to resume, exit, wide width in a small window, two tabs
-- **25–33** crash recovery and recent errors, chatter cards, ads, mute ads, messages only, console lines, keyboard in the panel, reply threads, fullscreen entered before the video loads
+- **25–33** crash recovery and recent errors, chatter cards, ads, mute ads, messages only, console lines, keyboard in the menu, reply threads, fullscreen entered before the video loads
 
 ## Documentation
 
