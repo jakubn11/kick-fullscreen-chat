@@ -1326,6 +1326,101 @@ check('recordError never throws', recordThrew, false);
   check('the glass is made solid', css.includes('--chat-glass-alpha: 100% !important;'), true);
 }
 
+// ── Style cost (0.35.3) ───────────────────────────────────────────────────
+// A :has() that can match anywhere in a big part of the page makes Chrome
+// restyle or lay out that part on every change, chat messages included. Every
+// one needs something small in front of it: an id, a tag, a class or attribute
+// of a small box. The slot (all of chat) is not small.
+{
+  const css = readFile('kick-fullscreen-chat.user.js').replace(/\/\*[\s\S]*?\*\//g, '');
+  const selectors = css.split('\n').map((line) => line.trim())
+    .filter((line) => /[,{]$/.test(line) && line.includes(':has(') && !/['"`]\)|=>|\bif\b/.test(line));
+  check('the :has() rules are found', selectors.length > 10, true);
+  check('none starts bare', selectors.filter((line) => line.startsWith(':has(')), []);
+  check('none runs over the whole chat slot',
+    selectors.filter((line) => /\.kfc-chat-slot[^ ]* :has\(/.test(line)), []);
+}
+
+// ── Kick's viewer chip and the info overlay (0.35.3) ──────────────────────
+{
+  const classes = new Set();
+  let count = true;
+  let kickChip = {};
+  let writes = 0;
+  const attrs = {};
+  const own = {};
+  const host = {
+    getAttribute: (name) => (name in attrs ? attrs[name] : null),
+    setAttribute: (name, value) => { attrs[name] = value; writes++; },
+    querySelectorAll: () => [count && own, kickChip].filter(Boolean),
+  };
+  infoOverlay = {
+    parentElement: host,
+    classList: {
+      contains: (name) => classes.has(name),
+      toggle: (name, on) => { if (on) classes.add(name); else classes.delete(name); writes++; },
+    },
+    querySelector: () => (count ? own : null),
+    contains: (el) => el === own,
+  };
+  const state = () => {
+    syncInfoHost();
+    return [attrs[INFO_HOST_ATTR], classes.has('kfc-info-below-chip')];
+  };
+  check('a count in the overlay hides the chip', state(), ['count', false]);
+  writes = 0;
+  syncInfoHost();
+  check('nothing changed, nothing written', writes, 0);
+  classes.add('kfc-idle');
+  check('faded out, the chip is back', state(), ['', false]);
+  classes.delete('kfc-idle');
+  classes.add('kfc-hidden');
+  check('hidden, the chip is back', state(), ['', false]);
+  classes.delete('kfc-hidden');
+  classes.add('kfc-info-no-viewers');
+  check('viewers off: the chip stays, the overlay goes below it', state(), ['', true]);
+  classes.delete('kfc-info-no-viewers');
+  count = false;
+  check('no count to show: the same', state(), ['', true]);
+  kickChip = null;
+  check('no chip either: nothing to make room for', state(), ['', false]);
+  infoOverlay = null;
+}
+
+// ── Messages only: what it hides (0.35.3) ─────────────────────────────────
+{
+  const node = (name, children = []) => {
+    const el = { name, children, parentElement: null, previousElementSibling: null };
+    children.forEach((child, i) => {
+      child.parentElement = el;
+      child.previousElementSibling = children[i - 1] || null;
+    });
+    el.contains = (other) => other === el || children.some((child) => child.contains(other));
+    return el;
+  };
+  const slotWith = (list, footer, pin, root) => {
+    root.querySelector = (sel) => (sel === '#chatroom-footer' ? footer
+      : sel === '#chatroom-messages' ? list : pin);
+    return root;
+  };
+  const names = (slot) => Array.from(chatExtras(slot)).map((el) => el.name).sort();
+
+  const list = node('list');
+  const footer = node('footer');
+  const pin = node('pin');
+  const box = node('box', [node('pinned stack', [node('wrap', [pin])]), list, node('more messages')]);
+  const body = node('body', [node('banner'), box, footer]);
+  check('header, banners and pins go; list, footer and "more messages" are left out',
+    names(slotWith(list, footer, pin, node('slot', [node('chat', [node('header'), body])]))),
+    ['banner', 'header', 'pinned stack']);
+
+  const list2 = node('list');
+  const footer2 = node('footer');
+  check('nothing around the list: nothing marked',
+    names(slotWith(list2, footer2, null, node('slot', [node('body', [node('box', [list2]), footer2])]))), []);
+  check('an empty chat marks nothing', names(slotWith(null, null, null, node('slot'))), []);
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');

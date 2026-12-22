@@ -154,3 +154,4 @@ Each of these was a bug in an earlier version. If your symptom is listed, check 
 | The scrollbar of the fullscreen settings runs into the panel's rounded corners | Update to **0.34.0+** — it stops where the corners begin. |
 | In overlay mode the chat settings menu is see-through, or the boxes and the goal's progress bar at the top of chat are missing | Update to **0.35.1+** — Kick's new design keeps its own backgrounds there. |
 | In overlay mode, messages show faintly through Kick's pop-ups (Send KICKs, Identity), or text on its cards and green buttons looks smudged | Update to **0.35.2+** — the pop-ups are solid and their text has no shadow. |
+| Fullscreen with chat stutters or makes the computer work hard on busy channels, and the page stays slow after leaving fullscreen | Update to **0.35.3+** — the style rules behind it are gone. |
