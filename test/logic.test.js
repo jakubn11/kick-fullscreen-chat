@@ -1349,6 +1349,16 @@ check('recordError never throws', recordThrew, false);
     selectors.filter((line) => /\.kfc-chat-slot[^ ]* :has\(/.test(line)), []);
 }
 
+// ── Rank label in the info overlay (after 0.35.3) ─────────────────────────
+// The two-line rule is for the title. On Kick's "#8 Top gifted" label, a 20px
+// pill in the name row, a second line is cut in half.
+{
+  const lines = readFile('kick-fullscreen-chat.user.js').split('\n').map((line) => line.trim());
+  const wraps = lines.filter((line) => /^#\$\{INFO_ID\} \[class\*="(truncate|line-clamp)"\]/.test(line));
+  check('the two-line rule skips the name row and the tags',
+    [wraps.length, wraps.every((line) => line.includes(':not(:is(.kfc-info-name, .kfc-info-tag) *)'))], [2, true]);
+}
+
 // ── Kick's viewer chip and the info overlay (0.35.3) ──────────────────────
 {
   const classes = new Set();

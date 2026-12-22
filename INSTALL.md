@@ -155,3 +155,4 @@ Each of these was a bug in an earlier version. If your symptom is listed, check 
 | In overlay mode the chat settings menu is see-through, or the boxes and the goal's progress bar at the top of chat are missing | Update to **0.35.1+** — Kick's new design keeps its own backgrounds there. |
 | In overlay mode, messages show faintly through Kick's pop-ups (Send KICKs, Identity), or text on its cards and green buttons looks smudged | Update to **0.35.2+** — the pop-ups are solid and their text has no shadow. |
 | Fullscreen with chat stutters or makes the computer work hard on busy channels, and the page stays slow after leaving fullscreen | Update to **0.35.3+** — the style rules behind it are gone. |
+| In the stream info overlay, Kick's rank label beside the channel name ("#8 Top gifted") is cut off at the top and bottom | Update to **0.35.4+** — the label stays on one line. |
