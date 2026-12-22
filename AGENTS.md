@@ -87,6 +87,7 @@ Full notes (measurements, version history, each CSS rule's reason) are in the no
 - The emote picker's `overflow-x: hidden` (for the grid's hover star) skips the tab strip, which is an `overflow-y-auto` box too and must keep scrolling sideways.
 - Fading Kick's controls is opacity only, no layout changes.
 - The search and observer are scoped to `videoRoots`, not `fsEl`.
+- `--kfc-control-inset` / `--kfc-control-shift` are read by kick-vod-resume too, and the info overlay's bottom corners read its `--kvr-row-top`. kick-chat-utils reads the overlay's `#kfc-info-overlay`, `.kfc-info-right` and `.kfc-info-bottom`. Rename any of them in both scripts together.
 - Nothing in the info overlay is clickable while `.kfc-idle` or `.kfc-unarmed`. The stream title is an `<h2>` (`STREAM_TITLE_SEL`): find the channel name with `PROFILE_NAME_SEL`, never a bare `h1, h2, h3`.
 
 ## Reload-Resilience Notes

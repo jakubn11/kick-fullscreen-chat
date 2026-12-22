@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Settings are easier to read apart.** In **Stream info**, each setting's name now sits closer to its own control than to the one above.
+- **The icon buttons say what they do.** Resting the pointer on the layout, stream info or settings button in fullscreen shows its name.
+- **Open chats as overlay** is now **Open chat as overlay** (*Otevírat chat přes video* in Czech).
+- **Design spec** says what shipped since the new look: see-through panels over the stream, no blur behind settings in fullscreen, cards that stay until closed, clickable names and the blue of deleted messages.
+
+### Fixed
+- **The Overlay opacity slider no longer says the opposite in eleven languages.** Czech, Slovak, Danish, Norwegian, Finnish, Hungarian, Bulgarian, Russian, Ukrainian, Arabic and Vietnamese called it transparency (*Průhlednost překryvu*), while a higher number makes the chat more solid. It now uses the same word as the stream info's slider (*Krytí*).
+- **Stream info in a bottom corner no longer covers kick-vod-resume's toast and skip buttons** on a VOD. It sits above them (needs kick-vod-resume's next version too).
+- Screen readers get the name of each slider, hear the switches as switches, and hear which chat width is picked.
+
 ## [0.35.4] - 2026-12-22
 
 ### Changed
