@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Design spec:** the note on the cards' Mark watched button gives the floating button's real height, 40px.
+- The README says the info overlay's corner is a setting.
+
 ## [0.35.0] - 2026-12-22
 
 ### Added
