@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-22
+
 ### Added
 - **The settings say so when Kick changed something.** While you are fullscreen on a live stream the script checks that it can still find Kick's chat and channel card. If one stays missing for 20 seconds, an amber **Kick changed something** warning at the top of the settings names it. It only speaks up where the part has to be there, so offline channels, VODs and slow loads don't trigger it. Nothing is stored or sent.
 
