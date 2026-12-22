@@ -382,6 +382,11 @@ check('recordError never throws', recordThrew, false);
 {
   const langs = Object.keys(UI_TEXT);
   const keys = Object.keys(UI_TEXT.en);
+  // Both sliders make a surface more solid, so both take the language's word
+  // for opacity. Eight languages said "transparency" on the first, which reads
+  // backwards. Compared by a stem, since the word is inflected in some.
+  check('both opacity sliders use the same word in every language',
+    langs.filter((l) => !UI_TEXT[l].overlayOpacity.toLowerCase().includes(UI_TEXT[l].opacity.toLowerCase().replace(/^ال/, '').slice(0, 6))), []);
   check('all 28 Kick languages have a table (Ukrainian since the 2026-11-27 pass)', langs.length, 28);
   const gaps = [];
   for (const lang of langs) {
@@ -939,6 +944,17 @@ check('recordError never throws', recordThrew, false);
   check('Stream info opens with every part it can show or hide, tags and buttons included',
     [groups[2].children[1].classes.has('kfc-settings-toggles'), partChips.map((c) => c.textContent)],
     [true, ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']]);
+  const all = (root, test, out = []) => {
+    if (test(root)) out.push(root);
+    (root.children || []).forEach((c) => all(c, test, out));
+    return out;
+  };
+  check('every slider has a name', all(panel, (n) => n.type === 'range').map((n) => n.attrs['aria-label']),
+    ['Overlay opacity', 'Opacity', 'Hide delay']);
+  check('every on/off setting is a switch', all(panel, (n) => n.type === 'checkbox' && n.attrs.role !== 'switch').length, 0);
+  check('the picked chat width is said, not only shown',
+    all(panel, (n) => n.dataset && n.dataset.kfcWidth).map((n) => n.attrs['aria-pressed']),
+    chatWidthPresets().map(([, w]) => String(w === chatWidth)));
   check('Stream info has no separate switches', find(groups[2], 'kfc-settings-switches'), null);
   infoParts.infoShowTags = false;
   check('the Tags chip follows the saved setting',

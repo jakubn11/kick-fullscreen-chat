@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.35.4
+// @version      0.35.5
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.35.4';
+  const VERSION = '0.35.5';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -69,7 +69,7 @@
       max: 'Max',
       groupChat: 'Chat',
       dockLeft: 'Dock chat on left',
-      openAsOverlay: 'Open chats as overlay',
+      openAsOverlay: 'Open chat as overlay',
       openOnFullscreen: 'Open chat on fullscreen',
       messagesOnly: 'Messages only',
       sideBySide: 'Side by side',
@@ -130,7 +130,7 @@
       toOverlay: 'التبديل إلى الدردشة فوق الفيديو',
       showInfo: 'إظهار معلومات البث',
       hideInfo: 'إخفاء معلومات البث',
-      overlayOpacity: 'شفافية الطبقة',
+      overlayOpacity: 'عتامة الطبقة',
       backdrop: 'الخلفية',
       hideDelay: 'مهلة الإخفاء',
       chatWidth: 'عرض الدردشة',
@@ -201,7 +201,7 @@
       toOverlay: 'Превключи към чат върху видеото',
       showInfo: 'Покажи информацията за стрийма',
       hideInfo: 'Скрий информацията за стрийма',
-      overlayOpacity: 'Прозрачност на слоя',
+      overlayOpacity: 'Плътност на слоя',
       backdrop: 'Фон',
       hideDelay: 'Забавяне на скриването',
       chatWidth: 'Ширина на чата',
@@ -272,7 +272,7 @@
       toOverlay: 'Přepnout na chat přes video',
       showInfo: 'Zobrazit info o streamu',
       hideInfo: 'Skrýt info o streamu',
-      overlayOpacity: 'Průhlednost překryvu',
+      overlayOpacity: 'Krytí překryvu',
       backdrop: 'Pozadí',
       hideDelay: 'Prodleva skrytí',
       chatWidth: 'Šířka chatu',
@@ -282,7 +282,7 @@
       max: 'Max.',
       groupChat: 'Chat',
       dockLeft: 'Chat vlevo',
-      openAsOverlay: 'Otevírat chaty přes video',
+      openAsOverlay: 'Otevírat chat přes video',
       openOnFullscreen: 'Otevřít chat na celé obrazovce',
       messagesOnly: 'Jen zprávy',
       sideBySide: 'Vedle videa',
@@ -343,7 +343,7 @@
       toOverlay: 'Skift til chat over videoen',
       showInfo: 'Vis streaminfo',
       hideInfo: 'Skjul streaminfo',
-      overlayOpacity: 'Gennemsigtighed',
+      overlayOpacity: 'Overlejringens dækkraft',
       backdrop: 'Baggrund',
       hideDelay: 'Skjul efter',
       chatWidth: 'Chatbredde',
@@ -627,7 +627,7 @@
       toOverlay: 'Vaihda chattiin videon päällä',
       showInfo: 'Näytä striimin tiedot',
       hideInfo: 'Piilota striimin tiedot',
-      overlayOpacity: 'Peittokuvan läpinäkyvyys',
+      overlayOpacity: 'Peittokuvan peittävyys',
       backdrop: 'Tausta',
       hideDelay: 'Piilotusviive',
       chatWidth: 'Chatin leveys',
@@ -769,7 +769,7 @@
       toOverlay: 'Váltás a videó feletti chatre',
       showInfo: 'Streaminfó megjelenítése',
       hideInfo: 'Streaminfó elrejtése',
-      overlayOpacity: 'Fedőréteg átlátszósága',
+      overlayOpacity: 'Fedőréteg fedettsége',
       backdrop: 'Háttér',
       hideDelay: 'Elrejtés késleltetése',
       chatWidth: 'Chat szélessége',
@@ -1195,7 +1195,7 @@
       toOverlay: 'Bytt til chat over videoen',
       showInfo: 'Vis strøminfo',
       hideInfo: 'Skjul strøminfo',
-      overlayOpacity: 'Overleggets gjennomsiktighet',
+      overlayOpacity: 'Overleggets dekkevne',
       backdrop: 'Bakgrunn',
       hideDelay: 'Skjul etter',
       chatWidth: 'Chatbredde',
@@ -1479,7 +1479,7 @@
       toOverlay: 'Переключить на чат поверх видео',
       showInfo: 'Показать инфо о стриме',
       hideInfo: 'Скрыть инфо о стриме',
-      overlayOpacity: 'Прозрачность оверлея',
+      overlayOpacity: 'Непрозрачность оверлея',
       backdrop: 'Фон',
       hideDelay: 'Задержка скрытия',
       chatWidth: 'Ширина чата',
@@ -1550,7 +1550,7 @@
       toOverlay: 'Prepnúť na chat cez video',
       showInfo: 'Zobraziť info o streame',
       hideInfo: 'Skryť info o streame',
-      overlayOpacity: 'Priehľadnosť prekrytia',
+      overlayOpacity: 'Krytie prekrytia',
       backdrop: 'Pozadie',
       hideDelay: 'Oneskorenie skrytia',
       chatWidth: 'Šírka chatu',
@@ -1834,7 +1834,7 @@
       toOverlay: 'Перемкнути на чат поверх відео',
       showInfo: 'Показати інфо про стрим',
       hideInfo: 'Сховати інфо про стрим',
-      overlayOpacity: 'Прозорість оверлею',
+      overlayOpacity: 'Непрозорість оверлею',
       backdrop: 'Фон',
       hideDelay: 'Затримка приховування',
       chatWidth: 'Ширина чату',
@@ -1905,7 +1905,7 @@
       toOverlay: 'Chuyển sang chat phủ video',
       showInfo: 'Hiện thông tin stream',
       hideInfo: 'Ẩn thông tin stream',
-      overlayOpacity: 'Độ mờ lớp phủ',
+      overlayOpacity: 'Độ mờ đục lớp phủ',
       backdrop: 'Nền',
       hideDelay: 'Độ trễ ẩn',
       chatWidth: 'Độ rộng chat',
@@ -3223,7 +3223,7 @@
         min-width: 0;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-name {
-        font: 700 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 700 18px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: -.01em;
         color: #fff;
       }
@@ -3302,12 +3302,20 @@
         gap: 8px;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-title {
-        font: 600 12px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #a9adb5;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,.05);
+        font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #fff;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-row {
         display: grid;
         gap: 8px;
+      }
+      /* A labelled setting after another one: more room above its label than
+         under it, so the label belongs to its own control. The first row sits
+         right after the group's title. */
+      #${SETTINGS_PANEL_ID} .kfc-settings-row:not(:nth-child(2)) {
+        margin-top: 6px;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-label {
         display: flex;
@@ -4294,7 +4302,9 @@
       }
       #${INFO_ID}.kfc-info-bottom {
         top: auto;
-        bottom: 6rem;
+        /* On a VOD, above kick-vod-resume's toast and skip buttons too: it
+           writes where their row ends, from the bottom of the player. */
+        bottom: max(6rem, calc(var(--kvr-row-top, 0px) + .5rem));
       }
       /* Sizes scale the whole box from its corner. A transform, not zoom:
          popups are placed by getBoundingClientRect(), which Safari has not
@@ -5425,7 +5435,7 @@
     document
       .querySelectorAll(`#${SETTINGS_PANEL_ID} .kfc-settings-chip[data-kfc-width]`)
       .forEach((chip) => {
-        chip.classList.toggle('kfc-selected', Number(chip.dataset.kfcWidth) === chatWidth);
+        markSettingsChip(chip, Number(chip.dataset.kfcWidth) === chatWidth);
       });
     // The header's status line and the Chat width tag show the same width;
     // a divider drag reaches here, not syncControlState().
@@ -7369,6 +7379,7 @@
 
   const createSettingsRange = (labelText, valueText, input, valueClass = '') => {
     blurOnPointerActivate(input);
+    input.setAttribute('aria-label', labelText);
     const row = document.createElement('div');
     row.className = 'kfc-settings-row';
     const label = document.createElement('label');
@@ -7390,6 +7401,7 @@
     label.className = 'kfc-settings-check';
     const input = document.createElement('input');
     input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
     if (inputClass) input.className = inputClass;
     input.checked = checked;
     input.addEventListener('change', () => onChange(input.checked));
@@ -7722,6 +7734,8 @@
 
     const buttons = document.createElement('div');
     buttons.className = 'kfc-settings-buttons';
+    buttons.setAttribute('role', 'group');
+    buttons.setAttribute('aria-label', t.chatWidth);
     chatWidthPresets(t).forEach(([label, width]) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -7729,7 +7743,7 @@
       button.dataset.kfcWidth = String(width);
       // Reflect the current (persisted) width on the matching preset right away,
       // since the panel isn't in the DOM yet for a document-scoped query.
-      if (width === chatWidth) button.classList.add('kfc-selected');
+      markSettingsChip(button, width === chatWidth);
       button.textContent = label;
       blurOnPointerActivate(button);
       button.addEventListener('click', () => {
@@ -8131,6 +8145,14 @@
   // Deliberately avoids classes on fsEl: Kick's React rewrites fsEl's className
   // on re-render (e.g. during a resize) and would strip them, reverting the
   // controls. Safe to call repeatedly.
+  // An icon says little on its own, so the name is the tooltip as well. Written
+  // only on a change: a rewritten title makes the browser drop an open tooltip.
+  const setControlLabel = (btn, label) => {
+    if (btn.title === label && btn.getAttribute('aria-label') === label) return;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  };
+
   const syncControlState = () => {
     const t = uiText();
     const overlayActive = overlayMode && active;
@@ -8212,15 +8234,12 @@
     const modeBtn = document.getElementById(MODE_BTN_ID);
     if (modeBtn) {
       modeBtn.classList.toggle('kfc-on', overlayMode);
-      modeBtn.setAttribute(
-        'aria-label',
-        overlayMode ? t.toSide : t.toOverlay
-      );
+      setControlLabel(modeBtn, overlayMode ? t.toSide : t.toOverlay);
     }
     const infoBtn = document.getElementById(INFO_BTN_ID);
     if (infoBtn) {
       infoBtn.classList.toggle('kfc-off', infoHidden);
-      infoBtn.setAttribute('aria-label', infoHidden ? t.showInfo : t.hideInfo);
+      setControlLabel(infoBtn, infoHidden ? t.showInfo : t.hideInfo);
     }
     const settingsBtn = document.getElementById(SETTINGS_BTN_ID);
     if (settingsBtn) {
@@ -8236,10 +8255,7 @@
       // CHAT_TOGGLE_RE / SHOW_CHAT_RE match a label that starts with
       // `open|close|…` followed by "chat", and "Open chat settings" would make
       // this script mistake its own gear for Kick's chat toggle.
-      settingsBtn.setAttribute(
-        'aria-label',
-        settingsOpen ? t.closeSettings : t.openSettings
-      );
+      setControlLabel(settingsBtn, settingsOpen ? t.closeSettings : t.openSettings);
     }
     renderSettingsStatus();
     renderResetRow();
