@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-22
+
 ### Added
 - **Press H to open and close the chat in fullscreen.** It works whenever the player is fullscreen, except while you type in the chat or another field, with a modifier key held, or while the player reloads (when the **Chat** button is disabled too). `H` and not Twitch's `C`: Kick's player uses `C` to make a clip. The **Chat** button's tooltip names the key.
 
