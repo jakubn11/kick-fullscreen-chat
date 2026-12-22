@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Changed
+- **Section titles in the settings are bigger and bold, with a line above each section.** They were smaller than the settings under them. The panel's own title grew a step with them.
 - **Settings are easier to read apart.** In **Stream info**, each setting's name now sits closer to its own control than to the one above.
 - **The icon buttons say what they do.** Resting the pointer on the layout, stream info or settings button in fullscreen shows its name.
 - **Open chats as overlay** is now **Open chat as overlay** (*Otevírat chat přes video* in Czech).
