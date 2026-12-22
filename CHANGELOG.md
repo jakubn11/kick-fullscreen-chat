@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.35.2] - 2026-12-22
+
+### Fixed
+- **Chat no longer shows through Kick's pop-ups in overlay mode.** Messages were faintly readable behind Send KICKs, Identity, the chat settings and the other cards. They are solid now.
+- **Text on Kick's cards and buttons is crisp in overlay mode.** The shadow that keeps messages readable over the video also smudged the letters on cards and green buttons.
+
 ## [0.35.1] - 2026-12-22
 
 ### Fixed

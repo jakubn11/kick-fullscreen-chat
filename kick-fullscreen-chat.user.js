@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.35.1
+// @version      0.35.2
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.35.1';
+  const VERSION = '0.35.2';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -4046,6 +4046,21 @@
       :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay [class*="h-px" i]:not([class*="bg-green" i]),
       :where(html:not([data-theme="next"])) .kfc-chat-slot.kfc-overlay [class*="w-px" i]:not([class*="bg-green" i]) {
         background-color: rgba(255,255,255,.4) !important;
+      }
+
+      /* The new design's cards and pop-ups are glass: 94% fill plus a blur.
+         Inside this slot, which blurs too, that blur doesn't hide what is
+         under them, so messages showed faintly through Send KICKs, Identity
+         and the rest. Make the glass solid through Kick's own variable. */
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay [class*="--chat-glass-alpha"] {
+        --chat-glass-alpha: 100% !important;
+      }
+      /* The slot's text shadow is for text straight over video. On a solid
+         fill it only smudges the letters (black text on a green button). */
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay [class*="--chat-glass-alpha"],
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay #chatroom-footer [class*="z-popover"],
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay div:has(> * > [contenteditable]) {
+        text-shadow: none;
       }
 
       /* Messages only: just the message list, nothing around it. Kick's chat

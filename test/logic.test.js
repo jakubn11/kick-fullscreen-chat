@@ -1313,6 +1313,19 @@ check('recordError never throws', recordThrew, false);
   check('the plain-field backing too', [fields.length, fields.every((line) => line.startsWith(classic))], [4, true]);
 }
 
+// ── Overlay chat's glass cards (0.35.2) ───────────────────────────────────
+// Solid, without the slot's text shadow, and only in the new design: classic
+// cards are stripped, so their text sits on the video and needs the shadow.
+{
+  const css = readFile('kick-fullscreen-chat.user.js');
+  const next = 'html[data-theme="next"] .kfc-chat-slot.kfc-overlay ';
+  const glass = css.split('\n').map((line) => line.trim())
+    .filter((line) => line.includes('.kfc-overlay') && line.includes('--chat-glass-alpha'));
+  check('the glass rules are there, in the new design only',
+    [glass.length, glass.every((line) => line.startsWith(next))], [2, true]);
+  check('the glass is made solid', css.includes('--chat-glass-alpha: 100% !important;'), true);
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');
