@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Fullscreen with chat is much lighter on the computer.** Some of the script's style rules made Chrome work out the layout of the page again on every chat message, and kept doing so after leaving fullscreen until the page was reloaded. On a busy channel that kept the page 22–44% busy, with stutters; now it is about 10%, close to Kick on its own. Nothing looks different.
+
 ## [0.35.2] - 2026-12-22
 
 ### Fixed

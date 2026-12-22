@@ -81,7 +81,8 @@ Full notes (measurements, version history, each CSS rule's reason) are in the no
 - Find the stream with `queryPlayerVideo()` / `holdsPlayerVideo()`, never a bare `querySelector('video')`.
 - Never force `min-width: 0` or `overflow-wrap: anywhere` on everything in the slot.
 - **Overlay mode strips Kick's chat backgrounds only in the classic design.** In the new one (`data-theme="next"`) every fill belongs to a card, pop-up or field, so nothing is stripped; don't widen the rule to it. There, Kick's glass cards (`--chat-glass-alpha`) are made solid and lose the slot's text shadow.
-- **Messages only**: never match a label's words (translated), never match the reply icon alone, and `:has()` can't nest.
+- **Messages only**: never match a label's words (translated), never match the reply icon alone. `chatExtras()` finds what it hides and marks it with an attribute.
+- **Never write a wide `:has()`** (bare, or straight after `.kfc-chat-slot` or the fullscreen element): Chrome then lays out the page on every chat message, and keeps doing so until a reload. Put a small box in front of it (`#chatroom-footer :has(…)`), or set an attribute from JS (`syncInfoHost()`, `chatExtras()`). A logic test holds it.
 - Kick's chat action bar wraps instead of squeezing. Select via `#send-message-button` and `data-testid`s, never Tailwind classes; release the left group by position; don't change Kick's spacing. Keep `#kfc-bar-more` out of the left-group release rule. kick-chat-utils folds the same bar in normal view and relies on `.kfc-chat-slot`; keep the two buttons alike.
 - The emote picker's `overflow-x: hidden` (for the grid's hover star) skips the tab strip, which is an `overflow-y-auto` box too and must keep scrolling sideways.
 - Fading Kick's controls is opacity only, no layout changes.

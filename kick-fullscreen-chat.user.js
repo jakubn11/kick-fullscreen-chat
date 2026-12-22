@@ -2087,6 +2087,13 @@
   const VIDEO_EL_ATTR = 'data-kfc-video-el';
   const VIDEO_OVERLAY_ATTR = 'data-kfc-video-overlay';
   const VIDEO_STRIP_ATTR = 'data-kfc-video-strip';
+  // On the element that holds the info overlay; "count" while the overlay is up
+  // with a viewer count of its own (see syncInfoHost).
+  const INFO_HOST_ATTR = 'data-kfc-info-host';
+  // The parts of Kick's chat that "Messages only" hides (see chatExtras).
+  const CHAT_EXTRA_ATTR = 'data-kfc-chat-extra';
+  // Kick's viewer-count chip, and the overlay's copy of it.
+  const VIEWER_CHIP_SEL = '[data-testid="viewer-count"]';
   const CHAT_WIDTH = '340px';
   // Bounds for the draggable chat-width divider (px). Min keeps chat usable;
   // max is also capped to 60vw at drag time so chat never dominates.
@@ -3805,13 +3812,15 @@
          lg:gap-0; the row gap matches the composer's gap-2 above it.
 
          Targeted via the stable #send-message-button id and Kick's
-         data-testids so it survives class-name churn. */
-      .kfc-chat-slot :has(> div > #send-message-button) {
+         data-testids so it survives class-name churn. Every :has() here
+         stays inside #chatroom-footer: let loose on the whole slot, it made
+         Chrome restyle the chat on every message. */
+      .kfc-chat-slot #chatroom-footer :has(> div > #send-message-button) {
         flex-wrap: wrap !important;
         column-gap: 0 !important;
         row-gap: .5rem !important;
       }
-      .kfc-chat-slot :has(> #send-message-button) {
+      .kfc-chat-slot #chatroom-footer :has(> #send-message-button) {
         flex-shrink: 0 !important;
       }
       /* Release the left group's forced width at every wrapper level, so it
@@ -3831,10 +3840,10 @@
          under the drops button). Anything in the row that isn't the send
          button's own group is the left group — except our folded bar's
          "Show more" button, which must not shrink. */
-      .kfc-chat-slot :has(> div > #send-message-button) > :not(:has(#send-message-button)):not(#${BAR_MORE_ID}),
-      .kfc-chat-slot :has(> [data-testid="channel-points-button"]),
-      .kfc-chat-slot :has(> [data-testid="gift-shop-button"]),
-      .kfc-chat-slot :has(> * > [data-testid="gift-shop-button"]) {
+      .kfc-chat-slot #chatroom-footer :has(> div > #send-message-button) > :not(:has(#send-message-button)):not(#${BAR_MORE_ID}),
+      .kfc-chat-slot #chatroom-footer :has(> [data-testid="channel-points-button"]),
+      .kfc-chat-slot #chatroom-footer :has(> [data-testid="gift-shop-button"]),
+      .kfc-chat-slot #chatroom-footer :has(> * > [data-testid="gift-shop-button"]) {
         width: auto !important;
         flex: 0 1 auto !important;
       }
@@ -3905,16 +3914,16 @@
          chat width (0.31.0; the same layout as kick-chat-utils' open bar in
          normal view). The group's full-row basis outranks the left-group
          release rule above by the extra .kfc-bar-open class. */
-      .kfc-chat-slot.kfc-bar-open :has(> div > #send-message-button) > :not(:has(#send-message-button)):not(#${BAR_MORE_ID}) {
+      .kfc-chat-slot.kfc-bar-open #chatroom-footer :has(> div > #send-message-button) > :not(:has(#send-message-button)):not(#${BAR_MORE_ID}) {
         flex: 0 0 100% !important;
       }
       .kfc-chat-slot.kfc-bar-open #${BAR_MORE_ID} {
         order: 1;
       }
-      .kfc-chat-slot.kfc-bar-open :has(> #send-message-button) {
+      .kfc-chat-slot.kfc-bar-open #chatroom-footer :has(> #send-message-button) {
         order: 2;
       }
-      .kfc-chat-slot.kfc-bar-folded:not(.kfc-bar-open) :has(> div > #send-message-button) > :not(:has(#send-message-button)):not(#${BAR_MORE_ID}) {
+      .kfc-chat-slot.kfc-bar-folded:not(.kfc-bar-open) #chatroom-footer :has(> div > #send-message-button) > :not(:has(#send-message-button)):not(#${BAR_MORE_ID}) {
         display: none !important;
       }
 
@@ -4075,12 +4084,10 @@
          - #chatroom-footer holds the composer and the action bar.
          The bottom "more messages" layer after #chatroom-messages stays: it
          only shows while scrolled up. Selected by ids, test ids and sibling
-         structure, never Tailwind classes. :has() can't nest, hence
-         "+ * > #chatroom-footer" rather than a :has() inside a :has(). */
-      .kfc-chat-slot.kfc-messages-only :has(+ * > #chatroom-footer),
-      .kfc-chat-slot.kfc-messages-only :has(> #chatroom-footer) > :not(#chatroom-footer):not(:has(#chatroom-messages)),
-      .kfc-chat-slot.kfc-messages-only :has(+ #chatroom-messages),
-      .kfc-chat-slot.kfc-messages-only :has(> div > [data-testid="pinned-message-content"]),
+         structure, never Tailwind classes. chatExtras() finds them and marks
+         them: the same lookups written as :has() here made Chrome lay out
+         the page again on every message. */
+      .kfc-chat-slot.kfc-messages-only [${CHAT_EXTRA_ATTR}],
       .kfc-chat-slot.kfc-messages-only #chatroom-footer {
         display: none !important;
       }
@@ -4265,17 +4272,18 @@
          viewer-count chip in this corner (1rem in, 30px tall) and keeps it up
          when its controls fade. The overlay carries the same count, so the
          chip fades out while the overlay is up and back in when it goes.
-         Opacity only: the chip is Kick's node. */
-      :has(> #${INFO_ID}) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+         Opacity only: the chip is Kick's node. syncInfoHost() says when, on
+         an attribute: a :has() on the fullscreen element made Chrome restyle
+         or lay out the page on every change in it, chat messages included. */
+      [${INFO_HOST_ATTR}] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
         transition: opacity .2s ease;
       }
-      :has(> #${INFO_ID}:not(.kfc-idle):not(.kfc-hidden):not(.kfc-info-no-viewers) [data-testid="viewer-count"]) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+      [${INFO_HOST_ATTR}="count"] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
         opacity: 0 !important;
       }
-      /* With no count of its own (or with it turned off) the overlay leaves the chip up and starts
-         below it. CSS, not a measurement: the chip mounts after fullscreen
-         begins. */
-      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]) > #${INFO_ID}:is(.kfc-info-no-viewers, :not(:has([data-testid="viewer-count"]))):not(.kfc-info-right):not(.kfc-info-bottom) {
+      /* With no count of its own (or with it turned off) the overlay leaves
+         the chip up and starts below it. */
+      #${INFO_ID}.kfc-info-below-chip:not(.kfc-info-right):not(.kfc-info-bottom) {
         top: calc(1rem + 30px + .5rem);
       }
       /* The other corners. Top right starts under the control cluster (40px
@@ -5688,6 +5696,7 @@
         chatErrorCheckScheduled = 0;
         if (chatErrorRecovering || !chatSlot) return;
         refreshChatBar();
+        syncChatExtras();
         checkChatCrash(fsEl);
       });
     });
@@ -5810,6 +5819,34 @@
     if (!bar) return;
     ensureChatBarMoreButton(bar);
     fitChatBar();
+  };
+
+  // Everything around the message list, for "Messages only": the header, the
+  // banners, the pinned stack. Ids, test ids and position only (the CSS says
+  // what sits where).
+  const chatExtras = (slot) => {
+    const footer = slot.querySelector('#chatroom-footer');
+    const list = slot.querySelector('#chatroom-messages');
+    const body = footer?.parentElement;
+    const found = [
+      body?.previousElementSibling,
+      ...Array.from(body?.children || []).filter((el) => el !== footer && !(list && el.contains(list))),
+      list?.previousElementSibling,
+      slot.querySelector('[data-testid="pinned-message-content"]')?.parentElement?.parentElement,
+    ];
+    // Never the list itself, nor anything outside the slot.
+    return new Set(found.filter((el) => el && el !== slot && slot.contains(el) && !(list && el.contains(list))));
+  };
+
+  // Runs with refreshChatBar(): Kick adds and drops banners and pins while
+  // chat is open. Only writes what changed.
+  const syncChatExtras = () => {
+    if (!chatSlot) return;
+    const extras = messagesOnly ? chatExtras(chatSlot) : new Set();
+    chatSlot.querySelectorAll(`[${CHAT_EXTRA_ATTR}]`).forEach((el) => {
+      if (!extras.has(el)) el.removeAttribute(CHAT_EXTRA_ATTR);
+    });
+    extras.forEach((el) => setMarker(el, CHAT_EXTRA_ATTR));
   };
 
   const enableSideChat = (fsEl) => {
@@ -5970,6 +6007,7 @@
     fsEl.removeEventListener('click', onFsClick);
     resetSurfaceCursor();
 
+    chatSlot.querySelectorAll(`[${CHAT_EXTRA_ATTR}]`).forEach((el) => el.removeAttribute(CHAT_EXTRA_ATTR));
     // Put chat back where it came from.
     const chat = chatSlot.firstChild;
     if (chat && savedChatParent) {
@@ -7133,6 +7171,8 @@
         const viewerLost =
           infoViewerSource && !document.body.contains(infoViewerSource);
         if (sourceLost || viewerLost) refindInfoSources();
+        // Kick's chip mounts after fullscreen begins, and can come and go.
+        syncInfoHost();
       });
     });
     infoBodyObserver.observe(document.body, { childList: true, subtree: true });
@@ -7147,6 +7187,25 @@
     infoSourceRetryTimer = 0;
     infoSourceMissing = false;
     infoViewerMissing = false;
+  };
+
+  // Kick's player shows its own viewer-count chip where the overlay sits by
+  // default. The chip gives way while the overlay shows a count, and the
+  // overlay starts below it when it has none. In script rather than :has(),
+  // which cost a page-wide restyle per change (see the CSS). Writes only what
+  // changed: it runs on every frame the page changes.
+  const syncInfoHost = () => {
+    const host = infoOverlay?.parentElement;
+    if (!host) return;
+    const without = (name) => !infoOverlay.classList.contains(name);
+    const hasCount = without('kfc-info-no-viewers') && !!infoOverlay.querySelector(VIEWER_CHIP_SEL);
+    const state = hasCount && without('kfc-hidden') && without('kfc-idle') ? 'count' : '';
+    if (host.getAttribute(INFO_HOST_ATTR) !== state) host.setAttribute(INFO_HOST_ATTR, state);
+    const belowChip = !hasCount &&
+      Array.from(host.querySelectorAll(VIEWER_CHIP_SEL)).some((el) => !infoOverlay.contains(el));
+    if (infoOverlay.classList.contains('kfc-info-below-chip') !== belowChip) {
+      infoOverlay.classList.toggle('kfc-info-below-chip', belowChip);
+    }
   };
 
   // The overlay's show/hide preferences live on its wrapper, not the card
@@ -7166,7 +7225,7 @@
       shows(infoParts.infoShowAvatar, '.kfc-info-avatar') ||
       shows(infoParts.infoShowName, '.kfc-info-name') ||
       shows(infoParts.infoShowFollowers, '.kfc-info-followers') ||
-      shows(infoParts.infoShowViewers, '[data-testid="viewer-count"]');
+      shows(infoParts.infoShowViewers, VIEWER_CHIP_SEL);
     const stream =
       shows(infoParts.infoShowTitle, '.kfc-info-title') ||
       shows(infoParts.infoShowCategory, '.kfc-info-category') ||
@@ -7183,6 +7242,7 @@
     for (const name of [...INFO_SIZES, ...INFO_STYLES]) {
       infoOverlay.classList.toggle(`kfc-info-${name}`, name === infoSize || name === infoStyle);
     }
+    syncInfoHost();
     // Moving or resizing the overlay takes an open menu's button with it.
     placeAllPopups();
   };
@@ -7272,6 +7332,7 @@
       infoViewerObserver = null;
     }
     if (infoOverlay) {
+      infoOverlay.parentElement?.removeAttribute(INFO_HOST_ATTR);
       infoOverlay.remove();
       infoOverlay = null;
     }
@@ -8141,6 +8202,7 @@
         overlayActive && autoHideOverlayChat && chatSlot.classList.contains('kfc-idle');
       chatSlot.classList.toggle('kfc-overlay', overlayActive);
       chatSlot.classList.toggle('kfc-messages-only', messagesOnly);
+      syncChatExtras();
       chatSlot.classList.toggle('kfc-overlay-idle', overlayIdle);
       if (resizeHandle) resizeHandle.classList.toggle('kfc-overlay-idle', overlayIdle);
       if (threadHost) threadHost.classList.toggle('kfc-overlay-idle', overlayIdle);
@@ -8539,6 +8601,7 @@
       info.classList.toggle('kfc-idle', controlsIdle);
       // The overlay fades on the cluster's clock, so it arms with it too.
       info.classList.toggle('kfc-unarmed', !!wrap?.classList.contains('kfc-unarmed'));
+      syncInfoHost();
     }
     if (chatSlot) chatSlot.classList.toggle('kfc-idle', effectiveIdle);
     setKickControlsHidden(controlsIdle);
