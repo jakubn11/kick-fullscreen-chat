@@ -4,11 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.34.0** — Make the stream info overlay your own
+**0.35.0** — Holds up better when Kick changes
 
-- **Stream info** — turn the picture, name, followers, viewers, title and category on or off one by one, pick the corner and the size, and choose a soft, solid, glass or no background. Nothing changes until you pick something.
-- **Show tags** off hides the captions badge too.
-- **Settings panel** — the scrollbar stays out of the rounded corners.
+- **Backup ways to find Kick's chat, player and Chat button**, so side chat keeps working if Kick renames them.
+- **A warning when something breaks** — if a part of Kick's page can't be found any more, an amber **Kick changed something** warning at the top of the settings says what isn't working. It checks on your device only; nothing is stored or sent.
+- **Fixed:** the stream info overlay appears even if Kick shows the channel card late.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
