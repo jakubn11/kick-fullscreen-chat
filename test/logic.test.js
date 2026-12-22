@@ -31,14 +31,17 @@ function table(fnName, fn, cases) {
 const settings = () => ({
   chatWidth, chatSide, overlayOpacity, autoHideOverlayChat, autoHideControls,
   openChatAsOverlay, restoreChatOnFullscreen, messagesOnly, idleDelayMs, muteAds,
-  infoHidden, infoBgOpacity, infoShowActions, infoShowTags, debug: debugOn,
+  infoHidden, infoBgOpacity, infoShowActions, infoShowTags,
+  ...infoParts, infoPosition, infoSize, infoStyle, debug: debugOn,
 });
 const DEFAULTS = settings();
 const NON_DEFAULTS = {
   chatWidth: 520, chatSide: 'left', overlayOpacity: 80, autoHideOverlayChat: false,
   autoHideControls: false, openChatAsOverlay: true, restoreChatOnFullscreen: false,
   messagesOnly: true, idleDelayMs: 7000, muteAds: true, infoHidden: true, infoBgOpacity: 20,
-  infoShowActions: false, infoShowTags: false, debug: true,
+  infoShowActions: false, infoShowTags: false, infoShowAvatar: false, infoShowName: false, infoShowFollowers: false,
+  infoShowViewers: false, infoShowTitle: false, infoShowCategory: false,
+  infoPosition: 'bottom-right', infoSize: 'large', infoStyle: 'glass', debug: true,
 };
 const reset = () => {
   chatWidth = DEFAULTS.chatWidth;
@@ -55,6 +58,10 @@ const reset = () => {
   infoBgOpacity = DEFAULTS.infoBgOpacity;
   infoShowActions = DEFAULTS.infoShowActions;
   infoShowTags = DEFAULTS.infoShowTags;
+  for (const [key] of INFO_PARTS) infoParts[key] = DEFAULTS[key];
+  infoPosition = DEFAULTS.infoPosition;
+  infoSize = DEFAULTS.infoSize;
+  infoStyle = DEFAULTS.infoStyle;
   debugOn = DEFAULTS.debug;
   active = false;
   store = {};
@@ -71,7 +78,9 @@ check('defaults', DEFAULTS, {
   chatWidth: 340, chatSide: 'right', overlayOpacity: 55, autoHideOverlayChat: true,
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
-  infoShowActions: true, infoShowTags: true, debug: false,
+  infoShowActions: true, infoShowTags: true, infoShowAvatar: true, infoShowName: true, infoShowFollowers: true,
+  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true,
+  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
 });
 
 // ── applySettings: validation ──────────────────────────────────────────────
@@ -88,7 +97,8 @@ check('wrong types change nothing', after({
   chatWidth: '520', chatSide: 'top', overlayOpacity: '80', autoHideOverlayChat: 'false',
   autoHideControls: 0, openChatAsOverlay: 1, restoreChatOnFullscreen: null, messagesOnly: 'on',
   idleDelayMs: '7000', muteAds: 'yes', infoHidden: {}, infoBgOpacity: [20],
-  infoShowActions: 'no', infoShowTags: null, debug: 'on',
+  infoShowActions: 'no', infoShowTags: null, infoShowAvatar: 0, infoShowTitle: 'yes',
+  infoPosition: 'middle', infoSize: 2, infoStyle: 'constructor', debug: 'on',
 }), DEFAULTS);
 
 // chatWidth: static bounds only, never the viewport (see applySettings).
