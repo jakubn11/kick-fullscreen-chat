@@ -26,9 +26,9 @@ if [ -z "$meta" ] || [ "$meta" != "$const" ] || [ "$meta" != "$changelog" ]; the
 fi
 
 # Logic tests. One file is built from test/env.js (a fake page), every
-# top-level `const` / `let` declaration of the script, and test/logic.test.js,
+# top-level `const` / `let` / `function` declaration of the script, and test/logic.test.js,
 # then run with jsc, so the tests call the very code that ships. A declaration
-# starts at a line indented exactly two spaces with `const ` or `let `, and runs
+# starts at a line indented exactly two spaces with `const `, `let ` or `function `, and runs
 # until the next two-space line that isn't a closing `}`, `)`, `]` or backtick.
 # The IIFE's other top-level statements (listeners, boot) are left out, so
 # nothing starts. A top-level `function` in test/env.js replaces the script's
@@ -42,7 +42,7 @@ trap 'rm -f "$bundle"' EXIT
   awk -v stubs="$stubs" '
     /^  [^ ]/ && !/^  [})\]`]/ {
       cap = 0
-      if (match($0, /^  (const|let) [A-Za-z_$][A-Za-z0-9_$]*/)) {
+      if (match($0, /^  (const|let|function) [A-Za-z_$][A-Za-z0-9_$]*/)) {
         split(substr($0, 3, RLENGTH - 2), w, " ")
         cap = index(stubs, " " w[2] " ") == 0
       }

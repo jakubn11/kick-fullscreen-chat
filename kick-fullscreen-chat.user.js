@@ -24,8 +24,8 @@
   const VERSION = '0.35.5';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
-  // Every word the script shows — the Chat button, the settings panel, the
-  // control and action-bar labels, toasts and the console — in Kick's
+  // Every word the script shows — the Chat button, the settings menu, the
+  // control and action-bar labels, notices and the console — in Kick's
   // language, English for any other: the same 28 languages as the other kick-*
   // scripts. Kick sets <html lang> from the viewer's language ("cs", "pt", …);
   // the primary subtag picks the table. Up here, before the single-instance
@@ -2039,12 +2039,12 @@
   // Two copies of the script on one page (a manual install left alongside the
   // auto-updating one, or two managers both enabled) do not run side by side —
   // they fight. Every node we own is addressed by a fixed id, so the second
-  // instance's `ensureButton` adopts the *first* instance's control cluster
+  // instance adopts the *first* instance's buttons and stream info
   // instead of building its own, and from then on both write their own state
   // onto the same element: each `syncControlState()` rewrites
   // `kfc-settings-open` from its own `settingsOpen` flag, so an open settings
-  // panel is slammed shut by whichever instance ran last and re-opened by the
-  // other on the next mousemove or idle tick. The panel visibly flickers open
+  // menu is slammed shut by whichever instance ran last and re-opened by the
+  // other on the next mousemove or idle tick. The menu visibly flickers open
   // and closed for as long as the pointer keeps moving.
   //
   // The marker lives on `<html>` rather than on `window` because managers
@@ -2077,8 +2077,7 @@
   const SETTINGS_PANEL_ID = 'kfc-settings-panel';
   const RESIZE_ID = 'kfc-resize-handle';
   const THREAD_ID = 'kfc-thread';
-  const WRAP_ID = 'kfc-toggle-wrap';
-  const TOAST_ID = 'kfc-toast';
+  const NOTICE_ID = 'kfc-notice';
   const STYLE_ID = 'kfc-style';
   const INFO_ID = 'kfc-info-overlay';
   const BAR_MORE_ID = 'kfc-bar-more';
@@ -2105,7 +2104,6 @@
   // close arming before committing.
   const CHAT_WIDTH_CLOSE_THRESHOLD = 180;
   const INFO_MAX_WIDTH = '600px';
-  const VIEWER_COUNT_COLOR = '#53fc18';
 
   // UI preferences. Persisted to localStorage (see loadSettings/saveSettings)
   // so they survive a page reload, and kept in memory across open/close and
@@ -2115,29 +2113,29 @@
   let overlayMode = false;                  // chat floats over video vs. shrinks it
   let infoHidden = false;                   // streamer-info overlay hidden by the user
   let infoBgOpacity = 60;                   // streamer-info overlay backdrop opacity, 0..90 (%)
-  // The info overlay's parts, by the name each is saved under ("actions" is
-  // Kick's follow / sub / share buttons), and what it can be set to; the first
-  // of each list below them is the default look (0.34.0).
+  // The stream info's parts: the name each is saved under, its class, its word,
+  // and whether it shows unless the user says otherwise ("actions" is Kick's
+  // follow / sub / share buttons). The first of each list below is the default.
   const INFO_PARTS = [
-    ['infoShowAvatar', 'avatar', 'partPicture'],
-    ['infoShowName', 'name', 'partName'],
-    ['infoShowFollowers', 'followers', 'partFollowers'],
-    ['infoShowViewers', 'viewers', 'partViewers'],
-    ['infoShowTitle', 'title', 'partTitle'],
-    ['infoShowCategory', 'category', 'partCategory'],
-    ['infoShowTags', 'tags', 'partTags'],
-    ['infoShowActions', 'actions', 'partActions'],
+    ['infoShowAvatar', 'avatar', 'partPicture', false],
+    ['infoShowName', 'name', 'partName', true],
+    ['infoShowFollowers', 'followers', 'partFollowers', false],
+    ['infoShowViewers', 'viewers', 'partViewers', true],
+    ['infoShowTitle', 'title', 'partTitle', true],
+    ['infoShowCategory', 'category', 'partCategory', true],
+    ['infoShowTags', 'tags', 'partTags', false],
+    ['infoShowActions', 'actions', 'partActions', false],
   ];
   const INFO_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
   const INFO_SIZES = ['medium', 'small', 'large'];
   const INFO_STYLES = ['soft', 'solid', 'glass', 'none'];
-  const infoParts = Object.fromEntries(INFO_PARTS.map(([key]) => [key, true]));
+  const infoParts = Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on]));
   let infoPosition = INFO_POSITIONS[0];
   let infoSize = INFO_SIZES[0];
   let infoStyle = INFO_STYLES[0];
   let overlayOpacity = 55;                  // overlay chat opacity, 25..90 (%)
   let autoHideOverlayChat = true;           // fade overlay chat while player is idle
-  let autoHideControls = true;              // fade the top control cluster / info overlay
+  let autoHideControls = true;              // fade Kick's control bar and the stream info
   let openChatAsOverlay = false;            // default layout when the Chat button opens chat
   let restoreChatOnFullscreen = true;       // auto-open side chat whenever entering fullscreen
   let messagesOnly = false;                 // hide Kick's chat header, banners, pinned messages and composer
@@ -2145,11 +2143,926 @@
   let muteAds = false;                      // mute the player while Kick plays an ad (opt-in)
   let settingsOpen = false;
 
+  // ── Family: part of Kick ───────────────────────────────────────────────────
+  // The two ways the kick-* scripts show anything: a button in the control bar
+  // of Kick's player, and a menu drawn like Kick's own (DESIGN.md). Everything
+  // from here to "End of family" is the same in every script that has it;
+  // test/family-style.js compares the copies. Change them all together.
+
+  const FAMILY_SVG_NS = 'http://www.w3.org/2000/svg';
+  // Line icons on a 24 grid, in the strokes of Kick's own.
+  const FAMILY_ICONS = {
+    back: ['M15 5l-7 7 7 7'],
+    next: ['M9 5l7 7-7 7'],
+    check: ['M5 12.5l4.5 4.5L19 7.5'],
+    close: ['M6 6l12 12', 'M18 6L6 18'],
+    pin: ['M9 4h6l-1 6 4 3v2H6v-2l4-3z', 'M12 15v5'],
+  };
+
+  // The one word the menu adds to the scripts' own tables, in the same languages.
+  const FAMILY_BACK = {
+    en: 'Back', ar: 'رجوع', bg: 'Назад', cs: 'Zpět',
+    da: 'Tilbage', de: 'Zurück', el: 'Πίσω', es: 'Atrás',
+    fi: 'Takaisin', fr: 'Retour', hu: 'Vissza', id: 'Kembali',
+    it: 'Indietro', ja: '戻る', ko: '뒤로', nl: 'Terug',
+    no: 'Tilbake', pl: 'Wstecz', pt: 'Voltar', ro: 'Înapoi',
+    ru: 'Назад', sk: 'Späť', sv: 'Tillbaka', th: 'ย้อนกลับ',
+    tr: 'Geri', uk: 'Назад', vi: 'Quay lại', zh: '返回',
+  };
+
+  function familyIcon(paths, size = 24, stroke = 2) {
+    const svg = document.createElementNS(FAMILY_SVG_NS, 'svg');
+    const attrs = {
+      viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
+      'stroke-width': stroke, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      'aria-hidden': 'true', focusable: 'false',
+    };
+    for (const [name, value] of Object.entries(attrs)) svg.setAttribute(name, String(value));
+    for (const d of paths) {
+      const path = document.createElementNS(FAMILY_SVG_NS, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+
+  function familyNode(tag, className, ...children) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (tag === 'button') node.type = 'button';
+    node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+    return node;
+  }
+
+  // ── Family: the player's control bar ───────────────────────────────────────
+
+  const FAMILY_PLAYER_SEL = '#injected-channel-player';
+  const FAMILY_GEAR_SEL = 'button svg[data-ds-icon="Settings"], button svg path[d^="M25.7,17.3"]';
+  const FAMILY_SLOT_ATTR = 'data-kick-family-bar';
+  const FAMILY_BAR_WAIT_MS = 1500;
+  const FAMILY_BAR_ACTIVE_MS = 3000;
+  // The click that brings a window back to the front lands on whatever the
+  // pointer was left over. One this soon after was not aimed at our button.
+  const FAMILY_REFOCUS_MS = 350;
+  let familyFocusAt = -Infinity;
+
+  // Kick keeps the pages you came from in the document, hidden, so the player is
+  // the one that has a size.
+  function familyPlayer() {
+    for (const player of document.querySelectorAll(FAMILY_PLAYER_SEL)) {
+      if (player.getBoundingClientRect().width > 0) return player;
+    }
+    return null;
+  }
+
+  // The child of the row that holds `node`: climbs while its parent has nothing
+  // else in it, so a button Kick wraps for a tooltip or a menu counts as one.
+  function familyBarCell(node, player) {
+    let cell = node;
+    while (cell.parentElement && cell.parentElement !== player &&
+      Array.from(cell.parentElement.children).every((el) => el === cell || el.hasAttribute(FAMILY_SLOT_ATTR))) {
+      cell = cell.parentElement;
+    }
+    return cell;
+  }
+
+  // Kick's gear is the anchor: its row is the bar's right-hand group. The gear in
+  // the chat has the same icon, but is never inside the player.
+  function familyBarGear(player) {
+    const chat = '#channel-chatroom, #chatroom, .kfc-chat-slot, [role="menu"], [role="dialog"]';
+    for (const icon of player.querySelectorAll(FAMILY_GEAR_SEL)) {
+      const gear = icon.closest('button');
+      if (!gear.closest(chat) && !gear.closest(`[${FAMILY_SLOT_ATTR}]`) && gear.offsetWidth > 0) return gear;
+    }
+    return null;
+  }
+
+  // The bar itself: up from the gear to the first box that also holds the group
+  // on the other side, whose first button is Kick's play button.
+  function familyBarPlay(player, gear) {
+    let box = familyBarCell(gear, player).parentElement;
+    while (box && box !== player) {
+      const first = Array.from(box.querySelectorAll('button')).find((el) => !el.closest(`[${FAMILY_SLOT_ATTR}]`));
+      const next = box.parentElement;
+      if (first && first !== gear && gear.getBoundingClientRect().left - first.getBoundingClientRect().left >
+        player.getBoundingClientRect().width / 2) return first;
+      box = next;
+    }
+    return null;
+  }
+
+  // Keeps `buttons` in Kick's control bar. Kick takes the bar out of the page
+  // when it fades and builds a new one when it returns, so they are put back each
+  // time. `side` is "right" (before Kick's gear) or "left" (after its play
+  // button); every script shares the one slot per side, and `order` sorts them.
+  // Without a bar to sit in (an ad, or Kick renamed something), they float in the
+  // player's corner while the pointer is over it.
+  //
+  // `wanted()` says whether they belong on this page at all.
+  function createFamilyBar({ side, buttons, wanted, onPlace = () => {} }) {
+    let observer = null;
+    let watched = null;
+    let missingSince = 0;
+    let lastPointerAt = 0;
+    let checkTimer = 0;
+    let queued = false;
+
+    const remove = () => {
+      const slot = buttons[0].parentElement;
+      buttons.forEach((button) => button.remove());
+      if (slot && !slot.firstElementChild) slot.remove();
+    };
+    const slotIn = (parent, before, floating) => {
+      let slot = Array.from(parent.children)
+        .find((el) => el.getAttribute(FAMILY_SLOT_ATTR) === (floating ? 'float' : side));
+      if (!slot) {
+        slot = familyNode('div', '');
+        slot.setAttribute(FAMILY_SLOT_ATTR, floating ? 'float' : side);
+        parent.insertBefore(slot, before);
+      }
+      return slot;
+    };
+    // Kick's own classes, so size, hover and focus are Kick's.
+    const dress = (gear) => {
+      const kick = gear ? gear.getAttribute('class') || '' : '';
+      for (const button of buttons) {
+        if (button.dataset.familyDress === kick) continue;
+        button.dataset.familyDress = kick;
+        button.className = kick;
+      }
+    };
+    const put = (slot) => {
+      if (buttons.every((button) => button.parentElement === slot)) return;
+      remove();
+      // A sibling script's slot can have been emptied and dropped by remove().
+      if (!slot.isConnected) return;
+      slot.append(...buttons);
+    };
+
+    const place = () => {
+      queued = false;
+      const player = wanted() ? familyPlayer() : null;
+      watch(player);
+      if (!player) {
+        remove();
+        missingSince = 0;
+        return;
+      }
+      const gear = familyBarGear(player);
+      const mark = gear && side === 'left' ? familyBarPlay(player, gear) : gear;
+      if (mark) {
+        missingSince = 0;
+        const cell = familyBarCell(mark, player);
+        dress(gear);
+        put(slotIn(cell.parentElement, side === 'left' ? cell.nextSibling : cell, false));
+        onPlace(true);
+        return;
+      }
+      // The bar has faded, or this page has none to be found.
+      const now = Date.now();
+      if (now - lastPointerAt > FAMILY_BAR_ACTIVE_MS) {
+        missingSince = 0;
+        remove();
+      } else {
+        missingSince = missingSince || now;
+        if (now - missingSince >= FAMILY_BAR_WAIT_MS) {
+          dress(null);
+          put(slotIn(player, null, true));
+          onPlace(true);
+        }
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(place, FAMILY_BAR_WAIT_MS);
+      }
+      if (!buttons[0].isConnected) onPlace(false);
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(place);
+    };
+    const onPointer = (e) => {
+      if (!e.isTrusted) return;
+      lastPointerAt = Date.now();
+      if (!buttons[0].isConnected) queue();
+    };
+    // Chat messages land in the player's box while kick-fullscreen-chat holds the
+    // chat, so a batch costs one check of whether the buttons are still there.
+    const onMutations = () => {
+      if (!buttons[0].isConnected || buttons[0].parentElement.getAttribute(FAMILY_SLOT_ATTR) === 'float') queue();
+    };
+    const watch = (player) => {
+      if (player === watched) return;
+      observer?.disconnect();
+      watched?.removeEventListener('pointermove', onPointer, true);
+      watched = player;
+      if (!player) return;
+      observer = observer || new MutationObserver(onMutations);
+      observer.observe(player, { childList: true, subtree: true });
+      player.addEventListener('pointermove', onPointer, true);
+    };
+    window.addEventListener('focus', () => { familyFocusAt = Date.now(); });
+    familyBarStyles();
+    return { place, remove: () => { watch(null); remove(); } };
+  }
+
+  // A button for the bar: an icon, and optionally a word beside it.
+  function familyBarButton({ icon, label, order, onActivate }) {
+    const text = familyNode('span', '');
+    const button = familyNode('button', '', icon, text);
+    button.style.order = String(order);
+    const set = (next) => {
+      if (next.label !== undefined && button.getAttribute('aria-label') !== next.label) {
+        button.setAttribute('aria-label', next.label);
+        button.title = next.title || next.label;
+      }
+      if (next.text !== undefined && text.textContent !== next.text) text.textContent = next.text;
+      if (next.on !== undefined) button.setAttribute('aria-pressed', String(next.on));
+      if (next.open !== undefined) button.setAttribute('aria-expanded', String(next.open));
+      if (next.hidden !== undefined) button.hidden = next.hidden;
+      if (next.icon) button.firstElementChild.replaceWith(next.icon);
+    };
+    set({ label });
+    // Kick's player takes clicks and keys anywhere inside it.
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick', 'keydown', 'keyup']) {
+      button.addEventListener(type, (e) => {
+        if (!type.startsWith('key') || e.key === ' ' || e.key === 'Enter') e.stopPropagation();
+      });
+    }
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      // Only a real press: other scripts click their way through the player's
+      // controls, and must not open ours.
+      if (!e.isTrusted) return;
+      if (e.detail) button.blur();
+      if (e.detail && Date.now() - familyFocusAt < FAMILY_REFOCUS_MS) return;
+      onActivate(e);
+    });
+    return { button, set };
+  }
+
+  function familyBarStyles() {
+    if (document.getElementById('kick-family-bar-style')) return;
+    const style = document.createElement('style');
+    style.id = 'kick-family-bar-style';
+    style.textContent = `
+      [${FAMILY_SLOT_ATTR}] {
+        display: flex;
+        gap: 2px;
+        flex: none;
+        align-items: center;
+        pointer-events: auto;
+      }
+      [${FAMILY_SLOT_ATTR}] > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: none;
+        box-sizing: border-box;
+        width: auto;
+        min-width: 48px;
+        height: 48px;
+        padding: 0 12px;
+        border-radius: 8px;
+        color: #fff;
+        font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      [${FAMILY_SLOT_ATTR}] > button[hidden],
+      [${FAMILY_SLOT_ATTR}] > button > span:empty {
+        display: none;
+      }
+      [${FAMILY_SLOT_ATTR}] > button > svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+      }
+      [${FAMILY_SLOT_ATTR}] > button:hover,
+      [${FAMILY_SLOT_ATTR}] > button:focus-visible,
+      [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] {
+        background: rgba(255,255,255,.1);
+      }
+      [${FAMILY_SLOT_ATTR}] > button:focus-visible {
+        outline: 2px solid #22c55e;
+        outline-offset: -2px;
+      }
+      [${FAMILY_SLOT_ATTR}] > button[aria-pressed="false"] {
+        color: #a9adb5;
+      }
+      [${FAMILY_SLOT_ATTR}] > button[aria-pressed="true"] > svg,
+      [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] > svg {
+        color: #22c55e;
+      }
+      [${FAMILY_SLOT_ATTR}] > button:disabled {
+        opacity: .3;
+        pointer-events: none;
+      }
+      [${FAMILY_SLOT_ATTR}="float"] {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 300;
+        padding: 4px;
+        border-radius: 12px;
+        background: #181b1f;
+      }
+    `;
+    (document.head || document.documentElement).append(style);
+  }
+
+  // ── Family: notice ─────────────────────────────────────────────────────────
+  // One line of plain text above the seek bar, with at most one underlined
+  // action. It goes by itself after `ms`, and waits while it is pointed at.
+
+  const FAMILY_NOTICES_ATTR = 'data-kick-family-notices';
+
+  function familyNotice({ id, text, action = '', onAction = () => {}, ms = 8000, box: fallback = () => null }) {
+    const host = document.fullscreenElement || document.webkitFullscreenElement || familyPlayer() || fallback();
+    if (!host || host instanceof HTMLMediaElement) return null;
+    familyNoticeStyles();
+    document.getElementById(id)?.remove();
+    let box = Array.from(host.children).find((el) => el.hasAttribute(FAMILY_NOTICES_ATTR));
+    if (!box) {
+      box = familyNode('div', '');
+      box.setAttribute(FAMILY_NOTICES_ATTR, '');
+      host.append(box);
+    }
+    const node = familyNode('div', '', familyNode('span', '', text));
+    node.id = id;
+    node.setAttribute('role', 'status');
+    let timer = 0;
+    const close = () => {
+      clearTimeout(timer);
+      node.remove();
+      if (!box.firstElementChild) box.remove();
+    };
+    const wait = () => {
+      clearTimeout(timer);
+      timer = setTimeout(close, ms);
+    };
+    if (action) {
+      const button = familyNode('button', '', action);
+      for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick']) {
+        button.addEventListener(type, (e) => e.stopPropagation());
+      }
+      button.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.isTrusted) return;
+        close();
+        onAction(e);
+      });
+      node.append(button);
+    }
+    node.addEventListener('pointerenter', () => clearTimeout(timer));
+    node.addEventListener('pointerleave', wait);
+    box.append(node);
+    wait();
+    return { node, close };
+  }
+
+  function familyNoticeStyles() {
+    if (document.getElementById('kick-family-notice-style')) return;
+    const style = document.createElement('style');
+    style.id = 'kick-family-notice-style';
+    // The two offsets are kick-fullscreen-chat's, for a chat docked on the left.
+    style.textContent = `
+      [${FAMILY_NOTICES_ATTR}] {
+        position: absolute;
+        bottom: 88px;
+        left: calc(24px + var(--kfc-video-shift, 0px) + var(--kfc-control-shift, 0px));
+        z-index: 300;
+        display: grid;
+        gap: 6px;
+        max-width: min(560px, calc(100% - 48px));
+        color: #fff;
+        font: 600 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: start;
+        text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5);
+        pointer-events: none;
+      }
+      body > [${FAMILY_NOTICES_ATTR}] {
+        position: fixed;
+        bottom: 24px;
+      }
+      [${FAMILY_NOTICES_ATTR}] > div {
+        pointer-events: auto;
+        animation: kick-family-notice-in .2s ease;
+      }
+      [${FAMILY_NOTICES_ATTR}] button {
+        margin: -8px 0 -8px 4px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: #22c55e;
+        font: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-shadow: inherit;
+        cursor: pointer;
+      }
+      [${FAMILY_NOTICES_ATTR}] button:focus-visible {
+        outline: 2px solid #22c55e;
+        outline-offset: -2px;
+      }
+      @keyframes kick-family-notice-in {
+        from { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [${FAMILY_NOTICES_ATTR}] > div { animation: none; }
+      }
+    `;
+    (document.head || document.documentElement).append(style);
+  }
+
+  // ── Family: menu ───────────────────────────────────────────────────────────
+  // A card of rows like Kick's settings menus. `page` functions return
+  // `{ title, rows }` and are called again on every refresh, so a row never has
+  // to be kept in step by hand. Rows:
+  //   { page, label, value }                      opens another page
+  //   { pick, label, checked, value, pinned, unpin, unpinLabel }
+  //   { flip, label, on }                         a switch
+  //   { slide, label, value, min, max, step, now }
+  //   { run, label, danger, confirm, cancel }     confirm: asks once more
+  //   { label, value } text   { note }   { line } divider   { node }
+  //   { warn, text }                              "Kick changed something"
+  //   { remove, label, value, removeLabel }       an entry in a list
+
+  function createFamilyMenu({ id, words, host, anchor, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+    let card = null;
+    let body = null;
+    let stack = [];
+    let armed = null;
+    let opener = null;
+    let geometry = null;
+
+    const backWord = () => FAMILY_BACK[kickLang()] || FAMILY_BACK.en;
+    const label = (row) => familyNode('span', 'fm-label', row.label);
+    const value = (row) => (row.value === undefined ? null : familyNode('span', 'fm-value', String(row.value)));
+    const act = (fn) => () => {
+      armed = null;
+      fn();
+      refresh();
+    };
+    const button = (row, onClick, ...children) => {
+      const node = familyNode('button', 'fm-row', ...children);
+      node.addEventListener('click', onClick);
+      return node;
+    };
+
+    const renderRow = (row) => {
+      if (row.line) return familyNode('div', 'fm-line');
+      if (row.node) return row.node;
+      if (row.note) return familyNode('div', 'fm-note', row.note);
+      if (row.warn) {
+        const node = familyNode('div', 'fm-warn', familyNode('b', '', row.warn), familyNode('span', '', row.text));
+        node.setAttribute('role', 'status');
+        return node;
+      }
+      if (row.page) {
+        return button(row, () => { armed = null; stack.push(row.page); refresh(true); },
+          label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
+      }
+      if (row.flip) {
+        const node = button(row, act(row.flip), label(row), familyNode('span', 'fm-switch', familyNode('i')));
+        node.setAttribute('role', 'switch');
+        node.setAttribute('aria-checked', String(!!row.on));
+        return node;
+      }
+      if (row.pick) {
+        const node = button(row, act(row.pick), label(row), value(row),
+          row.checked ? familyIcon(FAMILY_ICONS.check, 18) : null);
+        node.setAttribute('aria-pressed', String(!!row.checked));
+        if (!row.unpin) return node;
+        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 18));
+        unpin.title = row.unpinLabel;
+        unpin.setAttribute('aria-label', row.unpinLabel);
+        unpin.addEventListener('click', act(row.unpin));
+        return familyNode('div', 'fm-pair', node, unpin);
+      }
+      if (row.slide) {
+        const shown = value(row);
+        const input = document.createElement('input');
+        Object.assign(input, { type: 'range', min: row.min, max: row.max, step: row.step || 1, value: row.now });
+        input.setAttribute('aria-label', row.label);
+        input.addEventListener('input', () => { shown.textContent = String(row.slide(Number(input.value))); });
+        input.addEventListener('change', () => refresh());
+        return familyNode('div', 'fm-slide', familyNode('div', 'fm-head', label(row), shown), input);
+      }
+      if (row.remove) {
+        const x = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.close, 16));
+        x.title = row.removeLabel;
+        x.setAttribute('aria-label', row.removeLabel);
+        x.addEventListener('click', act(row.remove));
+        return familyNode('div', 'fm-row fm-static', label(row), value(row), x);
+      }
+      if (row.run) {
+        const isArmed = armed === row.label;
+        const node = button(row, () => {
+          if (!row.confirm || isArmed) { act(row.run)(); return; }
+          armed = row.label;
+          refresh();
+        }, familyNode('span', 'fm-label', isArmed ? row.confirm : row.label), value(row));
+        if (row.danger) node.classList.add('fm-danger');
+        if (!isArmed) return node;
+        node.classList.add('fm-armed');
+        const cancel = button(row, act(() => {}), familyNode('span', 'fm-label', row.cancel));
+        return familyNode('div', 'fm-two', node, cancel);
+      }
+      return familyNode('div', 'fm-row fm-static', label(row), value(row));
+    };
+
+    const place = () => {
+      if (!card) return;
+      const el = anchor();
+      if (el && el.isConnected && el.getClientRects().length) {
+        const r = el.getBoundingClientRect();
+        const below = r.top < innerHeight / 2;
+        // Above the control bar the seek bar lies between.
+        geometry = {
+          right: Math.max(12, Math.min(innerWidth - r.right, innerWidth - card.offsetWidth - 12)),
+          y: below ? r.bottom + 8 : innerHeight - r.top + 28,
+          below,
+        };
+      }
+      const g = geometry;
+      card.classList.toggle('fm-centred', !g);
+      card.style.right = g ? `${g.right}px` : '';
+      card.style.top = g && g.below ? `${g.y}px` : '';
+      card.style.bottom = g && !g.below ? `${g.y}px` : '';
+      card.style.maxHeight = g ? `min(560px, ${innerHeight - g.y - 12}px)` : '';
+    };
+
+    const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
+      .filter((el) => !el.disabled && el.getClientRects().length > 0);
+
+    // `fresh`: another page, so it starts at the top with its first control.
+    const refresh = (fresh = false) => {
+      if (!card) return;
+      const before = focusables().indexOf(document.activeElement);
+      const scroll = fresh ? 0 : body.scrollTop;
+      const page = stack[stack.length - 1]();
+      const title = familyNode('div', 'fm-title', page.title);
+      const head = familyNode('div', 'fm-bar');
+      const inner = stack.length > 1;
+      if (inner || page.back) {
+        const back = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.back, 18));
+        back.setAttribute('aria-label', backWord());
+        back.title = backWord();
+        back.addEventListener('click', () => {
+          armed = null;
+          if (!inner) { close(); page.back(); return; }
+          stack.pop();
+          refresh(true);
+        });
+        head.append(back);
+      }
+      const x = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.close, 18));
+      x.setAttribute('aria-label', words().close);
+      x.title = words().close;
+      x.addEventListener('click', () => close());
+      head.append(title, x);
+      body = familyNode('div', 'fm-body', ...page.rows.filter(Boolean).map(renderRow));
+      card.setAttribute('aria-label', page.title);
+      card.replaceChildren(head, body);
+      body.scrollTop = scroll;
+      if (before >= 0) {
+        const list = focusables();
+        (fresh ? list[0] : list[Math.min(before, list.length - 1)])?.focus({ preventScroll: true });
+      }
+      place();
+      onRefresh();
+    };
+
+    const onKeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (armed !== null) { armed = null; refresh(); } else close();
+        return;
+      }
+      if (!['Tab', 'ArrowDown', 'ArrowUp'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'Tab' && !card.contains(document.activeElement)) return;
+      const list = focusables();
+      const at = list.indexOf(document.activeElement);
+      const back = e.shiftKey || e.key === 'ArrowUp';
+      e.preventDefault();
+      e.stopPropagation();
+      const next = at < 0 ? (back ? list.length - 1 : 0) : (at + (back ? -1 : 1) + list.length) % list.length;
+      list[next]?.focus();
+    };
+    // Only a real press: other scripts work Kick's controls with synthetic ones.
+    const onOutside = (e) => {
+      if (!e.isTrusted) return;
+      if (card.contains(e.target) || (opener && opener.contains(e.target)) || keepOpen(e.target)) return;
+      close();
+    };
+
+    function open(page, { from = null } = {}) {
+      if (!card) {
+        familyMenuStyles(id);
+        opener = from;
+        card = familyNode('div', '');
+        card.id = id;
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('data-kick-family-menu', '');
+        // Kick's player and page take clicks and keys; none of ours are for them.
+        for (const type of ['click', 'dblclick', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'wheel', 'keydown', 'keyup', 'keypress']) {
+          card.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
+        }
+        // A control left focused by the mouse would take the player's Space.
+        card.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur?.(); }, true);
+        body = card;
+        geometry = null;
+        host().append(card);
+        document.addEventListener('keydown', onKeydown, true);
+        document.addEventListener('pointerdown', onOutside, true);
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, { capture: true, passive: true });
+      }
+      stack = [page];
+      armed = null;
+      refresh(true);
+      onToggle(true);
+    }
+    function close() {
+      if (!card) return;
+      const hadFocus = card.contains(document.activeElement);
+      card.remove();
+      card = null;
+      document.removeEventListener('keydown', onKeydown, true);
+      document.removeEventListener('pointerdown', onOutside, true);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, { capture: true });
+      if (hadFocus) opener?.focus?.();
+      opener = null;
+      onToggle(false);
+    }
+    return {
+      open,
+      close,
+      refresh: () => refresh(),
+      toggle: (page, options) => { if (card) close(); else open(page, options); },
+      isOpen: () => !!card,
+      contains: (el) => !!card && card.contains(el),
+    };
+  }
+
+  function familyMenuStyles(id) {
+    const styleId = `${id}-style`;
+    if (document.getElementById(styleId)) return;
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = familyMenuCss(`#${id}`);
+    (document.head || document.documentElement).append(style);
+  }
+
+  function familyMenuCss(root) {
+    return `
+      :where(${root}, ${root} *) {
+        word-break: normal;
+        overflow-wrap: break-word;
+        box-sizing: border-box;
+      }
+      ${root} {
+        position: fixed;
+        z-index: 2147483647;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        width: min(320px, calc(100vw - 24px));
+        max-height: 76vh;
+        padding: 8px 0;
+        border-radius: 18px;
+        background: #181b1f;
+        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+        color: #fff;
+        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: start;
+        animation: fm-in .12s ease-out;
+      }
+      ${root}.fm-centred {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      ${root} button {
+        margin: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+      }
+      ${root} button:focus-visible,
+      ${root} input:focus-visible {
+        outline: 2px solid #22c55e;
+        outline-offset: -2px;
+      }
+      ${root} .fm-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding: 0 8px;
+      }
+      ${root} .fm-title {
+        flex: 1;
+        min-width: 0;
+        padding-inline-start: 12px;
+        font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      ${root} .fm-icon + .fm-title {
+        padding-inline-start: 0;
+      }
+      ${root} .fm-icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 8px;
+      }
+      ${root} .fm-body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 8px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,.14) transparent;
+      }
+      ${root} .fm-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 12px;
+        border-radius: 12px;
+      }
+      ${root} .fm-label {
+        flex: 1;
+        min-width: 0;
+      }
+      ${root} .fm-value {
+        flex: none;
+        max-width: 50%;
+        color: #a9adb5;
+        font-variant-numeric: tabular-nums;
+      }
+      ${root} .fm-row > svg {
+        flex: none;
+      }
+      ${root} .fm-value + svg {
+        margin-inline-start: -8px;
+        color: #a9adb5;
+      }
+      ${root} [aria-pressed="true"],
+      ${root} .fm-pair:has([aria-pressed="true"]) {
+        background: #23272b;
+      }
+      ${root} [aria-pressed="true"]:not(.fm-icon) > svg,
+      ${root} .fm-pair > .fm-icon,
+      ${root} .fm-head > .fm-value {
+        color: #22c55e;
+      }
+      ${root} .fm-static {
+        cursor: default;
+      }
+      ${root} .fm-static > .fm-icon {
+        margin: -4px -8px -4px 0;
+        color: #a9adb5;
+      }
+      ${root} button.fm-row:hover,
+      ${root} button.fm-row:focus-visible,
+      ${root} .fm-icon:hover,
+      ${root} .fm-icon:focus-visible {
+        background-color: rgba(255,255,255,.05);
+      }
+      ${root} .fm-pair {
+        display: flex;
+        align-items: center;
+        border-radius: 12px;
+      }
+      ${root} .fm-pair > .fm-row[aria-pressed="true"] {
+        background: none;
+      }
+      ${root} .fm-pair > .fm-icon {
+        margin-inline-end: 4px;
+      }
+      ${root} .fm-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+      }
+      ${root} .fm-danger {
+        color: #fca5a5;
+      }
+      ${root} button.fm-armed {
+        background: rgba(248,113,113,.18);
+      }
+      ${root} .fm-switch {
+        position: relative;
+        flex: none;
+        width: 36px;
+        height: 20px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.28);
+        transition: background .18s ease;
+      }
+      ${root} .fm-switch > i {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .18s cubic-bezier(.2,.8,.2,1);
+      }
+      ${root} [aria-checked="true"] > .fm-switch {
+        background: #22c55e;
+      }
+      ${root} [aria-checked="true"] > .fm-switch > i {
+        transform: translateX(16px);
+      }
+      ${root} .fm-slide {
+        padding: 10px 12px 12px;
+      }
+      ${root} .fm-head {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      ${root} input[type="range"] {
+        display: block;
+        width: 100%;
+        height: 20px;
+        margin: 0;
+        accent-color: #22c55e;
+        cursor: pointer;
+      }
+      ${root} .fm-line {
+        height: 1px;
+        margin: 6px 12px;
+        background: rgba(255,255,255,.05);
+      }
+      ${root} .fm-note {
+        padding: 4px 12px 10px;
+        color: #a9adb5;
+        font-size: 12px;
+      }
+      ${root} .fm-warn {
+        display: grid;
+        gap: 4px;
+        margin: 0 4px 6px;
+        padding: 10px 12px;
+        border: 1px solid rgba(251,146,60,.35);
+        border-radius: 12px;
+        background: rgba(251,146,60,.12);
+      }
+      ${root} .fm-warn > b {
+        font-weight: 600;
+      }
+      ${root} .fm-warn > b::before {
+        content: '!';
+        content: '!' / '';
+        display: inline-block;
+        width: 16px;
+        margin-inline-end: 8px;
+        border-radius: 999px;
+        background: #fb923c;
+        color: #181b1f;
+        font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      ${root} .fm-warn > span {
+        color: #a9adb5;
+        font-size: 12px;
+      }
+      @keyframes fm-in {
+        from { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ${root},
+        ${root} .fm-switch,
+        ${root} .fm-switch > i { animation: none; transition: none; }
+      }
+    `;
+  }
+  // ── End of family ──────────────────────────────────────────────────────────
+
   // ── Persistence ────────────────────────────────────────────────────────
   // Settings are saved to localStorage under one key. Writes are debounced so
   // the per-frame width updates during a divider drag don't hammer storage.
   // All access is wrapped in try/catch (private-mode / disabled storage).
   const SETTINGS_KEY = 'kfc-settings';
+  // Which default look the saved settings were made with (see withNewLook).
+  const LOOK = 2;
   let saveTimer = 0;
   const saveSettings = () => {
     try {
@@ -2173,6 +3086,7 @@
           infoSize,
           infoStyle,
           debug: debugOn,
+          look: LOOK,
         })
       );
     } catch (_) {}
@@ -2240,6 +3154,18 @@
     if (INFO_STYLES.includes(s.infoStyle)) infoStyle = s.infoStyle;
     if (typeof s.debug === 'boolean') debugOn = s.debug;
   };
+  // Every save writes every setting, so someone who never touched the stream
+  // info still has the old default saved: every part on. Those move on to the new
+  // one, once; anyone who changed a single thing in it keeps what they chose.
+  const withNewLook = (s) => {
+    if (!s || typeof s !== 'object' || s.look >= LOOK) return s;
+    const untouched = INFO_PARTS.every(([key]) => s[key] !== false) &&
+      (s.infoPosition ?? INFO_POSITIONS[0]) === INFO_POSITIONS[0] &&
+      (s.infoSize ?? INFO_SIZES[0]) === INFO_SIZES[0] &&
+      (s.infoStyle ?? INFO_STYLES[0]) === INFO_STYLES[0];
+    if (!untouched) return s;
+    return { ...s, ...Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on])) };
+  };
   const loadSettings = () => {
     let s;
     try {
@@ -2249,24 +3175,8 @@
     } catch (_) {
       return;
     }
-    applySettings(s);
+    applySettings(withNewLook(s));
   };
-
-  const BTN_SVG = `<svg width="32" height="32" viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M8.79052 14.6146L10.9377 12.4674L8.46758 10.0061L2 16.4737L8.46758 22.9413L10.9377 20.4799L8.57232 18.1058H30V14.6146H8.79052Z"></path><path d="M29.9643 6H12.5079V9.49127H29.9643V6Z"></path><path d="M29.9643 23.4564H12.5079V26.9476H29.9643V23.4564Z"></path></svg>`;
-  // Settings header mark: the split-screen glyph of icon.svg (video, chat
-  // column, three message lines) as a line in currentColor, cropped to the
-  // glyph. The stroke is a touch heavier than the icon's 6 so it reads at
-  // 16px, as kick-third-party-emotes' panel mark does.
-  const MARK_SVG = `<svg width="16" height="16" viewBox="16 16 76 76" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="28" width="68" height="52" rx="8"></rect><path d="M64 28V80"></path><path d="M70 42H79"></path><path d="M70 54H76"></path><path d="M70 66H79"></path></g></svg>`;
-  // Layout-mode icon: two columns (video + chat) for the side/overlay toggle.
-  const MODE_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="11" height="14" rx="2"></rect><rect x="16" y="5" width="5" height="14" rx="2"></rect></svg>`;
-  // Info "i in a circle" icon for the streamer-info overlay show/hide toggle.
-  const INFO_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>`;
-  // Gear icon for the settings popover.
-  const SETTINGS_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58-1.92-3.32-2.39.96a7.33 7.33 0 0 0-1.63-.94L14.86 3h-3.72l-.36 3.18c-.58.23-1.13.54-1.63.94l-2.39-.96-1.92 3.32 2.03 1.58a7.6 7.6 0 0 0-.06.94c0 .31.02.63.06.94l-2.03 1.58 1.92 3.32 2.39-.96c.5.4 1.05.71 1.63.94l.36 3.18h3.72l.36-3.18c.58-.23 1.13-.54 1.63-.94l2.39.96 1.92-3.32-2.03-1.58zM13 15.5A3.5 3.5 0 1 1 13 8a3.5 3.5 0 0 1 0 7.5z"></path></svg>`;
-  // Chevron for the folded chat action bar's "Show more" button (Material
-  // expand_more); it turns over while the bar is open.
-  const BAR_MORE_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg>`;
 
   // Selectors — Kick changes its markup occasionally, so we try a few.
   const VIDEO_WRAPPER_SELECTORS = [
@@ -2512,7 +3422,7 @@
   };
 
   // The overlay's links and buttons sit where the pointer rests as often as
-  // the cluster's do, so they take the same guards: real input only, and not
+  // the bar's buttons do, so they take the same guards: real input only, and not
   // the click that re-activates the window (see controlsAcceptActivation).
   // Stakes are higher here — one of them is Follow.
   const overlayAcceptsActivation = (event) =>
@@ -2823,25 +3733,10 @@
     });
   };
 
-  // Non-blocking on-screen toast for surfacing errors without an `alert()` modal,
-  // which would steal focus and can break fullscreen mode in some browsers.
-  const showToast = (message) => {
-    let toast = document.getElementById(TOAST_ID);
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = TOAST_ID;
-      // Screen readers announce a status region's new text.
-      toast.setAttribute('role', 'status');
-    }
-    toast.textContent = message;
-    const host = document.fullscreenElement || document.webkitFullscreenElement || document.body;
-    if (toast.parentNode !== host) host.appendChild(toast);
-    requestAnimationFrame(() => toast.classList.add('kfc-toast-show'));
-    clearTimeout(toast._kfcTimer);
-    toast._kfcTimer = setTimeout(() => {
-      toast.classList.remove('kfc-toast-show');
-    }, 4000);
-  };
+  // A problem, said on a line above the seek bar: an alert() would take focus and
+  // can end fullscreen.
+  const showNotice = (text, action = '', onAction = () => {}) =>
+    familyNotice({ id: NOTICE_ID, text, action, onAction });
 
   // Whether `el` can be moved into the side-chat slot. A box that holds the
   // stream is the page, not the chat: moving it would take the player along, or
@@ -2942,671 +3837,10 @@
          on its own still wraps (overflow-wrap) instead of spilling out. :where()
          keeps it at zero specificity, so a rule below that wraps on purpose
          wins, and unlayered it still beats Kick's layered utilities. */
-      :where(#${WRAP_ID}, #${WRAP_ID} *, #${SETTINGS_PANEL_ID}, #${SETTINGS_PANEL_ID} *, #${TOAST_ID}, #${TOAST_ID} *, #${INFO_ID}, #${INFO_ID} *, #${BAR_MORE_ID}, #${BAR_MORE_ID} *) {
+      :where(#${INFO_ID}, #${INFO_ID} *, #${BAR_MORE_ID}, #${BAR_MORE_ID} *) {
         word-break: normal;
         overflow-wrap: break-word;
       }
-      #${WRAP_ID} {
-        position: absolute;
-        top: 1.75rem;
-        right: 1.75rem;
-        z-index: 2147483647;
-        pointer-events: auto;
-        opacity: 1;
-        transition: opacity .2s ease, right .15s ease;
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-      }
-      /* When chat is open the panel covers the top-right corner, so push the
-         control cluster left of the chat (over the video) instead of on top
-         of the chat messages. Keyed on a class on our own wrap (not .kfc-active
-         on fsEl, which Kick's React strips on re-render). */
-      #${WRAP_ID}.kfc-chat-open {
-        right: calc(1.75rem + var(--kfc-chat-width, ${CHAT_WIDTH}));
-      }
-      /* Chat docked left frees the right corner, so keep the control cluster
-         flush to the right edge instead of insetting it by the chat width. */
-      html.kfc-chat-left #${WRAP_ID}.kfc-chat-open {
-        right: 1.75rem;
-      }
-      #${WRAP_ID}.kfc-resizing {
-        transition: opacity .2s ease;
-      }
-      /* Mirrors Kick's own controls-overlay fade so the toggle button
-         disappears alongside the timeline / play controls when the user is
-         idle, and reappears as soon as the mouse moves. */
-      #${WRAP_ID}.kfc-idle {
-        opacity: 0;
-        pointer-events: none;
-      }
-      /* pointer-events is a discrete property — it flips the instant
-         .kfc-idle is dropped, while opacity still has the .2s fade ahead of
-         it, and an opacity:0 element is hit-tested normally. So without this
-         the whole cluster is fully clickable while it is still invisible, and
-         a click that arrives in that window lands on whichever control sits
-         under the cursor instead of on the video. The common way to hit it is
-         the click that re-activates the browser window on macOS: moving the
-         pointer over the window un-idles the controls, and if the cursor was
-         parked near the top-right corner the activating click opens the
-         settings panel "randomly". Stay click-through until the fade has
-         actually finished (see CONTROLS_FADE_MS, which must match the
-         transition duration above). Scoped so the buttons fall through to the
-         player but panel children — ours and the one kick-quality-saver mounts
-         into this wrap — keep working. */
-      #${WRAP_ID}.kfc-unarmed {
-        pointer-events: none;
-      }
-      #${WRAP_ID}.kfc-unarmed > *:not(button) {
-        pointer-events: auto;
-      }
-      /* Chat toggle button — the family floating button (DESIGN.md) rather
-         than Kick's native button classes. The icon is white and turns green
-         when the button is on. The height, type and icon size match
-         .kfc-control-btn and kick-quality-saver's video button, so every
-         button in the cluster, the kqs one docked in it included, is 40px
-         tall. */
-      #${BTN_ID} {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        box-sizing: border-box;
-        height: 40px;
-        padding: 0 12px;
-        font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #fff;
-        background: #181b1f;
-        border: 1px solid rgba(255,255,255,.05);
-        border-radius: 8px;
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        cursor: pointer;
-        transition: background .08s;
-        outline: none;
-        -webkit-appearance: none;
-        appearance: none;
-      }
-      /* Hover/focus: the family's light wash over the opaque surface. */
-      #${BTN_ID}:hover,
-      #${BTN_ID}:focus-visible {
-        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #181b1f;
-      }
-      #${BTN_ID}:disabled {
-        opacity: .3;
-        pointer-events: none;
-      }
-      #${BTN_ID} svg {
-        width: 20px;
-        height: 20px;
-        fill: #fff;
-        transition: transform .15s ease;
-      }
-      .kfc-active #${BTN_ID} svg { transform: scaleX(-1); }
-
-      /* Icon-only control buttons (layout-mode + info toggle), same
-         kick-* family surface as the Chat button but square. */
-      .kfc-control-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        width: 40px;
-        height: 40px;
-        padding: 0;
-        color: #fff;
-        background: #181b1f;
-        border: 1px solid rgba(255,255,255,.05);
-        border-radius: 8px;
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        cursor: pointer;
-        transition: background .08s;
-        outline: none;
-        -webkit-appearance: none;
-        appearance: none;
-      }
-      .kfc-control-btn:hover,
-      .kfc-control-btn:focus-visible {
-        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #181b1f;
-      }
-      .kfc-control-btn svg {
-        width: 20px;
-        height: 20px;
-        fill: #fff;
-      }
-      /* On: a green icon on the raised surface, for every toggle in the
-         cluster. The info toggle carries .kfc-off instead of .kfc-on. */
-      #${INFO_BTN_ID}:not(.kfc-off) { background: #23272b; }
-      .kfc-control-btn.kfc-on svg,
-      #${INFO_BTN_ID}:not(.kfc-off) svg { fill: #22c55e; }
-
-      /* Visibility: the Chat button only shows when chat is closed; the
-         layout-mode toggle only when chat is open. The info toggle is always
-         available in fullscreen. All keyed on classes on our own nodes (the
-         wrap / buttons / overlay), NOT on .kfc-active on fsEl — Kick's React
-         rewrites fsEl's className on re-render and strips our class, which
-         would intermittently revert these controls. */
-      #${MODE_BTN_ID} { display: none; }
-      #${WRAP_ID}.kfc-chat-open #${MODE_BTN_ID} { display: inline-flex; }
-      #${WRAP_ID}.kfc-chat-open #${BTN_ID} { display: none; }
-      /* Messages only hides Kick's chat header and with it Kick's Hide chat
-         button, so Chat stays in the cluster, pressed, as the way to close. */
-      #${WRAP_ID}.kfc-chat-open.kfc-messages-only #${BTN_ID} {
-        display: inline-flex;
-        background: #23272b;
-      }
-      #${WRAP_ID}.kfc-chat-open.kfc-messages-only #${BTN_ID} svg { fill: #22c55e; }
-      /* Pressed/active look when overlay mode is on, so the toggle's state is
-         legible without a second icon. */
-      #${MODE_BTN_ID}.kfc-on {
-        background: #23272b;
-      }
-      #${SETTINGS_BTN_ID}.kfc-on {
-        background: #23272b;
-      }
-      /* The settings panel shares kick-quality-saver's panel design, the
-         family settings card (DESIGN.md). It is anchored under the control wrap
-         (no modal backdrop), and it carries NO backdrop-filter: the surface is
-         opaque, so blurring what sits behind it only costs a compositing
-         layer over the video.
-
-         max-height + overflow-y match kick-quality-saver's .kqs-card verbatim,
-         including the 76vh: without them the panel simply ran off the bottom of
-         the screen with no way to reach the last rows. At ~660px of content it
-         already needs ~735px from the top of the fullscreen element, so a 720p
-         display — or any browser zoom past ~110% — clipped "Reset settings"
-         off-screen, and every settings row added since made that worse. 76vh
-         clears the panel's own ~76px top offset on every display size (~7vh at
-         1080p, ~10.5vh at 720p), so the anchored panel needs no tighter bound
-         than the centered card kqs uses. The children never shrink into the
-         cap — flex items keep their content-based min-height: auto — so the
-         overflow scrolls instead. */
-      #${SETTINGS_PANEL_ID} {
-        position: absolute;
-        top: calc(100% + .5rem);
-        right: 0;
-        width: 320px;
-        max-height: 76vh;
-        overflow-y: auto;
-        display: none;
-        flex-direction: column;
-        gap: 1.25rem;
-        padding: 1rem;
-        color: #fff;
-        background: #181b1f;
-        border-radius: 18px;
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-        box-sizing: border-box;
-        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      }
-      #${WRAP_ID}.kfc-settings-open #${SETTINGS_PANEL_ID} {
-        display: flex;
-        animation: kfc-settings-rise .2s cubic-bezier(.16, 1, .3, 1);
-      }
-      /* Fade and drop only — no scale. kick-quality-saver's card rises with a
-         scale(.97) as well, which reads as a zoom on its centred card, but on
-         this panel, pinned under the gear, scaling around the centre slid the
-         left edge — the one seen against the video — ~4.5px left as it opened
-         (and around the top-right corner it would slide twice as far). */
-      @keyframes kfc-settings-rise {
-        from { opacity: 0; transform: translateY(-8px); }
-      }
-      #${SETTINGS_PANEL_ID} :focus-visible {
-        outline: 2px solid #22c55e;
-        outline-offset: 2px;
-      }
-      /* The family scrollbar (kqs .kqs-card): thin, translucent, inset by a
-         transparent border so the thumb doesn't touch the panel's rounded edge.
-         Without this the panel would get the platform default, which is far
-         heavier than the one the sibling panel shows on the same screen. */
-      #${SETTINGS_PANEL_ID}::-webkit-scrollbar {
-        width: 8px;
-      }
-      /* The track stops where the 18px corners begin, or the thumb runs into
-         the curve at the top and bottom. */
-      #${SETTINGS_PANEL_ID}::-webkit-scrollbar-track {
-        margin: 18px 0;
-        background: transparent;
-      }
-      #${SETTINGS_PANEL_ID}::-webkit-scrollbar-thumb {
-        background: rgba(255,255,255,.14);
-        border: 2px solid transparent;
-        background-clip: padding-box;
-        border-radius: 999px;
-      }
-      /* That 8px track comes out of the content box, on the right only, so a
-         panel tall enough to scroll sat 8px off-centre (17px of inset on the
-         left, 25px on the right) and its rows stopped lining up with the
-         control cluster above. Always reserving the track and taking its width
-         back out of the right padding keeps both insets equal, and keeps the
-         content the same width whether the panel scrolls or not. The track is
-         transparent and has no thumb until there is something to scroll, so a
-         panel that fits shows nothing. Only where ::-webkit-scrollbar sets the
-         width: elsewhere the scrollbar is the platform's, of unknown size. */
-      @supports selector(::-webkit-scrollbar) {
-        #${SETTINGS_PANEL_ID} {
-          overflow-y: scroll;
-          padding-right: calc(1rem - 8px);
-        }
-      }
-
-      /* Header: icon mark, name, close. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-head {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-mark {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
-        background: rgba(34,197,94,.1);
-        border: 1px solid rgba(34,197,94,.22);
-      }
-      /* The script icon's split-screen glyph, drawn as a line in the accent. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-mark svg {
-        width: 16px;
-        height: 16px;
-        color: #22c55e;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-titles {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-name {
-        font: 700 18px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        letter-spacing: -.01em;
-        color: #fff;
-      }
-      /* Status line under the title, as the quality-saver card's .kqs-sub: the
-         chat layout first, in green, then the width preset. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-sub {
-        font: 400 12px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #a9adb5;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-sub b {
-        font-weight: 600;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-close {
-        margin-left: auto;
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        color: #fff;
-        font: 600 13px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        cursor: pointer;
-        -webkit-appearance: none;
-        appearance: none;
-        transition: background .15s ease, transform .1s ease;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-close:hover,
-      #${SETTINGS_PANEL_ID} .kfc-settings-close:focus-visible {
-        background: rgba(255,255,255,.05);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-close:active { transform: scale(.97); }
-
-      /* One group per topic: a label over its controls. */
-      #${SETTINGS_PANEL_ID} .kfc-kick-note {
-        padding: 10px 12px;
-        border: 1px solid rgba(251,146,60,.35);
-        border-radius: 12px;
-        background: rgba(251,146,60,.12);
-        color: #a9adb5;
-        font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-kick-note[hidden] {
-        display: none;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-kick-note-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 4px;
-        color: #fff;
-        font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-kick-note-title::before {
-        content: '!';
-        content: '!' / '';
-        flex: none;
-        width: 16px;
-        border-radius: 999px;
-        background: #fb923c;
-        color: #181b1f;
-        font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        text-align: center;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-group {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-title {
-        padding-top: 1rem;
-        border-top: 1px solid rgba(255,255,255,.05);
-        font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #fff;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-row {
-        display: grid;
-        gap: 8px;
-      }
-      /* A labelled setting after another one: more room above its label than
-         under it, so the label belongs to its own control. The first row sits
-         right after the group's title. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-row:not(:nth-child(2)) {
-        margin-top: 6px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-label {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        font-weight: 400;
-        color: #fff;
-      }
-      /* The live value of each row (width in px, opacity %, delay in s) is
-         the family green Tag, like the quality-saver panel's channel tag. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-label > span:last-child {
-        flex: none;
-        padding: 4px 6px;
-        border-radius: 6px;
-        font: 600 12px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #4ade80;
-        background: rgba(34,197,94,.1);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-check {
-        display: flex;
-        /* Text on the left, toggle switch on the right. row-reverse keeps the
-           input first in the DOM (label/state wiring unchanged) while showing
-           it on the trailing edge. */
-        flex-direction: row-reverse;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 7px 0;
-        font-weight: 400;
-        line-height: 1.3;
-        color: #fff;
-        cursor: pointer;
-      }
-      /* Toggle rows live in a gap-less container (like the quality-saver
-         panel's .kqs-switches), so their own 7px top/bottom padding is the
-         only vertical spacing — each row gets equal padding above and below.
-         Putting them straight in the group instead would add the group's gap
-         under every row, so the text rode high with a big gap beneath it. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-switches {
-        display: flex;
-        flex-direction: column;
-      }
-      /* When the toggle block ends a group, its last row's 7px bottom padding
-         would add to the gap between groups. Pull it back by 7px so every group
-         is the same distance from the next. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-group > .kfc-settings-switches:last-child {
-        margin-bottom: -7px;
-      }
-      #${SETTINGS_PANEL_ID} input[type="range"] {
-        width: 100%;
-        accent-color: #22c55e;
-      }
-      /* Plain sliders (hide delay, stream-info backdrop) get the same custom
-         track/thumb as the opacity slider below, minus its checkerboard
-         preview, so no native control is left sitting among the styled ones. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input,
-      #${SETTINGS_PANEL_ID} .kfc-settings-idle-input {
-        -webkit-appearance: none;
-        appearance: none;
-        height: 16px;
-        background: transparent;
-        cursor: pointer;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input::-webkit-slider-runnable-track,
-      #${SETTINGS_PANEL_ID} .kfc-settings-idle-input::-webkit-slider-runnable-track {
-        height: 6px;
-        margin: 5px 0;
-        border-radius: 999px;
-        background: rgba(255,255,255,.14);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input::-moz-range-track,
-      #${SETTINGS_PANEL_ID} .kfc-settings-idle-input::-moz-range-track {
-        height: 6px;
-        border-radius: 999px;
-        background: rgba(255,255,255,.14);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input::-webkit-slider-thumb,
-      #${SETTINGS_PANEL_ID} .kfc-settings-idle-input::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 16px;
-        height: 16px;
-        margin-top: -5px;
-        border-radius: 50%;
-        background: #fff;
-        border: 2px solid #22c55e;
-        box-shadow: 0 1px 3px rgba(0,0,0,.5);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input::-moz-range-thumb,
-      #${SETTINGS_PANEL_ID} .kfc-settings-idle-input::-moz-range-thumb {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: #fff;
-        border: 2px solid #22c55e;
-        box-shadow: 0 1px 3px rgba(0,0,0,.5);
-      }
-      /* Overlay-opacity slider: a custom track that previews the effect — a
-         checkerboard (transparency) on the left fading into the near-opaque
-         dark panel colour on the right, so the difference between low and high
-         opacity is visible at a glance. The two other sliders keep the plain
-         green native track above. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input {
-        -webkit-appearance: none;
-        appearance: none;
-        height: 16px;
-        background: transparent;
-        cursor: pointer;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input::-webkit-slider-runnable-track {
-        height: 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(255,255,255,.14);
-        background:
-          linear-gradient(90deg, rgba(14,14,16,.18), rgba(14,14,16,.96)),
-          conic-gradient(#8a8a8a 0 25%, #cfcfcf 0 50%, #8a8a8a 0 75%, #cfcfcf 0);
-        background-size: 100% 100%, 12px 12px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input::-moz-range-track {
-        height: 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(255,255,255,.14);
-        background:
-          linear-gradient(90deg, rgba(14,14,16,.18), rgba(14,14,16,.96)),
-          conic-gradient(#8a8a8a 0 25%, #cfcfcf 0 50%, #8a8a8a 0 75%, #cfcfcf 0);
-        background-size: 100% 100%, 12px 12px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 16px;
-        height: 16px;
-        margin-top: -2px;
-        border-radius: 50%;
-        background: #fff;
-        border: 2px solid #22c55e;
-        box-shadow: 0 1px 3px rgba(0,0,0,.5);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-opacity-input::-moz-range-thumb {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: #fff;
-        border: 2px solid #22c55e;
-        box-shadow: 0 1px 3px rgba(0,0,0,.5);
-      }
-      /* Settings toggles are styled as switches (the underlying control stays a
-         native checkbox for state + accessibility). */
-      #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"] {
-        -webkit-appearance: none;
-        appearance: none;
-        position: relative;
-        flex: 0 0 auto;
-        width: 40px;
-        height: 24px;
-        margin: 0;
-        border-radius: 999px;
-        background: transparent;
-        border: 1px solid rgba(255,255,255,.4);
-        cursor: pointer;
-        transition: background .18s ease, border-color .18s ease;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 3px;
-        width: 16px;
-        height: 16px;
-        transform: translateY(-50%);
-        border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 1px 3px rgba(0,0,0,.5);
-        transition: transform .18s cubic-bezier(.2, .8, .2, 1);
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked {
-        background: #22c55e;
-        border-color: #22c55e;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked::before {
-        transform: translate(16px, -50%);
-      }
-      /* On/off choices that don't exclude each other: the family toggle chips. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-toggles {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-row[hidden] { display: none; }
-      /* Two columns, not four: these presets are words ("Compact"), not the
-         short quality codes the sibling panel's chips carry, and they overflow
-         a quarter-width chip. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-buttons {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 4px;
-        border-radius: 12px;
-        background: #090b0f;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-buttons.kfc-cols-3 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip {
-        box-sizing: border-box;
-        min-width: 0;
-        min-height: 36px;
-        padding: 0 .4rem;
-        color: #a9adb5;
-        background: #23272b;
-        border: 0;
-        border-radius: 8px;
-        font: 600 14px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        text-align: center;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        cursor: pointer;
-        -webkit-appearance: none;
-        appearance: none;
-        transition: background .15s ease, color .15s ease, transform .1s ease;
-      }
-      /* Keyboard focus takes the hover look as well as the ring (0.30.1), as on
-         the close and reset buttons and the sibling scripts' chips. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip:hover,
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip:focus-visible {
-        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
-        color: #fff;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-chip:active { transform: scale(.97); }
-      #${SETTINGS_PANEL_ID} .kfc-settings-toggles .kfc-settings-chip.kfc-selected {
-        background: rgba(34,197,94,.14);
-        color: #4ade80;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-toggles .kfc-settings-chip.kfc-selected:hover,
-      #${SETTINGS_PANEL_ID} .kfc-settings-toggles .kfc-settings-chip.kfc-selected:focus-visible {
-        background: rgba(34,197,94,.18);
-      }
-      /* The width presets are a pick-one choice: a dark track with the preset
-         matching the current chat width (persisted across reloads) lifted. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-buttons .kfc-settings-chip {
-        min-height: 34px;
-        background: transparent;
-        padding: 0 2px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-buttons .kfc-settings-chip.kfc-selected {
-        background: #23272b;
-        color: #fff;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset-row {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset-row.kfc-armed {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset-row[hidden],
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset-cancel[hidden] {
-        display: none;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset {
-        width: 100%;
-        color: #fca5a5;
-      }
-      /* Reset is destructive, so it goes red on hover/focus (same chip shape,
-         red tint + border + text) instead of the default hover. Declared after
-         the generic chip:hover rule so it wins on source order. */
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset:hover,
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset:focus-visible {
-        background: rgba(239,68,68,.14);
-        color: #fca5a5;
-      }
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed,
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed:hover,
-      #${SETTINGS_PANEL_ID} .kfc-settings-reset.kfc-armed:focus-visible {
-        background: rgba(248,113,113,.18);
-        color: #fca5a5;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #${WRAP_ID}.kfc-settings-open #${SETTINGS_PANEL_ID} { animation: none; }
-        #${SETTINGS_PANEL_ID} .kfc-settings-chip,
-        #${SETTINGS_PANEL_ID} .kfc-settings-close,
-        #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"],
-        #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]::before {
-          transition: none;
-        }
-      }
-      /* Hide the streamer-info overlay when the user has toggled it off. */
-      #${INFO_ID}.kfc-hidden { display: none !important; }
-
       .kfc-active { background: #000; }
       /* We mark Kick's full-coverage player layers in place rather than moving
          them into a wrapper. Wrapping fsEl's children caused React's reconciler
@@ -3867,52 +4101,32 @@
         display: inline-flex !important;
         flex-shrink: 0 !important;
       }
-      /* Our button, so the kick-* family look of the Chat button (surface,
-         border, shadow, radius, type, green icon), at 32px tall to sit in
-         Kick's 32px row beside its send button. No blur: the surface is
-         opaque. While the bar is open it takes the family pressed tint. */
+      /* Plain text in Kick's 32px row, the same as kick-chat-utils' button. */
       #${BAR_MORE_ID} {
         align-items: center;
-        gap: 6px;
         box-sizing: border-box;
         height: 32px;
         margin: 0;
-        padding: 0 11px 0 7px;
+        padding: 0 8px;
         font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #fff;
+        color: #a9adb5;
         white-space: nowrap;
-        background: #23272b;
+        background: none;
         border: 0;
         border-radius: 8px;
         cursor: pointer;
-        transition: background .08s;
-        outline: none;
-        -webkit-appearance: none;
-        appearance: none;
       }
       #${BAR_MORE_ID}:hover,
       #${BAR_MORE_ID}:focus-visible {
-        background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
+        color: #fff;
+        background: rgba(255,255,255,.05);
       }
-      /* Keyboard focus on the script's floating buttons: the hover tint plus
-         the family focus ring (DESIGN.md, 0.31.0). A mouse click never shows
-         it: the Chat, control and Show more buttons blur after a click. */
-      #${BTN_ID}:focus-visible,
-      .kfc-control-btn:focus-visible,
       #${BAR_MORE_ID}:focus-visible {
         outline: 2px solid #22c55e;
-        outline-offset: 2px;
+        outline-offset: -2px;
       }
-      #${BAR_MORE_ID} svg {
-        flex-shrink: 0;
-        width: 18px;
-        height: 18px;
-        fill: #fff;
-        transition: transform .15s ease;
-      }
-      .kfc-chat-slot.kfc-bar-open #${BAR_MORE_ID} svg {
-        fill: #22c55e;
-        transform: rotate(180deg);
+      #${BAR_MORE_ID}[aria-expanded="true"] svg {
+        color: #22c55e;
       }
       /* Open, the points/Kicks/drops group takes the first row on its own
          and "Show less" opens the second, left of the gear + Chat, at every
@@ -3992,20 +4206,24 @@
          transparency is keyed on a class on our own chat slot, which Kick
          never touches. */
       .kfc-chat-slot.kfc-overlay {
-        background: rgba(14,14,16,var(--kfc-overlay-opacity,.55));
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
+        /* A shade that fades into the picture, not a box. */
+        background: linear-gradient(var(--kfc-overlay-to, to left),
+          rgba(9,11,15,calc(var(--kfc-overlay-opacity,.55) * 1.25)),
+          rgba(9,11,15,calc(var(--kfc-overlay-opacity,.55) * .55)));
         transition: opacity .2s ease;
         /* Readability for chat text over video, since Kick's own opaque
            backgrounds are stripped below. Same trick as the info overlay. */
         text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5);
+      }
+      html.kfc-chat-left .kfc-chat-slot.kfc-overlay {
+        --kfc-overlay-to: to right;
       }
       .kfc-chat-slot.kfc-overlay.kfc-overlay-idle {
         opacity: 0;
         pointer-events: none;
       }
       /* Strip Kick's opaque chat backgrounds in overlay mode so the slot's
-         frosted backdrop (and the video behind it) shows through instead of a
+         shade (and the video behind it) shows through instead of a
          solid dark panel. Backgrounds only — text, emotes (<img>), and badges
          are untouched.
          Only in Kick's classic design. The new one (data-theme="next") paints
@@ -4063,9 +4281,8 @@
       }
 
       /* The new design's cards and pop-ups are glass: 94% fill plus a blur.
-         Inside this slot, which blurs too, that blur doesn't hide what is
-         under them, so messages showed faintly through Send KICKs, Identity
-         and the rest. Make the glass solid through Kick's own variable. */
+         Over the messages in here that let the text show faintly through Send
+         KICKs, Identity and the rest. Make the glass solid through Kick's own variable. */
       html[data-theme="next"] .kfc-chat-slot.kfc-overlay [class*="--chat-glass-alpha"] {
         --chat-glass-alpha: 100% !important;
       }
@@ -4171,7 +4388,7 @@
       /* Kick's thread panel (see "Reply thread"), at Kick's own size and 8px
          gap from the chat. The bottom offset is the one Kick uses in theatre
          mode, where its player controls are under the panel too. Below the
-         divider, the control cluster and Kick's popups, so a chatter card or
+         divider and Kick's popups, so a chatter card or
          an emote tooltip opened from the thread shows above it. */
       #${THREAD_ID} {
         position: fixed;
@@ -4205,7 +4422,7 @@
       /* Kick's own menus, dialogs and tooltips inside the fullscreen element
          — opened from the overlay's buttons, or Kick's own player menus — go
          above this script's controls, chat and stream info, as a popup does.
-         Same top value as the cluster; later in the DOM, so they win. */
+         */
       :fullscreen > [data-fullscreen-portal-owner],
       :fullscreen > [data-radix-popper-content-wrapper],
       :fullscreen #user-identity {
@@ -4228,98 +4445,84 @@
         z-index: 2147483647 !important;
       }
 
-      /* Twitch-style streamer info overlay. A clone of Kick's existing
-         channel-info card pinned to the top-left of the fullscreen element,
-         tied to the same idle fade as the toggle button so it appears with
-         the controls/timeline and disappears with them. Mostly click-through
-         so empty overlay space still passes clicks to the player.
-         Background is fully transparent — readability comes from a text
-         shadow propagated to all descendants, the same trick Twitch uses
-         for its fullscreen channel-info overlay. The wrapper itself remains
-         click-through, while the cloned card content opts back into pointer
-         events so links work and text can be selected. */
+      /* The stream info: the title, then name · category · viewers, as plain
+         text over the picture. Copies of the parts of Kick's channel card, tied
+         to the fade of the control bar. */
       #${INFO_ID} {
         position: absolute;
         top: 1.75rem;
-        /* Offset right of the chat panel when chat is docked left (0 otherwise),
-           so the info overlay isn't hidden behind the chat. */
+        /* Clear of a chat docked on the left (0 otherwise). */
         left: calc(var(--kfc-info-offset, 0px) + 1.75rem);
-        z-index: 2147483646;
-        /* Cap width to what's left between the offset (chat width when docked
-           left) and the right edge, so it never overflows the viewport. */
+        z-index: 2147483640;
+        /* What is left between the chat and the edges. */
         max-width: calc(min(60%, 100% - var(--kfc-info-offset, 0px) - 3.5rem, ${INFO_MAX_WIDTH}) / var(--kfc-info-scale, 1));
-        pointer-events: none;
-        opacity: 1;
-        transition: opacity .2s ease;
-        color: #fff;
-        /* Subtle dark gradient backdrop so the cloned card text stays readable
-           over bright video, while still feeling like an overlay (no hard box).
-           Alpha is driven by --kfc-info-bg-opacity (default 0.6); the second
-           stop keeps the original ~0.58 ratio for the same soft gradient. */
-        background: linear-gradient(135deg,
-          rgba(0,0,0,var(--kfc-info-bg-opacity,.6)),
-          rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 0.58)));
         padding: .75rem 1rem;
         border-radius: 12px;
         box-sizing: border-box;
-        user-select: text;
-        -webkit-user-select: text;
+        color: #fff;
+        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5);
+        opacity: 1;
+        transition: opacity .2s ease;
+        /* The space around the text is the player's. */
+        pointer-events: none;
       }
       /* Kick's card is a size container (@container) since its December 2026
-         redesign. In the overlay, which takes the width of what it holds, a
-         size container holds nothing and the card collapses to no width. */
+         redesign. In here, where the box takes the width of what it holds, a
+         size container holds nothing and collapses to no width. */
       #${INFO_ID},
       #${INFO_ID} * {
         container-type: normal !important;
       }
-      /* Since the December 2026 redesign Kick's player shows its own
-         viewer-count chip in this corner (1rem in, 30px tall) and keeps it up
-         when its controls fade. The overlay carries the same count, so the
-         chip fades out while the overlay is up and back in when it goes.
-         Opacity only: the chip is Kick's node. syncInfoHost() says when, on
-         an attribute: a :has() on the fullscreen element made Chrome restyle
-         or lay out the page on every change in it, chat messages included. */
+      /* Kick's player shows its own viewer-count chip in this corner (1rem in,
+         30px tall) and keeps it up when its controls fade. The line carries the
+         same count, so the chip fades out while the line is up and back in when
+         it goes. Opacity only: the chip is Kick's node. syncInfoHost() says
+         when, on an attribute: a :has() on the fullscreen element made Chrome
+         restyle or lay out the page on every change in it, chat messages
+         included. */
       [${INFO_HOST_ATTR}] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
         transition: opacity .2s ease;
       }
       [${INFO_HOST_ATTR}="count"] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
         opacity: 0 !important;
       }
-      /* With no count of its own (or with it turned off) the overlay leaves
-         the chip up and starts below it. */
-      #${INFO_ID}.kfc-info-below-chip:not(.kfc-info-right):not(.kfc-info-bottom) {
-        top: calc(1rem + 30px + .5rem);
-      }
-      /* The other corners. Top right starts under the control cluster (40px
-         tall), the bottom ones above Kick's own controls; both right ones stay
-         clear of a chat docked there. */
       #${INFO_ID}.kfc-info-right {
         left: auto;
         right: calc(var(--kfc-info-right-offset, 0px) + 1.75rem);
-        top: calc(1.75rem + 40px + .5rem);
         max-width: calc(min(60%, 100% - var(--kfc-info-right-offset, 0px) - 3.5rem, ${INFO_MAX_WIDTH}) / var(--kfc-info-scale, 1));
       }
+      /* Above Kick's control bar and the line for notices over it. */
       #${INFO_ID}.kfc-info-bottom {
         top: auto;
-        /* On a VOD, above kick-vod-resume's toast and skip buttons too: it
-           writes where their row ends, from the bottom of the player. */
-        bottom: max(6rem, calc(var(--kvr-row-top, 0px) + .5rem));
+        bottom: 8rem;
       }
-      /* Sizes scale the whole box from its corner. A transform, not zoom:
-         popups are placed by getBoundingClientRect(), which Safari has not
-         always reported the same way under zoom. */
-      #${INFO_ID}.kfc-info-small,
-      #${INFO_ID}.kfc-info-large {
-        transform: scale(var(--kfc-info-scale));
-        transform-origin: top left;
+      /* The default look: no box, only a shade that fades out from the edge of
+         the picture, as Kick's own controls have at the bottom. */
+      #${INFO_ID}.kfc-info-soft {
+        top: 0;
+        left: var(--kfc-info-offset, 0px);
+        right: var(--kfc-info-right-offset, 0px);
+        max-width: none;
+        padding: 22px 24px 70px;
+        border-radius: 0;
+        background: linear-gradient(rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 1.25)), rgba(0,0,0,0));
       }
-      #${INFO_ID}.kfc-info-small { --kfc-info-scale: .85; }
-      #${INFO_ID}.kfc-info-large { --kfc-info-scale: 1.25; }
-      #${INFO_ID}.kfc-info-right { transform-origin: top right; }
-      #${INFO_ID}.kfc-info-bottom { transform-origin: bottom left; }
-      #${INFO_ID}.kfc-info-right.kfc-info-bottom { transform-origin: bottom right; }
-      /* Background styles; the plain rule above is the soft one. */
+      #${INFO_ID}.kfc-info-soft.kfc-info-bottom {
+        top: auto;
+        bottom: 0;
+        padding: 70px 24px 8rem;
+        background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 1.25)));
+      }
+      /* With no count of its own (or with it turned off) the line leaves
+         Kick's chip up and starts below it. */
+      #${INFO_ID}.kfc-info-below-chip:not(.kfc-info-right):not(.kfc-info-bottom) {
+        top: calc(1rem + 30px + .5rem);
+      }
+      #${INFO_ID}.kfc-info-soft.kfc-info-below-chip:not(.kfc-info-right):not(.kfc-info-bottom) {
+        top: 0;
+        padding-top: calc(1rem + 30px + .5rem);
+      }
       #${INFO_ID}.kfc-info-solid {
         padding: 1rem;
         background: #181b1f;
@@ -4337,217 +4540,138 @@
         padding: 0;
         background: none;
       }
-      /* Kick puts the title, category and tags in a padded box of their own.
-         Inside the overlay that is a card in a card: drop the box, so the
-         text lines up with the avatar on the overlay's one surface. */
-      #${INFO_ID} [data-testid="title-card"] {
-        padding: 0 !important;
-        background: none !important;
-        border-radius: 0 !important;
+      /* Sizes scale from the corner: the whole box, or the text on the shade.
+         A transform, not zoom: popups are placed by getBoundingClientRect(),
+         which Safari has not always reported the same way under zoom. */
+      #${INFO_ID}.kfc-info-small { --kfc-info-scale: .85; }
+      #${INFO_ID}.kfc-info-large { --kfc-info-scale: 1.25; }
+      #${INFO_ID}:not(.kfc-info-soft):not(.kfc-info-medium),
+      #${INFO_ID}.kfc-info-soft:not(.kfc-info-medium) > .kfc-info-card {
+        transform: scale(var(--kfc-info-scale));
+        transform-origin: top left;
       }
-      #${INFO_ID} :has(> [data-testid="title-card"]) {
-        padding-top: .625rem !important;
-      }
-      #${INFO_ID} *,
-      #${INFO_ID} *::before,
-      #${INFO_ID} *::after {
-        user-select: text !important;
-        -webkit-user-select: text !important;
+      #${INFO_ID}.kfc-info-right:not(.kfc-info-soft),
+      #${INFO_ID}.kfc-info-right.kfc-info-soft > .kfc-info-card { transform-origin: top right; }
+      #${INFO_ID}.kfc-info-bottom:not(.kfc-info-soft),
+      #${INFO_ID}.kfc-info-bottom.kfc-info-soft > .kfc-info-card { transform-origin: bottom left; }
+      #${INFO_ID}.kfc-info-right.kfc-info-bottom:not(.kfc-info-soft),
+      #${INFO_ID}.kfc-info-right.kfc-info-bottom.kfc-info-soft > .kfc-info-card { transform-origin: bottom right; }
+
+      #${INFO_ID}.kfc-hidden,
+      #${INFO_ID}.kfc-info-empty {
+        display: none !important;
       }
       #${INFO_ID}.kfc-idle {
         opacity: 0;
       }
-      /* The overlay carries links and Kick's action buttons, so it follows
-         the cluster's click-through rules: nothing in it is clickable while
-         faded out, or while fading back in (.kfc-unarmed — see the comment
-         on #${WRAP_ID}.kfc-unarmed). The !important beats the
-         pointer-events: auto the cloned card and its links opt into below. */
-      #${INFO_ID}.kfc-idle,
-      #${INFO_ID}.kfc-idle *,
-      #${INFO_ID}.kfc-unarmed,
-      #${INFO_ID}.kfc-unarmed * {
-        pointer-events: none !important;
+      #${INFO_ID} * {
+        user-select: text !important;
+        -webkit-user-select: text !important;
       }
-      /* Reset positioning on the clone's root so a card that was originally
-         absolutely positioned within its page layout doesn't escape the
-         overlay frame. Inherited Tailwind utility classes (flex / gap /
-         text-* / etc.) on descendants are preserved. */
-      #${INFO_ID} > * {
-        position: static !important;
-        margin: 0 !important;
-        width: auto !important;
-        max-width: 100% !important;
-        background: transparent !important;
-        pointer-events: auto !important;
-      }
+      #${INFO_ID} > *,
       #${INFO_ID} a,
       #${INFO_ID} button {
         pointer-events: auto !important;
       }
       #${INFO_ID} a {
         cursor: pointer !important;
+        text-decoration: none;
       }
-      /* Viewer-count badge inlined next to the category link, e.g.
-         "IRL • 682 Viewers". The cloned badge is forced to inline-flex so
-         it sits on the same row as the category. The separator is drawn
-         as a CSS circle so it doesn't depend on font glyph rendering. */
-      #${INFO_ID} .kfc-info-separator {
-        display: inline-block !important;
-        width: .38em !important;
-        height: .38em !important;
-        margin: 0 .4rem !important;
-        border-radius: 999px !important;
-        background: #fff !important;
-        background-color: #fff !important;
-        opacity: 1 !important;
-        vertical-align: middle !important;
-        flex: 0 0 auto !important;
+      #${INFO_ID} a:hover {
+        text-decoration: underline;
       }
-      #${INFO_ID} .kfc-info-viewer-inline {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: .25rem !important;
+      /* Links and Kick's own buttons are in here, so nothing takes a click
+         while it is faded out, or while it is still fading in (.kfc-unarmed):
+         pointer-events flips at once, the opacity takes .2s, and a click that
+         lands in between was aimed at the video. */
+      #${INFO_ID}.kfc-idle,
+      #${INFO_ID}.kfc-idle *,
+      #${INFO_ID}.kfc-unarmed,
+      #${INFO_ID}.kfc-unarmed * {
+        pointer-events: none !important;
+      }
+
+      /* layoutInfoLines() puts the parts of Kick's card on two lines: the
+         title, then name · category · viewers. The boxes are ours; the parts in
+         them are copies with Kick's classes, hence the !important. */
+      #${INFO_ID} .kfc-info-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: fit-content;
+        max-width: 100%;
+      }
+      #${INFO_ID}.kfc-info-soft .kfc-info-card {
+        max-width: min(calc(100% / var(--kfc-info-scale, 1)), 720px);
+      }
+      #${INFO_ID}.kfc-info-right .kfc-info-card {
+        margin-left: auto;
+      }
+      #${INFO_ID} .kfc-info-lines {
+        min-width: 0;
+      }
+      #${INFO_ID} .kfc-info-lines > *,
+      #${INFO_ID} .kfc-info-meta > *,
+      #${INFO_ID} .kfc-info-title * {
         margin: 0 !important;
-        vertical-align: middle !important;
-        background: transparent !important;
-        background-color: transparent !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        background: none !important;
       }
-      #${INFO_ID} .kfc-info-viewer-inline * {
-        background: transparent !important;
-        background-color: transparent !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-      }
-      #${INFO_ID} .kfc-info-viewer-inline svg,
-      #${INFO_ID} .kfc-info-viewer-inline svg * {
-        fill: #fff !important;
-        stroke: #fff !important;
-      }
-      #${INFO_ID} .kfc-info-viewer-inline [class~="text-primary-base"] {
-        color: ${VIEWER_COUNT_COLOR} !important;
-      }
-      #${INFO_ID} .kfc-info-viewer-inline [class~="text-subtle"] {
-        color: #fff !important;
-      }
-      #${INFO_ID} .kfc-info-category-inline,
-      #${INFO_ID} .kfc-info-category-inline * {
-        background: transparent !important;
-        background-color: transparent !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        /* Kick renders the category link in a lighter weight than the rest
-           of the overlay; bump it so "IRL" matches the streamer name / title
-           / viewer-count text instead of looking thin. */
-        font-weight: 600 !important;
-      }
-      /* Kick's action column (follow / subscribe / gift subs, then share and
-         report) is stacked under the card — Kick's own narrow-screen layout
-         — rather than beside it, so the overlay stays a compact block in the
-         corner instead of a banner across the top of the video. Its two rows
-         become one. */
-      #${INFO_ID} .kfc-info-stacked {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        justify-content: flex-start !important;
-        gap: .75rem !important;
-      }
-      #${INFO_ID} .kfc-info-actions {
-        /* Kick pushes the column right with ml-auto (lg:ml-auto since the
-           December 2026 redesign), which in the stacked card is the far edge. */
-        margin-left: 0 !important;
-        flex-direction: row !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: .5rem !important;
-      }
-      #${INFO_ID} .kfc-info-actions > * {
-        align-self: auto !important;
-      }
-      /* Per-part visibility from the settings panel. Set on the wrapper,
-         which survives the reclone that replaces the card under it. */
-      #${INFO_ID}.kfc-info-no-actions .kfc-info-actions,
-      #${INFO_ID}.kfc-info-no-tags .kfc-info-tag,
-      #${INFO_ID}.kfc-info-no-avatar .kfc-info-avatar,
-      #${INFO_ID}.kfc-info-no-name .kfc-info-name,
-      #${INFO_ID}.kfc-info-no-followers .kfc-info-followers,
-      #${INFO_ID}.kfc-info-no-viewers :is([data-testid="viewer-count"], .kfc-info-viewer-inline, .kfc-info-separator),
-      #${INFO_ID}.kfc-info-no-title .kfc-info-title,
-      #${INFO_ID}.kfc-info-no-category .kfc-info-category,
-      #${INFO_ID}.kfc-info-empty {
-        display: none !important;
-      }
-      /* A row with nothing left in it takes its spacing along. */
-      #${INFO_ID}.kfc-info-no-identity .kfc-info-stacked > :not(.kfc-info-actions):not(:has(.kfc-info-title)),
-      #${INFO_ID}.kfc-info-no-stream :has(> [data-testid="title-card"]) {
-        display: none !important;
-      }
-      #${INFO_ID}.kfc-info-no-identity.kfc-info-no-actions :has(> [data-testid="title-card"]) {
-        padding-top: 0 !important;
-      }
-      /* Boost streamer name prominence. The cloned card's headings (or
-         heading-shaped class patterns) get bolder white text so the name
-         reads as the top element above the title. Size is only slightly
-         larger than body text so a long username doesn't dominate the
-         overlay (Kick's own compact card uses a similar restrained
-         hierarchy). Not the title: Kick marks it up as an <h2> too, and
-         sized and weighted like the name the two read as one block. It keeps
-         Kick's own smaller, semibold text. */
-      #${INFO_ID} :is(h1, h2, h3, [class*="username" i], [class*="streamer-name" i], [class*="channel-name" i]):not(${STREAM_TITLE_SEL}) {
-        font-size: 1.15em !important;
+      #${INFO_ID} .kfc-info-title,
+      #${INFO_ID} .kfc-info-title * {
+        font-size: 18px !important;
         font-weight: 700 !important;
-        line-height: 1.2 !important;
+        line-height: 26px !important;
         color: #fff !important;
       }
-      /* Allow the stream title to wrap to 2 rows. Kick applies Tailwind's
-         'truncate' / 'line-clamp-1' classes to the title in their normal
-         page layout because horizontal space is tight there; in our
-         overlay we have more room, so let long titles use a second line
-         and only clip with an ellipsis past row 2. The override targets
-         any descendant carrying those utility classes — covers the title
-         specifically and is a no-op on shorter text that already fits.
-         Headings (the streamer name) are excluded so a long username
-         doesn't sprawl across two lines — except the title, a heading
-         itself, which is named outright. So are the name row and the tags:
-         Kick's rank label beside the name ("#8 Top gifted") is a truncate
-         box in a 20px pill, where a second line is cut in half. */
-      #${INFO_ID} [class*="truncate"]:not(h1):not(h2):not(h3):not(:is(.kfc-info-name, .kfc-info-tag) *),
-      #${INFO_ID} [class*="line-clamp"]:not(h1):not(h2):not(h3):not(:is(.kfc-info-name, .kfc-info-tag) *),
+      /* Kick's short title box cuts the title off after one line; here it has
+         room for two. */
       #${INFO_ID} ${STREAM_TITLE_SEL} {
         display: -webkit-box !important;
         -webkit-box-orient: vertical !important;
         -webkit-line-clamp: 2 !important;
         line-clamp: 2 !important;
+        width: 100% !important;
         white-space: normal !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
-        /* Let the title use the overlay's full available width — Kick's
-           own card constrains it tighter (max-w-* utility) for the in-page
-           layout where space is shared with follow / subscribe buttons,
-           but in our overlay the row has more room. */
-        max-width: 100% !important;
-        width: 100% !important;
       }
-      /* Kick nudges the title 4px left (-ml-1 pl-1, with max-w
-         calc(100% + .25rem) to make up for it). The cap above drops the
-         make-up, so a title that fits on one line lost 4px and wrapped its
-         last word; the overlay doesn't need the nudge. */
-      #${INFO_ID} ${STREAM_TITLE_SEL} {
-        margin-left: 0 !important;
-        padding-left: 0 !important;
-        /* The category row's size, so the channel name leads and a long title
-           still fits two lines of the narrower overlay. */
+      #${INFO_ID} .kfc-info-title button {
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        color: #a9adb5 !important;
+      }
+      #${INFO_ID} .kfc-info-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #${INFO_ID} .kfc-info-meta,
+      #${INFO_ID} .kfc-info-meta * {
         font-size: 14px !important;
+        font-weight: 400 !important;
         line-height: 20px !important;
+        color: #a9adb5 !important;
+        text-shadow: inherit;
       }
-
-      /* Kick gives the rank label no width of its own (w-0, grow), so in the
-         overlay, which is as wide as what it holds, it got only what the
-         follower row left over. It takes its full width here, and when the row
-         is too narrow it is cut with an ellipsis before the name is: the
-         shrink factor is that large because a name losing even a fraction of
-         a pixel gets an ellipsis too. */
+      #${INFO_ID} .kfc-info-meta :is(a, .kfc-info-name, .kfc-info-name *) {
+        color: #fff !important;
+      }
+      #${INFO_ID} .kfc-info-meta > * {
+        flex: 0 1 auto !important;
+        width: auto !important;
+      }
+      #${INFO_ID} .kfc-info-meta > .kfc-info-dot::before {
+        content: '·';
+        margin: 0 6px;
+        color: #a9adb5;
+      }
+      /* Kick gives the rank label beside the name ("#8 Top gifted") no width of
+         its own (w-0, grow). It takes its full width here, and on a narrow line
+         it is cut with an ellipsis before the name is: the shrink factor is
+         that large because a name losing even a fraction of a pixel gets an
+         ellipsis too. */
       #${INFO_ID} .kfc-info-name > :has(> [data-slot="tag"]) {
         flex: 0 100000 auto !important;
         width: auto !important;
@@ -4555,46 +4679,31 @@
       #${INFO_ID} .kfc-info-name [data-slot="tag"] {
         flex-shrink: 1 !important;
       }
-
-      /* The family toast spec, shared with every sibling kick-* toast: see
-         DESIGN.md. (kick-chat-utils's scrolling stack would clip the shadow, so
-         its cards have none.) */
-      #${TOAST_ID} {
-        position: fixed;
-        top: 24px;
-        right: 24px;
-        z-index: 2147483647;
-        background: #181b1f;
-        color: #fff;
-        padding: 10px 14px;
-        border-radius: 12px;
-        font: 500 14px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        border: 1px solid rgba(255,255,255,.05);
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        opacity: 0;
-        transform: translateY(-8px);
-        transition: opacity .2s ease, transform .2s ease;
-        pointer-events: none;
-        max-width: 360px;
+      #${INFO_ID} .kfc-info-avatar {
+        flex: none !important;
       }
-      #${TOAST_ID}.kfc-toast-show {
-        opacity: 1;
-        transform: translateY(0);
+      #${INFO_ID} .kfc-info-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: .5rem !important;
+        margin-top: .5rem !important;
       }
-      /* Reduced motion: the toast fades in place instead of sliding down. */
-      @media (prefers-reduced-motion: reduce) {
-        #${TOAST_ID},
-        #${TOAST_ID}.kfc-toast-show {
-          transform: none;
-          transition: opacity .2s ease;
-        }
-        /* The cluster jumps to its place beside the chat, still fading, and
-           the icons that flip or turn do so at once. */
-        #${WRAP_ID} { transition: opacity .2s ease; }
-        #${BTN_ID} svg,
-        #${BAR_MORE_ID} svg { transition: none; }
+      #${INFO_ID} .kfc-info-actions > * {
+        align-self: auto !important;
+      }
+      /* Per-part visibility from the settings. Set on the wrapper, which
+         survives the reclone that replaces what is in it. */
+      #${INFO_ID}.kfc-info-no-actions .kfc-info-actions,
+      #${INFO_ID}.kfc-info-no-tags .kfc-info-tag,
+      #${INFO_ID}.kfc-info-no-avatar .kfc-info-avatar,
+      #${INFO_ID}.kfc-info-no-name .kfc-info-name,
+      #${INFO_ID}.kfc-info-no-followers .kfc-info-followers,
+      #${INFO_ID}.kfc-info-no-viewers :is(${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline),
+      #${INFO_ID}.kfc-info-no-title .kfc-info-title,
+      #${INFO_ID}.kfc-info-no-category .kfc-info-category {
+        display: none !important;
       }
     `;
     document.head.appendChild(style);
@@ -4767,10 +4876,11 @@
     return !!popup && !queryPlayerVideo(popup);
   };
 
+  // Buttons, menus and notices that any of the kick-* scripts put in the player.
+  const FAMILY_NODE_SEL = `[${FAMILY_SLOT_ATTR}], [data-kick-family-menu], [${FAMILY_NOTICES_ATTR}]`;
   const isKfcOwnedChild = (el) =>
     el === chatSlot ||
-    el.id === WRAP_ID ||
-    el.id === TOAST_ID ||
+    el.matches(FAMILY_NODE_SEL) ||
     el.id === THREAD_ID ||
     el.classList?.contains('kfc-chat-slot');
 
@@ -5129,9 +5239,9 @@
   // are loose enough to match plenty there: Kick puts each chat message's text
   // straight into its own <span>, so clicking a message that just says "1080p",
   // "source" or "go live" read as a quality / go-live click and tore the side
-  // chat down; and kick-quality-saver's panel, mounted in our control wrap, has
-  // chips labelled exactly "Auto" / "1080p60". A real quality change from that
-  // panel is still caught — it is applied by clicking Kick's own menu items.
+  // chat down; and kick-quality-saver's menu has
+  // rows labelled exactly "Auto" / "1080p60". A real quality change from that
+  // menu is still caught — it is applied by clicking Kick's own menu items.
   const onDocClickCapture = (e) => {
     const target = e.target;
     if (!(target instanceof Element)) return;
@@ -5190,14 +5300,14 @@
   // Anything of ours that lives inside the fullscreen element. `isKfcOwnedChild`
   // answers the same question for *direct children* of fsEl; this one answers it
   // for a node at any depth, which is what a hit test or a DOM search needs.
-  const KFC_OWN_UI_SEL = `#${WRAP_ID}, #${SETTINGS_PANEL_ID}, #${INFO_ID}, #${RESIZE_ID}, #${TOAST_ID}, #${THREAD_ID}`;
+  const KFC_OWN_UI_SEL = `${FAMILY_NODE_SEL}, #${INFO_ID}, #${RESIZE_ID}, #${THREAD_ID}`;
   const isKfcOwnedNode = (el) =>
     el instanceof Element &&
     (!!el.closest(KFC_OWN_UI_SEL) || !!(chatSlot && (el === chatSlot || chatSlot.contains(el))));
   const isVideoSurfaceTarget = (target) => {
     if (!(target instanceof Element)) return false;
     // Inside the chat slot is text selection / message UI; likewise our own
-    // control cluster, settings panel, info overlay, divider and toast.
+    // buttons, menu, notices, stream info and divider.
     if (isKfcOwnedNode(target)) return false;
     // Kick's own menus, dialogs and tooltips, which in fullscreen render inside
     // the fullscreen element — a click on a menu's text is not a click on the
@@ -5366,7 +5476,7 @@
     const buttons = document.querySelectorAll('button');
     // Pass 1: explicit text/aria/title match — the most reliable signal.
     for (const b of buttons) {
-      if (b.id === BTN_ID) continue;
+      if (b.closest(FAMILY_NODE_SEL)) continue;
       const text = (b.textContent || '').trim().toLowerCase();
       const aria = (b.getAttribute('aria-label') || '').trim().toLowerCase();
       const title = (b.getAttribute('title') || '').trim().toLowerCase();
@@ -5378,7 +5488,7 @@
     }
     // Pass 2: icon signature (design-system name, or legacy path data).
     for (const b of buttons) {
-      if (b.id === BTN_ID) continue;
+      if (b.closest(FAMILY_NODE_SEL)) continue;
       if (isKickShowChatBtn(b)) return b;
     }
     return null;
@@ -5390,7 +5500,7 @@
     if (!(target instanceof Element)) return;
     const btn = target.closest('button');
     if (!btn) return;
-    if (btn.id === BTN_ID) return; // ignore our own Chat toggle
+    if (btn.closest(FAMILY_NODE_SEL)) return; // our own button and menu say "chat" too
     const text = (btn.textContent || '').trim().toLowerCase();
     const aria = (btn.getAttribute('aria-label') || '').trim().toLowerCase();
     const title = (btn.getAttribute('title') || '').trim().toLowerCase();
@@ -5428,28 +5538,10 @@
     document.documentElement.style.setProperty('--kfc-chat-width', `${chatWidth}px`);
   };
 
-  // Highlight the width preset chip (if any) that matches the current width, so
-  // the selection is visible — including after a reload, since chatWidth is
-  // restored from storage before the panel is built.
-  const updateWidthChips = () => {
-    document
-      .querySelectorAll(`#${SETTINGS_PANEL_ID} .kfc-settings-chip[data-kfc-width]`)
-      .forEach((chip) => {
-        markSettingsChip(chip, Number(chip.dataset.kfcWidth) === chatWidth);
-      });
-    // The header's status line and the Chat width tag show the same width;
-    // a divider drag reaches here, not syncControlState().
-    renderSettingsStatus();
-    renderResetRow();
-    const widthValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-width-value`);
-    if (widthValue && widthValue.textContent !== `${chatWidth}px`) widthValue.textContent = `${chatWidth}px`;
-  };
-
   const setChatWidth = (px, viewportWidth) => {
     chatWidth = clampChatWidth(px, viewportWidth);
     applyChatWidth();
     scheduleLiveResizeLayout();
-    updateWidthChips();
     persistSettings();
   };
 
@@ -5459,7 +5551,7 @@
     overlayMode = false;
     infoHidden = false;
     infoBgOpacity = 60;
-    for (const [key] of INFO_PARTS) infoParts[key] = true;
+    for (const [key, , , on] of INFO_PARTS) infoParts[key] = on;
     infoPosition = INFO_POSITIONS[0];
     infoSize = INFO_SIZES[0];
     infoStyle = INFO_STYLES[0];
@@ -5473,7 +5565,6 @@
     muteAds = false;
     updateAdMuteWatch();
     applyChatWidth();
-    updateWidthChips();
     syncControlState();
     onFsMouseMove();
     nudgePlayerResize();
@@ -5493,11 +5584,6 @@
   let resizePointerX = 0;
   let resizeViewportWidth = 0;
   let resizeStartWidth = 0;
-
-  const setResizeUiState = (isResizing) => {
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap) wrap.classList.toggle('kfc-resizing', isResizing);
-  };
 
   const scheduleLiveResizeLayout = () => {
     // While the divider is actively dragged the chat width is driven entirely by
@@ -5563,7 +5649,6 @@
       cancelAnimationFrame(resizeMoveFrame);
       resizeMoveFrame = 0;
     }
-    setResizeUiState(false);
     if (resizeHandle) {
       resizeHandle.classList.remove('kfc-dragging');
       try { resizeHandle.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -5600,7 +5685,6 @@
     resizeViewportWidth = window.innerWidth;
     resizePointerX = e.clientX;
     resizeStartWidth = chatWidth;
-    setResizeUiState(true);
     if (resizeHandle) {
       resizeHandle.classList.add('kfc-dragging');
       try { resizeHandle.setPointerCapture(e.pointerId); } catch (_) {}
@@ -5698,10 +5782,12 @@
     chatErrorRecovering = true;
     log('Kick chat error boundary detected (' + state + '); tearing down side chat');
     dumpRecentErrors('Kick chat crashed');
-    showToast(uiText().chatErrored);
     stopChatErrorWatcher();
     disableSideChat(fsEl);
     chatErrorRecovering = false;
+    showNotice(uiText().chatErrored, uiText().showChat, () => {
+      if (!active) toggleSideChat();
+    });
   };
 
   const startChatErrorWatcher = (fsEl) => {
@@ -5780,8 +5866,7 @@
     btn.setAttribute('aria-expanded', String(open));
     const t = uiText();
     btn.setAttribute('aria-label', open ? t.fewerActions : t.moreActions);
-    const label = btn.querySelector('span');
-    if (label) label.textContent = open ? t.showLess : t.showMore;
+    btn.textContent = open ? t.showLess : t.showMore;
   };
 
   const fitChatBar = () => {
@@ -5807,11 +5892,10 @@
       btn.id = BAR_MORE_ID;
       btn.type = 'button';
       // The label goes in the aria-label too, with "chat" in it (see the
-      // aria-label contract on the cluster's controls).
+      // aria-label contract on the bar's buttons).
       btn.setAttribute('aria-label', uiText().moreActions);
       btn.setAttribute('aria-expanded', 'false');
-      btn.innerHTML = `${BAR_MORE_SVG}<span></span>`;
-      btn.querySelector('span').textContent = uiText().showMore;
+      btn.textContent = uiText().showMore;
       btn.addEventListener('click', onChatBarMoreClick);
     }
     if (bar.firstElementChild !== btn) bar.prepend(btn);
@@ -5908,7 +5992,7 @@
     const chat = findChat();
     if (!chat) {
       warn('chat container not found. Lookup diagnostics:', getChatLookupDiagnostics());
-      showToast(uiText().chatNotFound);
+      showNotice(uiText().chatNotFound);
       return;
     }
     log('enableSideChat: using chat node', chat);
@@ -5988,9 +6072,6 @@
     startChatErrorWatcher(fsEl);
     refreshChatBar();
 
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap) fsEl.appendChild(wrap);
-
     enabledAt = Date.now();
     videoEl = queryPlayerVideo(fsEl);
     if (videoEl) {
@@ -6045,7 +6126,7 @@
     chatSlot = null;
     savedChatParent = null;
     savedChatNextSibling = null;
-    // active is already false above; reset the control cluster + video-width
+    // active is already false above; reset the buttons + video-width
     // override accordingly (clears kfc-chat-open, --kfc-video-width).
     syncControlState();
 
@@ -6062,10 +6143,6 @@
 
     updateBtnLabel();
 
-    // Re-attach the toggle button wrapper to the fullscreen element so it stays visible.
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap) fsEl.appendChild(wrap);
-
     nudgePlayerResize();
   };
 
@@ -6081,24 +6158,15 @@
   };
 
   const updateBtnLabel = () => {
-    // Per-button visibility (Chat vs. layout-mode toggle) is handled in CSS via
-    // .kfc-active scoping so the wrap stays visible to host the other controls.
-    const btn = document.getElementById(BTN_ID);
-    if (!btn) return;
-    const label = btn.querySelector('span');
+    if (!controls) return;
     const t = uiText();
-    if (label) label.textContent = t.chat;
-
-    // Check video loading state to set correct disabled state and aria-label
     const fs = document.fullscreenElement || document.webkitFullscreenElement;
-    if (fs) {
-      const video = queryPlayerVideo(fs);
-      const isLoaded = !videoReloading && video && video.readyState >= 2;
-      btn.disabled = !isLoaded;
-      btn.setAttribute('aria-label', active ? t.hideChat : isLoaded ? t.showChat : t.loadingVideo);
-    } else {
-      btn.setAttribute('aria-label', t.showChat);
-    }
+    const video = fs && queryPlayerVideo(fs);
+    const isLoaded = !videoReloading && !!video && video.readyState >= 2;
+    const label = active ? t.hideChat : isLoaded ? t.showChat : t.loadingVideo;
+    controls.chat.button.disabled = !!fs && !isLoaded;
+    controls.chat.set({ label, title: `${label} (${CHAT_KEY.toUpperCase()})` });
+    controls.chat.button.firstElementChild.style.color = active ? '#22c55e' : ''; // on, like the info button
   };
 
   // Events that may change whether the button should be enabled. `loadstart`/
@@ -6751,26 +6819,6 @@
   // that look like tag pills (short text, no images or headings). The
   // viewer-count source is cloned in place (preserving Kick's animated
   // digit component) and added as a sibling of the category link.
-  const styleViewerCountClone = (viewerClone) => {
-    for (const node of [viewerClone, ...viewerClone.querySelectorAll('*')]) {
-      node.style.setProperty('background', 'transparent', 'important');
-      node.style.setProperty('background-color', 'transparent', 'important');
-      node.style.setProperty('border-color', 'transparent', 'important');
-      node.style.setProperty('box-shadow', 'none', 'important');
-      node.style.setProperty('text-shadow', 'none', 'important');
-      if (node instanceof SVGElement) {
-        node.style.setProperty('fill', '#fff', 'important');
-        node.style.setProperty('stroke', '#fff', 'important');
-      }
-      if (node.matches?.('[class~="text-primary-base"]')) {
-        node.style.setProperty('color', VIEWER_COUNT_COLOR, 'important');
-      }
-      if (node.matches?.('[class~="text-subtle"]')) {
-        node.style.setProperty('color', '#fff', 'important');
-      }
-    }
-  };
-
   const normalizePath = (href) => {
     try {
       return new URL(href, window.location.origin).pathname.replace(/\/$/, '');
@@ -6971,22 +7019,11 @@
       new URL(categoryHref, window.location.origin).href
     );
     categoryLink.classList.add('kfc-info-category-inline');
-    for (const node of [categoryLink, ...categoryLink.querySelectorAll('*')]) {
-      node.style.setProperty('background', 'transparent', 'important');
-      node.style.setProperty('background-color', 'transparent', 'important');
-      node.style.setProperty('box-shadow', 'none', 'important');
-      node.style.setProperty('text-shadow', 'none', 'important');
-    }
     const lastTag = markTagPills(categoryLink);
     if (!viewerInCard && infoViewerSource && document.body.contains(infoViewerSource)) {
       const viewerClone = infoViewerSource.cloneNode(true);
       viewerClone.classList.add('kfc-info-viewer-inline');
-      styleViewerCountClone(viewerClone);
-      const separator = document.createElement('span');
-      separator.className = 'kfc-info-separator';
-      separator.setAttribute('aria-hidden', 'true');
-      // After the tags, so the row reads "IRL  Czech  18+ • 682 viewers".
-      lastTag.after(separator, viewerClone);
+      lastTag.after(viewerClone);
     }
   };
 
@@ -7024,11 +7061,25 @@
     }
   };
 
+  // The marked parts on two lines of our own: the title, then the rest. Kick's
+  // boxes around them are left behind. A card with neither a name nor a title
+  // marked is one this script doesn't know, and stays as Kick laid it out.
+  const layoutInfoLines = (cardClone) => {
+    const part = (name) => cardClone.querySelector(`.kfc-info-${name}`);
+    if (!part('name') && !part('title')) return cardClone;
+    const tags = Array.from(cardClone.querySelectorAll('.kfc-info-tag'))
+      .filter((tag) => !tag.parentElement?.closest('.kfc-info-tag'));
+    const viewers = cardClone.querySelector(`${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`);
+    const meta = familyNode('div', 'kfc-info-meta', part('name'), part('followers'), part('category'), viewers, ...tags);
+    const lines = familyNode('div', 'kfc-info-lines', part('title'), meta, part('actions'));
+    return familyNode('div', 'kfc-info-card', part('avatar'), lines);
+  };
+
   const buildInfoClone = (source) => {
     const cardClone = source.cloneNode(true);
     transformClonedCard(cardClone, source);
     markInfoParts(cardClone);
-    return cardClone;
+    return layoutInfoLines(cardClone);
   };
 
   const recloneInfoOverlay = () => {
@@ -7063,7 +7114,6 @@
         else clone.setAttribute('class', sourceClass);
       }
     }
-    styleViewerCountClone(viewerClone);
   };
 
   const scheduleViewerAttrSync = () => {
@@ -7229,6 +7279,17 @@
     }
   };
 
+  const INFO_PART_SEL = {
+    avatar: '.kfc-info-avatar',
+    name: '.kfc-info-name',
+    followers: '.kfc-info-followers',
+    viewers: `${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`,
+    title: '.kfc-info-title',
+    category: '.kfc-info-category',
+    tags: '.kfc-info-tag',
+    actions: '.kfc-info-actions',
+  };
+
   // The overlay's show/hide preferences live on its wrapper, not the card
   // clone — every reclone replaces the clone.
   const applyInfoOverlayPrefs = () => {
@@ -7237,25 +7298,17 @@
     for (const [key, part] of INFO_PARTS) {
       infoOverlay.classList.toggle(`kfc-info-no-${part}`, !infoParts[key]);
     }
-    // What is left to show, judged on what this card has: a channel without
-    // tags or a follow button leaves nothing behind either.
-    const shows = (on, sel) => on && !!infoOverlay.querySelector(sel);
-    const identity =
-      shows(infoParts.infoShowAvatar, '.kfc-info-avatar') ||
-      shows(infoParts.infoShowName, '.kfc-info-name') ||
-      shows(infoParts.infoShowFollowers, '.kfc-info-followers') ||
-      shows(infoParts.infoShowViewers, VIEWER_CHIP_SEL);
-    const stream =
-      shows(infoParts.infoShowTitle, '.kfc-info-title') ||
-      shows(infoParts.infoShowCategory, '.kfc-info-category') ||
-      shows(infoParts.infoShowViewers, '.kfc-info-viewer-inline') ||
-      shows(infoParts.infoShowTags, '.kfc-info-tag');
-    infoOverlay.classList.toggle('kfc-info-no-identity', !identity);
-    infoOverlay.classList.toggle('kfc-info-no-stream', !stream);
-    infoOverlay.classList.toggle(
-      'kfc-info-empty',
-      !identity && !stream && !shows(infoParts.infoShowActions, '.kfc-info-actions')
-    );
+    // What is left to show, judged on what this card has. The dots go between
+    // the parts that show, so not before the first of them.
+    const shown = (el) => INFO_PARTS.some(([key, part]) => infoParts[key] && el.matches(INFO_PART_SEL[part]));
+    let first = true;
+    for (const el of infoOverlay.querySelectorAll('.kfc-info-meta > *')) {
+      const on = shown(el);
+      el.classList.toggle('kfc-info-dot', on && !first);
+      if (on) first = false;
+    }
+    infoOverlay.classList.toggle('kfc-info-empty',
+      !INFO_PARTS.some(([key, part]) => infoParts[key] && infoOverlay.querySelector(INFO_PART_SEL[part])));
     infoOverlay.classList.toggle('kfc-info-right', infoPosition.endsWith('right'));
     infoOverlay.classList.toggle('kfc-info-bottom', infoPosition.startsWith('bottom'));
     for (const name of [...INFO_SIZES, ...INFO_STYLES]) {
@@ -7361,539 +7414,309 @@
     infoViewerAttrSyncPending = false;
   };
 
-  // Drop keyboard focus after a *pointer* interaction with a settings control.
-  // Same reasoning as the control buttons in ensureButton(): the panel floats
-  // over the player, so a control that keeps focus swallows the keys the user
-  // means for the video — Space/Enter (play/pause) re-fires the last chip or
-  // switch, and the arrow keys (seek) drag a slider instead. The browser also
-  // restores that focus when the window is re-activated, which is what made the
-  // panel appear to change settings on its own after an app switch. Keyboard
-  // activations (detail === 0) keep focus so Tab users can still operate the
-  // panel. Bound on the label for switches, so clicking the row's text — which
-  // reaches the checkbox as a synthetic detail-0 click — still blurs.
-  const blurOnPointerActivate = (el, focusTarget = el) => {
-    el.addEventListener('click', (e) => {
-      if (e.detail) focusTarget.blur();
-    });
+  // ── Buttons and menu ───────────────────────────────────────────────────
+  // In fullscreen four buttons sit in the control bar of Kick's player, beside
+  // its gear: stream info, layout (while chat is open), chat and settings. The
+  // settings are a menu like Kick's own.
+  const PLAYER_FRAME = 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z';
+  const BAR_ICONS = {
+    chat: ['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8 9h8', 'M8 12.5h5'],
+    side: [PLAYER_FRAME, 'M15 5v14'],
+    overlay: [PLAYER_FRAME, 'M13 9h4.5v6H13z'],
+    info: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 11v5.5', 'M12 7.5v.01'],
+    settings: ['M4 8h8', 'M18 8h2', 'M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z', 'M4 16h2', 'M12 16h8', 'M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z'],
   };
+  let controls = null;
+  // The fullscreen player the buttons are up in; null outside fullscreen.
+  let controlsHost = null;
 
-  const createSettingsRange = (labelText, valueText, input, valueClass = '') => {
-    blurOnPointerActivate(input);
-    input.setAttribute('aria-label', labelText);
-    const row = document.createElement('div');
-    row.className = 'kfc-settings-row';
-    const label = document.createElement('label');
-    label.className = 'kfc-settings-label';
-    const text = document.createElement('span');
-    text.textContent = labelText;
-    const value = document.createElement('span');
-    if (valueClass) value.className = valueClass;
-    value.textContent = valueText;
-    label.appendChild(text);
-    label.appendChild(value);
-    row.appendChild(label);
-    row.appendChild(input);
-    return { row, value };
-  };
-
-  const createSettingsCheckbox = (labelText, checked, onChange, inputClass = '') => {
-    const label = document.createElement('label');
-    label.className = 'kfc-settings-check';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.setAttribute('role', 'switch');
-    if (inputClass) input.className = inputClass;
-    input.checked = checked;
-    input.addEventListener('change', () => onChange(input.checked));
-    blurOnPointerActivate(label, input);
-    const text = document.createElement('span');
-    text.textContent = labelText;
-    label.appendChild(input);
-    label.appendChild(text);
-    return label;
-  };
-
-  // Pack toggle rows into a gap-less column so their own padding is the only
-  // vertical spacing (matches the quality-saver panel's .kqs-switches).
-  const createSettingsSwitches = (...checks) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'kfc-settings-switches';
-    checks.forEach((check) => wrap.appendChild(check));
-    return wrap;
-  };
-
-  // A labelled pick-one row: a segmented track of [value, label] choices.
-  const createSettingsChoice = (labelText, name, choices, current, onPick) => {
-    const row = document.createElement('div');
-    row.className = 'kfc-settings-row';
-    const label = document.createElement('div');
-    label.className = 'kfc-settings-label';
-    label.textContent = labelText;
-    const track = document.createElement('div');
-    track.className = `kfc-settings-buttons${choices.length === 3 ? ' kfc-cols-3' : ''}`;
-    track.setAttribute('role', 'group');
-    track.setAttribute('aria-label', labelText);
-    choices.forEach(([value, text]) => {
-      const chip = createSettingsToggleChip(text, value === current, () => {
-        onPick(value);
-        syncControlState();
-        persistSettings();
+  const buildControls = () => {
+    const barButton = (id, icon, order, action) => {
+      const made = familyBarButton({
+        icon: familyIcon(BAR_ICONS[icon]),
+        label: '',
+        order,
+        // detail === 0 is a keyboard press: it has no pointer to have parked.
+        onActivate: (e) => {
+          if (controlsAcceptActivation({ pointer: !!e.detail })) action();
+          else log('activation ignored:', id);
+        },
       });
-      chip.dataset.kfcChoice = `${name}:${value}`;
-      track.appendChild(chip);
-    });
-    row.appendChild(label);
-    row.appendChild(track);
-    return row;
+      made.button.id = id;
+      return made;
+    };
+    const info = barButton(INFO_BTN_ID, 'info', 20, toggleInfoOverlay);
+    const layout = barButton(MODE_BTN_ID, 'side', 30, toggleOverlayMode);
+    const chat = barButton(BTN_ID, 'chat', 40, toggleSideChat);
+    chat.button.setAttribute('aria-keyshortcuts', CHAT_KEY.toUpperCase());
+    const settings = barButton(SETTINGS_BTN_ID, 'settings', 50, () => controls.menu.toggle(settingsPage, { from: settings.button }));
+    controls = {
+      info,
+      layout,
+      chat,
+      settings,
+      layoutIcon: 'side',
+      bar: createFamilyBar({
+        side: 'right',
+        buttons: [info, layout, chat, settings].map(({ button }) => button),
+        wanted: () => !!controlsHost,
+      }),
+      menu: createFamilyMenu({
+        id: SETTINGS_PANEL_ID,
+        words: () => ({ close: uiText().closeSettings }),
+        host: () => controlsHost || document.body,
+        anchor: () => settings.button,
+        onToggle: (open) => {
+          settingsOpen = open;
+          syncControlState();
+          // The open menu holds the fade off, and an idle timer that ran out
+          // meanwhile is not set again, so the full delay starts over.
+          if (idleFsEl) onFsMouseMove();
+        },
+      }),
+    };
   };
 
-  const markSettingsChip = (chip, on) => {
-    chip.classList.toggle('kfc-selected', on);
-    chip.setAttribute('aria-pressed', String(on));
+  // With the menu open and the cursor parked over a switch, the click that
+  // brings the window back would flip it. Seen here before the menu sees it;
+  // pointerdown as well as click, because a slider jumps on the press.
+  for (const type of ['pointerdown', 'click']) {
+    document.addEventListener(type, (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest(`#${SETTINGS_PANEL_ID}`)) return;
+      const accepted = controlsAcceptActivation({
+        // A pointerdown is always the pointer; a click is only keyboard when
+        // detail is 0.
+        pointer: type === 'pointerdown' || !!e.detail,
+        // Let the click be the one that disarms the parked-pointer guard:
+        // consuming it on the press would wave the click straight through.
+        consume: type === 'click',
+      });
+      if (accepted) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+  }
+
+  const mountControls = (fsEl) => {
+    controlsHost = fsEl;
+    if (!controls) buildControls();
+    syncControlState();
+    updateBtnLabel();
+    controls.bar.place();
   };
 
-  const createSettingsToggleChip = (text, on, onClick) => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'kfc-settings-chip';
-    chip.textContent = text;
-    markSettingsChip(chip, on);
-    blurOnPointerActivate(chip);
-    chip.addEventListener('click', onClick);
-    return chip;
+  const removeControls = () => {
+    controlsHost = null;
+    controls?.menu.close();
+    controls?.bar.remove();
+    document.getElementById(NOTICE_ID)?.remove();
   };
 
-  // The solid background has no opacity to set, and None has no background.
-  const infoStyleHasOpacity = () => infoStyle === 'soft' || infoStyle === 'glass';
+  const refreshSettings = () => controls?.menu.refresh();
 
-  // Which chips of the Stream info group are on, by their data-kfc-choice.
-  const infoChoiceOn = (choice) => {
-    const [name, value] = choice.split(':');
-    if (name === 'part') return infoParts[value];
-    return value === { position: infoPosition, size: infoSize, style: infoStyle }[name];
-  };
-
-  // One group per topic: a label followed by its rows.
-  const createSettingsGroup = (titleText, ...children) => {
-    const group = document.createElement('div');
-    group.className = 'kfc-settings-group';
-    const title = document.createElement('div');
-    title.className = 'kfc-settings-title';
-    title.textContent = titleText;
-    group.appendChild(title);
-    children.forEach((child) => group.appendChild(child));
-    return group;
-  };
-
-  // The chat-width presets, smallest first: the panel's chips and the status
-  // line's width word both read them from here.
+  // The chat-width presets, smallest first.
   const chatWidthPresets = (t = uiText()) => [
     [t.compact, 280],
     [t.default, parseInt(CHAT_WIDTH, 10)],
     [t.wide, 520],
     [t.max, CHAT_WIDTH_MAX],
   ];
+  const infoPositions = (t = uiText()) => [
+    ['top-left', t.topLeft],
+    ['top-right', t.topRight],
+    ['bottom-left', t.bottomLeft],
+    ['bottom-right', t.bottomRight],
+  ];
+  const infoSizes = (t = uiText()) => [['small', t.small], ['medium', t.medium], ['large', t.large]];
+  const infoStyles = (t = uiText()) => [
+    ['soft', t.styleSoft],
+    ['solid', t.styleSolid],
+    ['glass', t.styleGlass],
+    ['none', t.styleNone],
+  ];
+  // The solid background has no opacity to set, and None has no background.
+  const infoStyleHasOpacity = () => infoStyle === 'soft' || infoStyle === 'glass';
 
-  // The header's status line: the layout chat is in (or opens in, while it's
-  // closed), then the width preset, or the width in px when the divider left
-  // it between presets.
-  const settingsStatusParts = (t = uiText()) => {
-    const overlay = active ? overlayMode : openChatAsOverlay;
-    const preset = chatWidthPresets(t).find(([, width]) => width === chatWidth);
-    return [overlay ? t.groupOverlay : t.sideBySide, preset ? preset[0] : `${chatWidth}px`];
-  };
-
-  // Reset settings is shown only while something differs from the defaults
-  // (debug is left alone by the reset, so it doesn't count). Closing the
-  // panel disarms it: syncControlState() runs on every close.
-  let resetArmed = false;
+  // Reset settings is offered only while something differs from the defaults
+  // (debug is left alone by the reset, so it doesn't count).
   const settingsAtDefaults = () =>
     chatWidth === parseInt(CHAT_WIDTH, 10) && chatSide === 'right' && !overlayMode &&
     !infoHidden && infoBgOpacity === 60 &&
-    INFO_PARTS.every(([key]) => infoParts[key]) && infoPosition === INFO_POSITIONS[0] &&
+    INFO_PARTS.every(([key, , , on]) => infoParts[key] === on) && infoPosition === INFO_POSITIONS[0] &&
     infoSize === INFO_SIZES[0] && infoStyle === INFO_STYLES[0] &&
     overlayOpacity === 55 && autoHideOverlayChat && autoHideControls &&
     !openChatAsOverlay && restoreChatOnFullscreen && !messagesOnly &&
     idleDelayMs === 4000 && !muteAds;
-  const renderResetRow = (row = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-reset-row`)) => {
-    if (!row) return;
+
+  // What every row does after it changed its setting.
+  const settingChanged = () => {
+    syncControlState();
+    persistSettings();
+  };
+  const flipRow = (label, on, change) => ({
+    label,
+    on,
+    flip: () => {
+      change(!on);
+      settingChanged();
+    },
+  });
+  const pickRows = (choices, current, change) => choices.map(([value, label]) => ({
+    label,
+    checked: value === current,
+    pick: () => {
+      change(value);
+      settingChanged();
+    },
+  }));
+  const wordFor = (choices, current) => choices.find(([value]) => value === current)?.[1] || '';
+
+  const settingsPage = () => {
     const t = uiText();
-    const atDefaults = settingsAtDefaults();
-    if (atDefaults || !settingsOpen) resetArmed = false;
-    row.hidden = atDefaults;
-    row.classList.toggle('kfc-armed', resetArmed);
-    const [button, cancel] = row.children;
-    const label = resetArmed ? t.confirmReset : t.reset;
-    if (button.textContent !== label) button.textContent = label;
-    button.classList.toggle('kfc-armed', resetArmed);
-    cancel.hidden = !resetArmed;
-  };
-
-  // Writes only on a change: the divider drag calls this through
-  // setChatWidth() on every move.
-  const renderSettingsStatus = (sub = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-sub`)) => {
-    if (!sub) return;
-    const [lead, rest] = settingsStatusParts();
-    if (sub.textContent === `${lead} · ${rest}`) return;
-    const b = document.createElement('b');
-    b.textContent = lead;
-    sub.textContent = '';
-    sub.appendChild(b);
-    sub.appendChild(document.createTextNode(` · ${rest}`));
-  };
-
-  // Icon mark, name, status line and a close button — the same header the
-  // quality-saver panel uses.
-  const createSettingsHeader = () => {
-    const head = document.createElement('div');
-    head.className = 'kfc-settings-head';
-
-    const mark = document.createElement('div');
-    mark.className = 'kfc-settings-mark';
-    mark.innerHTML = MARK_SVG; // constant markup
-
-    const titles = document.createElement('div');
-    titles.className = 'kfc-settings-titles';
-    const name = document.createElement('div');
-    name.className = 'kfc-settings-name';
-    name.textContent = 'Fullscreen Chat';
-    const sub = document.createElement('div');
-    sub.className = 'kfc-settings-sub';
-    renderSettingsStatus(sub);
-    titles.appendChild(name);
-    titles.appendChild(sub);
-
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'kfc-settings-close';
-    close.textContent = '✕';
-    close.title = uiText().close;
-    // Same reasoning as the gear's label — see syncControlState.
-    close.setAttribute('aria-label', uiText().closeSettings);
-    // Hiding the panel already forces focus back to the body, so this is
-    // belt-and-braces — but it keeps every panel control on the same rule.
-    blurOnPointerActivate(close);
-    close.addEventListener('click', (e) => {
-      // The other half of the flicker: this button carries a "settings" label
-      // too, so a sibling script hunting for the player gear can land on it.
-      if (!e.isTrusted) return;
-      closeSettingsPanel();
-    });
-
-    head.appendChild(mark);
-    head.appendChild(titles);
-    head.appendChild(close);
-    return head;
-  };
-
-  // The family "Kick changed something" note (DESIGN.md): first in the card, and
-  // only while the self-check finds a part of the script that stopped working.
-  const renderKickNote = (note = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-kick-note`)) => {
-    if (!note) return;
-    const t = uiText();
-    const names = kickHealth.broken().map((name) => t[KICK_CHECK_WORDS[name]]);
-    note.hidden = !names.length;
-    const [title, body] = note.children;
-    title.textContent = names.length ? t.kickChanged : '';
-    body.textContent = names.length ? t.kickBroken.replace('{list}', names.join(', ')) : '';
-  };
-  const createKickNote = () => {
-    const note = document.createElement('div');
-    note.className = 'kfc-kick-note';
-    note.setAttribute('role', 'status');
-    const title = document.createElement('div');
-    title.className = 'kfc-kick-note-title';
-    note.appendChild(title);
-    note.appendChild(document.createElement('div'));
-    renderKickNote(note);
-    return note;
-  };
-
-  const buildSettingsPanel = () => {
-    const t = uiText();
-    const panel = document.createElement('div');
-    panel.id = SETTINGS_PANEL_ID;
-    // A non-modal dialog named like its title (0.30.2); the page stays usable
-    // around it, so no aria-modal.
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Fullscreen Chat');
-    panel.addEventListener('click', (e) => e.stopPropagation());
-    panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-    // The control buttons' refocus guard (see wireControlButton), one level
-    // down: with the panel open and the cursor parked over a switch or slider,
-    // the click that re-activates the window would flip that setting by itself.
-    // Capture phase so the control never sees the event, and pointerdown as
-    // well as click because a slider's thumb jumps on the press, not the click.
-    for (const type of ['pointerdown', 'click']) {
-      panel.addEventListener(type, (e) => {
-        const accepted = controlsAcceptActivation({
-          // A pointerdown is always the pointer; a click is only keyboard when
-          // detail is 0.
-          pointer: type === 'pointerdown' || !!e.detail,
-          // Let the click be the one that disarms the parked-pointer guard —
-          // consuming it on the press would wave the click straight through.
-          consume: type === 'click',
-        });
-        if (accepted) return;
-        e.preventDefault();
-        e.stopPropagation();
-      }, true);
-    }
-
-    panel.appendChild(createSettingsHeader());
-    panel.appendChild(createKickNote());
-
-    const opacityInput = document.createElement('input');
-    opacityInput.type = 'range';
-    opacityInput.className = 'kfc-settings-opacity-input';
-    opacityInput.min = '25';
-    opacityInput.max = '90';
-    opacityInput.step = '5';
-    opacityInput.value = String(overlayOpacity);
-    const opacityRange = createSettingsRange(
-      t.overlayOpacity,
-      `${overlayOpacity}%`,
-      opacityInput,
-      'kfc-settings-opacity-value'
-    );
-    opacityInput.addEventListener('input', () => {
-      overlayOpacity = Number(opacityInput.value);
-      opacityRange.value.textContent = `${overlayOpacity}%`;
-      syncControlState();
-      persistSettings();
-    });
-
-    const infoOpacityInput = document.createElement('input');
-    infoOpacityInput.type = 'range';
-    infoOpacityInput.className = 'kfc-settings-info-opacity-input';
-    infoOpacityInput.min = '0';
-    infoOpacityInput.max = '90';
-    infoOpacityInput.step = '5';
-    infoOpacityInput.value = String(infoBgOpacity);
-    const infoOpacityRange = createSettingsRange(
-      t.opacity,
-      `${infoBgOpacity}%`,
-      infoOpacityInput,
-      'kfc-settings-info-opacity-value'
-    );
-    infoOpacityRange.row.classList.add('kfc-settings-info-opacity-row');
-    infoOpacityRange.row.hidden = !infoStyleHasOpacity();
-    infoOpacityInput.addEventListener('input', () => {
-      infoBgOpacity = Number(infoOpacityInput.value);
-      infoOpacityRange.value.textContent = `${infoBgOpacity}%`;
-      syncControlState();
-      persistSettings();
-    });
-
-    const infoPartChips = document.createElement('div');
-    infoPartChips.className = 'kfc-settings-toggles';
-    infoPartChips.setAttribute('role', 'group');
-    infoPartChips.setAttribute('aria-label', t.groupInfo);
-    INFO_PARTS.forEach(([key, , word]) => {
-      const chip = createSettingsToggleChip(t[word], infoParts[key], () => {
-        infoParts[key] = !infoParts[key];
-        syncControlState();
-        persistSettings();
-      });
-      chip.dataset.kfcChoice = `part:${key}`;
-      infoPartChips.appendChild(chip);
-    });
-
-    const idleInput = document.createElement('input');
-    idleInput.type = 'range';
-    idleInput.className = 'kfc-settings-idle-input';
-    idleInput.min = '2';
-    idleInput.max = '8';
-    idleInput.step = '1';
-    idleInput.value = String(Math.round(idleDelayMs / 1000));
-    const idleRange = createSettingsRange(
-      t.hideDelay,
-      `${Math.round(idleDelayMs / 1000)}s`,
-      idleInput,
-      'kfc-settings-idle-value'
-    );
-    idleInput.addEventListener('input', () => {
-      idleDelayMs = Number(idleInput.value) * 1000;
-      idleRange.value.textContent = `${Math.round(idleDelayMs / 1000)}s`;
-      onFsMouseMove();
-      persistSettings();
-    });
-
-    const widthRow = document.createElement('div');
-    widthRow.className = 'kfc-settings-row';
-    const widthLabel = document.createElement('div');
-    widthLabel.className = 'kfc-settings-label';
-    const widthText = document.createElement('span');
-    widthText.textContent = t.chatWidth;
-    const widthValue = document.createElement('span');
-    widthValue.className = 'kfc-settings-width-value';
-    widthValue.textContent = `${chatWidth}px`;
-    widthLabel.appendChild(widthText);
-    widthLabel.appendChild(widthValue);
-    widthRow.appendChild(widthLabel);
-
-    const buttons = document.createElement('div');
-    buttons.className = 'kfc-settings-buttons';
-    buttons.setAttribute('role', 'group');
-    buttons.setAttribute('aria-label', t.chatWidth);
-    chatWidthPresets(t).forEach(([label, width]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'kfc-settings-chip';
-      button.dataset.kfcWidth = String(width);
-      // Reflect the current (persisted) width on the matching preset right away,
-      // since the panel isn't in the DOM yet for a document-scoped query.
-      markSettingsChip(button, width === chatWidth);
-      button.textContent = label;
-      blurOnPointerActivate(button);
-      button.addEventListener('click', () => {
-        setChatWidth(width);
-        widthValue.textContent = `${chatWidth}px`;
-        nudgePlayerResize();
-      });
-      buttons.appendChild(button);
-    });
-    widthRow.appendChild(buttons);
-
-    panel.appendChild(createSettingsGroup(
-      t.groupChat,
-      widthRow,
-      createSettingsSwitches(
-        createSettingsCheckbox(t.dockLeft, chatSide === 'left', (checked) => {
-          chatSide = checked ? 'left' : 'right';
-          syncControlState();
-          nudgePlayerResize();
-          persistSettings();
-        }, 'kfc-settings-dock-left-input'),
-        createSettingsCheckbox(t.openAsOverlay, openChatAsOverlay, (checked) => {
-          openChatAsOverlay = checked;
-          syncControlState();
-          persistSettings();
-        }, 'kfc-settings-open-overlay-input'),
-        createSettingsCheckbox(t.openOnFullscreen, restoreChatOnFullscreen, (checked) => {
-          restoreChatOnFullscreen = checked;
-          syncControlState();
-          persistSettings();
-        }, 'kfc-settings-restore-input'),
-        createSettingsCheckbox(t.messagesOnly, messagesOnly, (checked) => {
-          messagesOnly = checked;
-          syncControlState();
-          updateBtnLabel();
-          persistSettings();
-        }, 'kfc-settings-messages-only-input'),
-      ),
-    ));
-
-    panel.appendChild(createSettingsGroup(
-      t.groupOverlay,
-      opacityRange.row,
-      createSettingsSwitches(
-        createSettingsCheckbox(t.autoHideOverlay, autoHideOverlayChat, (checked) => {
-          autoHideOverlayChat = checked;
-          syncControlState();
-          onFsMouseMove();
-          persistSettings();
-        }, 'kfc-settings-autohide-input'),
-      ),
-    ));
-
-    panel.appendChild(createSettingsGroup(
-      t.groupInfo,
-      infoPartChips,
-      createSettingsChoice(t.infoPosition, 'position', [
-        ['top-left', t.topLeft],
-        ['top-right', t.topRight],
-        ['bottom-left', t.bottomLeft],
-        ['bottom-right', t.bottomRight],
-      ], infoPosition, (value) => { infoPosition = value; }),
-      createSettingsChoice(t.infoSize, 'size', [
-        ['small', t.small],
-        ['medium', t.medium],
-        ['large', t.large],
-      ], infoSize, (value) => { infoSize = value; }),
-      createSettingsChoice(t.backdrop, 'style', [
-        ['soft', t.styleSoft],
-        ['solid', t.styleSolid],
-        ['glass', t.styleGlass],
-        ['none', t.styleNone],
-      ], infoStyle, (value) => { infoStyle = value; }),
-      infoOpacityRange.row,
-    ));
-
-    panel.appendChild(createSettingsGroup(
-      t.groupControls,
-      idleRange.row,
-      createSettingsSwitches(
-        createSettingsCheckbox(t.autoHideControls, autoHideControls, (checked) => {
-          autoHideControls = checked;
-          syncControlState();
-          onFsMouseMove();
-          persistSettings();
-        }, 'kfc-settings-controls-hide-input'),
-      ),
-    ));
-
-    panel.appendChild(createSettingsGroup(
-      t.groupAds,
-      createSettingsSwitches(
-        createSettingsCheckbox(t.muteAds, muteAds, (checked) => {
-          muteAds = checked;
+    const broken = kickHealth.broken().map((name) => t[KICK_CHECK_WORDS[name]]);
+    const overlay = active ? overlayMode : openChatAsOverlay;
+    return {
+      title: 'Fullscreen Chat',
+      rows: [
+        broken.length ? { warn: t.kickChanged, text: t.kickBroken.replace('{list}', broken.join(', ')) } : null,
+        { label: t.groupChat, value: overlay ? t.groupOverlay : t.sideBySide, page: chatPage },
+        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage },
+        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage },
+        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage },
+        flipRow(t.muteAds, muteAds, (on) => {
+          muteAds = on;
           updateAdMuteWatch();
-          syncControlState();
-          persistSettings();
-        }, 'kfc-settings-mute-ads-input'),
-      ),
-    ));
+        }),
+        settingsAtDefaults() ? null : { line: true },
+        settingsAtDefaults() ? null : {
+          label: t.reset, danger: true, confirm: t.confirmReset, cancel: t.cancel, run: resetSessionSettings,
+        },
+      ],
+    };
+  };
 
-    // The family destructive action: the first press arms it, the second
-    // resets; Cancel, Escape or closing the panel disarms it.
-    const resetRow = document.createElement('div');
-    resetRow.className = 'kfc-settings-reset-row';
-    const resetButton = document.createElement('button');
-    resetButton.type = 'button';
-    resetButton.className = 'kfc-settings-chip kfc-settings-reset';
-    blurOnPointerActivate(resetButton);
-    resetButton.addEventListener('click', () => {
-      if (!resetArmed) {
-        resetArmed = true;
-        renderResetRow();
-        return;
-      }
-      const hadFocus = resetRow.contains(document.activeElement);
-      resetArmed = false;
-      resetSessionSettings();
-      renderResetRow();
-      // The row hides at the defaults; keep a keyboard user in the panel.
-      if (hadFocus) panel.querySelector('.kfc-settings-close')?.focus();
-    });
-    const cancelButton = document.createElement('button');
-    cancelButton.type = 'button';
-    cancelButton.className = 'kfc-settings-chip kfc-settings-reset-cancel';
-    cancelButton.textContent = t.cancel;
-    blurOnPointerActivate(cancelButton);
-    cancelButton.addEventListener('click', () => {
-      const hadFocus = cancelButton === document.activeElement;
-      resetArmed = false;
-      renderResetRow();
-      if (hadFocus) resetButton.focus();
-    });
-    resetRow.appendChild(resetButton);
-    resetRow.appendChild(cancelButton);
-    panel.appendChild(resetRow);
-    // Sliders and switches save without going through syncControlState().
-    panel.addEventListener('input', () => renderResetRow());
-    panel.addEventListener('change', () => renderResetRow());
-    renderResetRow(resetRow);
+  const chatPage = () => {
+    const t = uiText();
+    const preset = chatWidthPresets(t).find(([, width]) => width === chatWidth);
+    return {
+      title: t.groupChat,
+      rows: [
+        { label: t.chatWidth, value: preset ? preset[0] : `${chatWidth}px`, page: widthPage },
+        flipRow(t.dockLeft, chatSide === 'left', (on) => {
+          chatSide = on ? 'left' : 'right';
+          nudgePlayerResize();
+        }),
+        flipRow(t.openAsOverlay, openChatAsOverlay, (on) => { openChatAsOverlay = on; }),
+        flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
+        flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
+      ],
+    };
+  };
 
-    return panel;
+  const widthPage = () => {
+    const t = uiText();
+    return {
+      title: t.chatWidth,
+      rows: [
+        ...chatWidthPresets(t).map(([label, width]) => ({
+          label,
+          value: `${width}px`,
+          checked: width === chatWidth,
+          pick: () => {
+            setChatWidth(width);
+            nudgePlayerResize();
+          },
+        })),
+        {
+          label: t.chatWidth, value: `${chatWidth}px`, now: chatWidth, min: CHAT_WIDTH_MIN, max: CHAT_WIDTH_MAX, step: 10,
+          slide: (width) => {
+            setChatWidth(width);
+            nudgePlayerResize();
+            return `${chatWidth}px`;
+          },
+        },
+      ],
+    };
+  };
+
+  const overlayPage = () => {
+    const t = uiText();
+    return {
+      title: t.groupOverlay,
+      rows: [
+        {
+          label: t.overlayOpacity, value: `${overlayOpacity}%`, now: overlayOpacity, min: 25, max: 90, step: 5,
+          slide: (value) => {
+            overlayOpacity = value;
+            settingChanged();
+            return `${value}%`;
+          },
+        },
+        flipRow(t.autoHideOverlay, autoHideOverlayChat, (on) => {
+          autoHideOverlayChat = on;
+          onFsMouseMove();
+        }),
+      ],
+    };
+  };
+
+  const infoPage = () => {
+    const t = uiText();
+    const choice = (label, choices, current, change) => ({
+      label,
+      value: wordFor(choices(t), current()),
+      page: () => ({ title: label, rows: pickRows(choices(), current(), change) }),
+    });
+    return {
+      title: t.groupInfo,
+      rows: [
+        flipRow(t.showInfo, !infoHidden, (on) => { infoHidden = !on; }),
+        choice(t.infoPosition, infoPositions, () => infoPosition, (value) => { infoPosition = value; }),
+        choice(t.infoSize, infoSizes, () => infoSize, (value) => { infoSize = value; }),
+        choice(t.backdrop, infoStyles, () => infoStyle, (value) => { infoStyle = value; }),
+        infoStyleHasOpacity() ? {
+          label: t.opacity, value: `${infoBgOpacity}%`, now: infoBgOpacity, min: 0, max: 90, step: 5,
+          slide: (value) => {
+            infoBgOpacity = value;
+            settingChanged();
+            return `${value}%`;
+          },
+        } : null,
+        { line: true },
+        ...INFO_PARTS.map(([key, , word]) => flipRow(t[word], infoParts[key], (on) => { infoParts[key] = on; })),
+      ],
+    };
+  };
+
+  const controlsPage = () => {
+    const t = uiText();
+    const seconds = () => `${Math.round(idleDelayMs / 1000)}s`;
+    return {
+      title: t.groupControls,
+      rows: [
+        flipRow(t.autoHideControls, autoHideControls, (on) => {
+          autoHideControls = on;
+          onFsMouseMove();
+        }),
+        {
+          label: t.hideDelay, value: seconds(), now: Math.round(idleDelayMs / 1000), min: 2, max: 8,
+          slide: (value) => {
+            idleDelayMs = value * 1000;
+            onFsMouseMove();
+            persistSettings();
+            return seconds();
+          },
+        },
+      ],
+    };
   };
 
   // The click that re-activates a backgrounded window or tab is delivered
   // straight into whatever sits under the parked cursor, and when that is one
-  // of our controls the settings panel "randomly opens" on return. .kfc-unarmed
-  // only covers the half of this where the cluster had faded away and is fading
+  // of our controls the settings menu "randomly opens" on return. .kfc-unarmed
+  // only covers the half of this where the stream info had faded away and is fading
   // back in; a switch shorter than idleDelayMs — or auto-hide turned off —
-  // leaves the cluster fully shown and armed, so the fade guard has nothing to
+  // leaves it fully shown and armed, so the fade guard has nothing to
   // gate. Swallow activations for a beat after focus is regained instead: the
   // refocus click arrives within a frame, while a deliberate click takes far
   // longer to aim. Same guard catches the reflexive Space/Enter (pause the
@@ -7906,7 +7729,7 @@
   // lands just before the reactivating click. It usually does, but the focus
   // change and the mouse event reach the page through different paths, so the
   // order is not guaranteed — and on the frames where the click wins the race
-  // the guard is still unarmed and the panel opens exactly as before. Hence
+  // the guard is still unarmed and the menu opens exactly as before. Hence
   // `reactivationPending`, set while the window/tab is being left, which is
   // unambiguously before any of it: from then on no activation is honoured
   // until the guard has been seen to expire, whenever the focus event turns up.
@@ -7939,15 +7762,8 @@
     // button is armed for the reflexive Space/Enter meant to un-pause the
     // stream. Keyboard activations deliberately keep focus (see
     // wireControlButton), so leaving is the only safe point to drop it.
-    const wrap = document.getElementById(WRAP_ID);
-    const info = document.getElementById(INFO_ID);
     const focused = document.activeElement;
-    if (
-      focused instanceof HTMLElement &&
-      (wrap?.contains(focused) || info?.contains(focused))
-    ) {
-      focused.blur();
-    }
+    if (focused instanceof HTMLElement && focused.closest(KFC_OWN_UI_SEL)) focused.blur();
   };
   const onWindowReturned = () => {
     // First observation wins, so a second focus event can't extend the window.
@@ -7962,7 +7778,7 @@
     else onWindowReturned();
   });
   // Any real pointer movement over the page proves the user is aiming again.
-  // Capture on window so it is seen before the panel's own capture handlers,
+  // Capture on window so it is seen before the menu's own capture handlers,
   // and trusted-only so the keep-alive nudges (which are mousemove, not
   // pointermove, but check anyway) can't clear it. Non-mouse input clears it
   // too: a touch tap has no movement to offer, so gating it would swallow every
@@ -8006,45 +7822,6 @@
     return false;
   };
 
-  // Wire one button of the fullscreen control cluster: swallow the click from
-  // the player underneath, drop keyboard focus after pointer presses, apply the
-  // focus guard, then run the action.
-  const wireControlButton = (btn, onActivate) => {
-    // Unconditional, and deferred a task because the focus is applied by
-    // mousedown's default action, which runs after this handler. Blurring only
-    // from `click` missed presses whose click never reached the button (hover
-    // or pointer retargeting), leaving it focused and armed for the next
-    // Space/Enter — the player would keep playing and the control would fire.
-    btn.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      setTimeout(() => btn.blur(), 0);
-    });
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      // Only real user input may activate a control. A click dispatched by
-      // script carries detail === 0, which the branch below reads as a keyboard
-      // activation and waves past the parked-pointer guard — so a sibling
-      // userscript clicking its way through the player's controls fires ours
-      // instead (see SETTINGS_BTN_ID's aria-label for the one that did). A
-      // keyboard Enter/Space produces a *trusted* click, so Tab users are
-      // unaffected; nothing in this script clicks its own controls.
-      if (!e.isTrusted) {
-        log('activation ignored, synthetic click on', btn.id);
-        return;
-      }
-      // Keyboard activations (detail === 0) keep focus so Tab users can still
-      // operate the controls normally.
-      if (e.detail) btn.blur();
-      // detail === 0 is a keyboard activation: it has no pointer to have parked.
-      if (!controlsAcceptActivation({ pointer: !!e.detail })) {
-        log('activation ignored:', btn.id);
-        return;
-      }
-      onActivate(e);
-    });
-  };
-
   const toggleSideChat = () => {
     const target = document.fullscreenElement || document.webkitFullscreenElement;
     log('toggle chat, fullscreen target:', target, 'active:', active);
@@ -8079,80 +7856,20 @@
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     // composedPath: the target is retargeted when the field is in a shadow root.
     if (isTypingTarget(e.composedPath?.()[0] || e.target) || isTypingTarget(document.activeElement)) return;
-    // The button exists only while the player is fullscreen, and is disabled
+    // The button is there only while the player is fullscreen, and is disabled
     // while the player reloads, when opening the chat can land on Kick's 404.
-    const btn = document.getElementById(BTN_ID);
-    if (!btn || (!active && btn.disabled)) return;
+    if (!controlsHost || (!active && controls.chat.button.disabled)) return;
     if (!controlsAcceptActivation({ pointer: false })) return;
     e.preventDefault();
     toggleSideChat();
   };
   document.addEventListener('keydown', onChatShortcut);
 
-  const ensureButton = (fsEl) => {
-    if (!fsEl) return;
-    let wrap = document.getElementById(WRAP_ID);
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = WRAP_ID;
-
-      // Info-overlay show/hide toggle (always available in fullscreen).
-      const infoBtn = document.createElement('button');
-      infoBtn.id = INFO_BTN_ID;
-      infoBtn.type = 'button';
-      infoBtn.className = 'kfc-control-btn';
-      infoBtn.innerHTML = INFO_SVG;
-      wireControlButton(infoBtn, toggleInfoOverlay);
-
-      // Layout-mode toggle (side vs. overlay; only shown while chat is open).
-      const modeBtn = document.createElement('button');
-      modeBtn.id = MODE_BTN_ID;
-      modeBtn.type = 'button';
-      modeBtn.className = 'kfc-control-btn';
-      modeBtn.innerHTML = MODE_SVG;
-      wireControlButton(modeBtn, toggleOverlayMode);
-
-      const settingsBtn = document.createElement('button');
-      settingsBtn.id = SETTINGS_BTN_ID;
-      settingsBtn.type = 'button';
-      settingsBtn.className = 'kfc-control-btn';
-      settingsBtn.innerHTML = SETTINGS_SVG;
-      wireControlButton(settingsBtn, toggleSettingsPanel);
-
-      const btn = document.createElement('button');
-      btn.id = BTN_ID;
-      btn.type = 'button';
-      btn.setAttribute('dir', 'ltr');
-      btn.innerHTML = `${BTN_SVG}<span></span>`;
-      btn.querySelector('span').textContent = uiText().chat;
-      btn.title = `${uiText().chat} (${CHAT_KEY.toUpperCase()})`;
-      btn.setAttribute('aria-keyshortcuts', CHAT_KEY.toUpperCase());
-      wireControlButton(btn, toggleSideChat);
-
-      wrap.appendChild(infoBtn);
-      wrap.appendChild(modeBtn);
-      wrap.appendChild(settingsBtn);
-      wrap.appendChild(btn);
-      wrap.appendChild(buildSettingsPanel());
-    }
-    fsEl.appendChild(wrap);
-    syncControlState();
-    updateBtnLabel();
-  };
-
   // Reflect the current per-session preferences onto our own nodes (the wrap,
   // chat slot, buttons, info overlay) and a documentElement CSS variable.
   // Deliberately avoids classes on fsEl: Kick's React rewrites fsEl's className
   // on re-render (e.g. during a resize) and would strip them, reverting the
   // controls. Safe to call repeatedly.
-  // An icon says little on its own, so the name is the tooltip as well. Written
-  // only on a change: a rewritten title makes the browser drop an open tooltip.
-  const setControlLabel = (btn, label) => {
-    if (btn.title === label && btn.getAttribute('aria-label') === label) return;
-    btn.setAttribute('aria-label', label);
-    btn.title = label;
-  };
-
   const syncControlState = () => {
     const t = uiText();
     const overlayActive = overlayMode && active;
@@ -8209,13 +7926,6 @@
       document.documentElement.style.removeProperty('--kfc-info-right-offset');
     }
 
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap) {
-      wrap.classList.toggle('kfc-chat-open', active);
-      wrap.classList.toggle('kfc-messages-only', messagesOnly);
-      wrap.classList.toggle('kfc-settings-open', settingsOpen);
-    }
-
     if (chatSlot) {
       const overlayIdle =
         overlayActive && autoHideOverlayChat && chatSlot.classList.contains('kfc-idle');
@@ -8231,136 +7941,24 @@
 
     applyInfoOverlayPrefs();
 
-    const modeBtn = document.getElementById(MODE_BTN_ID);
-    if (modeBtn) {
-      modeBtn.classList.toggle('kfc-on', overlayMode);
-      setControlLabel(modeBtn, overlayMode ? t.toSide : t.toOverlay);
-    }
-    const infoBtn = document.getElementById(INFO_BTN_ID);
-    if (infoBtn) {
-      infoBtn.classList.toggle('kfc-off', infoHidden);
-      setControlLabel(infoBtn, infoHidden ? t.showInfo : t.hideInfo);
-    }
-    const settingsBtn = document.getElementById(SETTINGS_BTN_ID);
-    if (settingsBtn) {
-      settingsBtn.classList.toggle('kfc-on', settingsOpen);
-      // The word "chat" in these labels is load-bearing, not decoration.
-      // kick-quality-saver finds Kick's player gear with, among others,
-      // `button[aria-label*="settings" i]:not([aria-label*="chat" i])`, and the
-      // old "Open fullscreen settings" matched it: on fullscreen entry Kick's
-      // real gear isn't mounted yet, so that lookup fell through to ours and
-      // clicked it up to three times a pass, which is what made the settings
-      // panel flicker open and shut. Naming the script the settings belong to
-      // is more accurate anyway. Keep "chat" away from the leading verb —
-      // CHAT_TOGGLE_RE / SHOW_CHAT_RE match a label that starts with
-      // `open|close|…` followed by "chat", and "Open chat settings" would make
-      // this script mistake its own gear for Kick's chat toggle.
-      setControlLabel(settingsBtn, settingsOpen ? t.closeSettings : t.openSettings);
-    }
-    renderSettingsStatus();
-    renderResetRow();
-    const widthValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-width-value`);
-    if (widthValue) widthValue.textContent = `${chatWidth}px`;
-    const infoOpacityInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-input`);
-    if (infoOpacityInput) infoOpacityInput.value = String(infoBgOpacity);
-    const infoOpacityValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-value`);
-    if (infoOpacityValue) infoOpacityValue.textContent = `${infoBgOpacity}%`;
-    const opacityInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-opacity-input`);
-    if (opacityInput) opacityInput.value = String(overlayOpacity);
-    const opacityValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-opacity-value`);
-    if (opacityValue) opacityValue.textContent = `${overlayOpacity}%`;
-    const idleInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-idle-input`);
-    if (idleInput) idleInput.value = String(Math.round(idleDelayMs / 1000));
-    const idleValue = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-idle-value`);
-    if (idleValue) idleValue.textContent = `${Math.round(idleDelayMs / 1000)}s`;
-    const autoHideInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-autohide-input`);
-    if (autoHideInput) autoHideInput.checked = autoHideOverlayChat;
-    const controlsHideInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-controls-hide-input`);
-    if (controlsHideInput) controlsHideInput.checked = autoHideControls;
-    const openOverlayInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-open-overlay-input`);
-    if (openOverlayInput) openOverlayInput.checked = openChatAsOverlay;
-    const restoreInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-restore-input`);
-    if (restoreInput) restoreInput.checked = restoreChatOnFullscreen;
-    const messagesOnlyInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-messages-only-input`);
-    if (messagesOnlyInput) messagesOnlyInput.checked = messagesOnly;
-    const dockLeftInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-dock-left-input`);
-    if (dockLeftInput) dockLeftInput.checked = chatSide === 'left';
-    document.querySelectorAll(`#${SETTINGS_PANEL_ID} [data-kfc-choice]`)
-      .forEach((chip) => markSettingsChip(chip, infoChoiceOn(chip.dataset.kfcChoice)));
-    const infoOpacityRow = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-row`);
-    if (infoOpacityRow) infoOpacityRow.hidden = !infoStyleHasOpacity();
-    const muteAdsInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-mute-ads-input`);
-    if (muteAdsInput) muteAdsInput.checked = muteAds;
+    if (!controls) return;
+    const { info, layout, settings } = controls;
+    info.set({ label: infoHidden ? t.showInfo : t.hideInfo, on: !infoHidden });
+    const icon = overlayMode ? 'overlay' : 'side';
+    layout.set({
+      label: overlayMode ? t.toSide : t.toOverlay,
+      hidden: !active,
+      ...(controls.layoutIcon === icon ? {} : { icon: familyIcon(BAR_ICONS[icon]) }),
+    });
+    layout.button.firstElementChild.style.color = overlayMode ? '#22c55e' : '';
+    controls.layoutIcon = icon;
+    // The word "chat" in these labels is load-bearing. kick-quality-saver finds
+    // Kick's player gear by its label with, among others,
+    // `button[aria-label*="settings" i]:not([aria-label*="chat" i])`. Keep "chat"
+    // away from the leading verb, though: CHAT_TOGGLE_RE / SHOW_CHAT_RE match
+    // `open|close|…` followed by "chat".
+    settings.set({ label: settingsOpen ? t.closeSettings : t.openSettings, open: settingsOpen });
   };
-
-  // Keeps Tab inside an open card (DESIGN.md, 0.30.2): Tab from the last control
-  // wraps to the first, Shift+Tab from the first wraps to the last, and a Tab
-  // pressed while focus is outside the card brings it to the card's first (or,
-  // with Shift, last) control. Hidden and disabled controls are skipped.
-  const familyTrapTab = (e, card) => {
-    if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !card || !card.isConnected) return;
-    const items = Array.from(card.querySelectorAll('button, [href], input, select, textarea, [tabindex]'))
-      .filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0);
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    let target = null;
-    if (!card.contains(active)) target = e.shiftKey ? last : first;
-    else if (!e.shiftKey && active === last) target = first;
-    else if (e.shiftKey && active === first) target = last;
-    if (!target) return;
-    e.preventDefault();
-    e.stopPropagation();
-    target.focus();
-  };
-
-  // Escape closes the panel and Tab stays inside it (0.30.2), as in the
-  // sibling scripts' cards. Listening only while the panel is open. In browser
-  // fullscreen the browser usually takes Escape itself to leave fullscreen,
-  // which tears the panel down anyway; this covers the presses that reach the
-  // page. A keyboard user who closes it this way lands back on the gear.
-  const onSettingsKeydown = (e) => {
-    const panel = document.getElementById(SETTINGS_PANEL_ID);
-    if (e.key === 'Tab') { familyTrapTab(e, panel); return; }
-    if (e.key !== 'Escape') return;
-    e.preventDefault();
-    e.stopPropagation();
-    const hadFocus = !!panel && panel.contains(document.activeElement);
-    closeSettingsPanel();
-    if (hadFocus) document.getElementById(SETTINGS_BTN_ID)?.focus();
-  };
-
-  const listenSettingsKeys = (on) => {
-    if (on) document.addEventListener('keydown', onSettingsKeydown, true);
-    else document.removeEventListener('keydown', onSettingsKeydown, true);
-  };
-
-  const toggleSettingsPanel = () => {
-    settingsOpen = !settingsOpen;
-    listenSettingsKeys(settingsOpen);
-    syncControlState();
-    onFsMouseMove();
-  };
-
-  const closeSettingsPanel = () => {
-    if (!settingsOpen) return;
-    settingsOpen = false;
-    listenSettingsKeys(false);
-    syncControlState();
-    // The open panel holds the fade off, and an idle timer that ran out
-    // meanwhile is not set again. Closed by Escape, with the pointer still,
-    // nothing else restarts it, and the controls and chat stayed up until the
-    // mouse moved. Start the full delay over, as opening the panel does.
-    if (idleFsEl) onFsMouseMove();
-  };
-
-  document.addEventListener('click', (e) => {
-    if (!settingsOpen) return;
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap?.contains(e.target)) return;
-    closeSettingsPanel();
-  });
 
   const toggleOverlayMode = () => {
     overlayMode = !overlayMode;
@@ -8376,26 +7974,7 @@
     persistSettings();
   };
 
-  const removeButton = () => {
-    closeSettingsPanel();
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap) wrap.remove();
-    // The toast is parented to the fullscreen element too (showToast appends it
-    // to whatever is fullscreen at the time), and it was the one node the
-    // teardown left behind. Invisible — it settles at opacity 0 — but a foreign
-    // node stranded inside Kick's React-managed player subtree, which is
-    // precisely what the rest of this script goes out of its way not to do:
-    // the chat slot, the divider, the info overlay and this wrap are all
-    // removed on the way out so the DOM is handed back exactly as found.
-    // Its fade timer goes with it, so a pending one can't touch a detached node.
-    const toast = document.getElementById(TOAST_ID);
-    if (toast) {
-      clearTimeout(toast._kfcTimer);
-      toast.remove();
-    }
-  };
-
-  // Idle auto-hide: fade the toggle button out when the user stops moving the
+  // Idle auto-hide: fade Kick's bar and the stream info when the user stops moving the
   // mouse, mirroring how Kick's own controls overlay disappears. Any
   // mousemove on the fullscreen element brings it back instantly. Defaults to
   // 4000ms because Kick's controls fade noticeably later than the standard
@@ -8435,7 +8014,13 @@
   // fixed delay. Only needed when the configured delay outlasts Kick's own.
   const startKeepAlive = () => {
     stopKeepAlive();
-    if (!idleFsEl || idleDelayMs <= KICK_NATIVE_IDLE_MS) return;
+    if (!idleFsEl) return;
+    // With the fade turned off the bar our buttons sit in has to stay up.
+    if (!autoHideControls) {
+      keepAliveInterval = setInterval(nudgeKickControls, KICK_KEEPALIVE_INTERVAL_MS);
+      return;
+    }
+    if (idleDelayMs <= KICK_NATIVE_IDLE_MS) return;
     // The final nudge fires this long before idle so Kick's controls fade
     // KICK_NATIVE_IDLE_MS later — i.e. exactly when our overlay fades.
     const fireFinalAt = idleDelayMs - KICK_NATIVE_IDLE_MS;
@@ -8564,11 +8149,8 @@
       }
     }
   };
-  // How long the control cluster stays click-through after it starts fading
-  // back in. Must match the opacity transition on #kfc-toggle-wrap: while the
-  // cluster is invisible or half-faded, a click aimed at the player would
-  // otherwise be swallowed by whichever button sits under the cursor (see the
-  // .kfc-unarmed comment in injectStyles).
+  // How long the stream info stays click-through after it starts fading back in.
+  // Must match its opacity transition (see .kfc-unarmed).
   const CONTROLS_FADE_MS = 200;
   let controlsArmTimer = 0;
   const cancelControlsArm = () => {
@@ -8584,32 +8166,23 @@
     const effectiveIdle = idle && !settingsOpen;
     const controlsIdle = effectiveIdle && autoHideControls;
     appliedIdleState = controlsIdle ? 'controls-idle' : effectiveIdle ? 'idle' : 'awake';
-    const wrap = document.getElementById(WRAP_ID);
-    if (wrap) {
-      // Only the idle -> visible transition arms; a plain mousemove while the
-      // cluster is already up must not re-disarm it, or continuous pointer
-      // movement would keep the buttons permanently unclickable.
-      const wasIdle = wrap.classList.contains('kfc-idle');
-      wrap.classList.toggle('kfc-idle', controlsIdle);
-      if (controlsIdle) {
-        cancelControlsArm();
-        wrap.classList.remove('kfc-unarmed');
-      } else if (wasIdle) {
-        cancelControlsArm();
-        wrap.classList.add('kfc-unarmed');
-        controlsArmTimer = setTimeout(() => {
-          controlsArmTimer = 0;
-          document.getElementById(WRAP_ID)?.classList.remove('kfc-unarmed');
-          document.getElementById(INFO_ID)?.classList.remove('kfc-unarmed');
-        }, CONTROLS_FADE_MS);
-      }
-    }
     const info = document.getElementById(INFO_ID);
     if (controlsIdle) setHoveredNative(null);
     if (info) {
+      // Only the idle -> visible transition arms; a plain mousemove while the
+      // line is up must not, or a moving pointer would keep it unclickable.
+      const wasIdle = info.classList.contains('kfc-idle');
       info.classList.toggle('kfc-idle', controlsIdle);
-      // The overlay fades on the cluster's clock, so it arms with it too.
-      info.classList.toggle('kfc-unarmed', !!wrap?.classList.contains('kfc-unarmed'));
+      if (controlsIdle || wasIdle) {
+        cancelControlsArm();
+        info.classList.toggle('kfc-unarmed', !controlsIdle);
+      }
+      if (!controlsIdle && wasIdle) {
+        controlsArmTimer = setTimeout(() => {
+          controlsArmTimer = 0;
+          document.getElementById(INFO_ID)?.classList.remove('kfc-unarmed');
+        }, CONTROLS_FADE_MS);
+      }
       syncInfoHost();
     }
     if (chatSlot) chatSlot.classList.toggle('kfc-idle', effectiveIdle);
@@ -8654,30 +8227,18 @@
     }
     stopKeepAlive();
     setIdle(false);
-    // Leaving fullscreen tears the wrap down; don't leave an arm timer behind.
+    // Leaving fullscreen takes the stream info down; don't leave an arm timer behind.
     cancelControlsArm();
   };
 
-  // The controls are built once per fullscreen entry, in the language <html
-  // lang> names at that moment. Kick changes that attribute without a reload
-  // (its language menu), which left the Chat button, the fold button and the
-  // settings panel in the old language until the next entry. Relabel in
-  // place instead: the panel is rebuilt, since nearly all of it is text, and
-  // focus inside it goes back to the same control; everything else goes
-  // through the sync calls every state change already makes.
+  // Kick changes <html lang> without a reload (its language menu), so what is up
+  // is relabelled in place.
   const relabelControls = () => {
-    if (!document.getElementById(WRAP_ID)) return;
-    const old = document.getElementById(SETTINGS_PANEL_ID);
-    if (old) {
-      const focusables = Array.from(old.querySelectorAll('button, input'));
-      const idx = focusables.indexOf(document.activeElement);
-      const fresh = buildSettingsPanel();
-      old.replaceWith(fresh);
-      if (idx >= 0) fresh.querySelectorAll('button, input')[idx]?.focus();
-    }
+    if (!controlsHost) return;
     setChatBarOpen(!!chatSlot && chatSlot.classList.contains('kfc-bar-open'));
     syncControlState();
     updateBtnLabel();
+    refreshSettings();
   };
   let labelledLang = kickLang();
   new MutationObserver(() => {
@@ -8805,7 +8366,7 @@
     if (!kickHealth.run(Date.now(), location.pathname)) return;
     const broken = kickHealth.broken();
     if (broken.length) warn('self-check: Kick changed something, not working:', broken.join(', '));
-    renderKickNote();
+    refreshSettings();
   };
   // Only in fullscreen, where the script has something to do.
   const startKickChecks = () => {
@@ -8825,7 +8386,7 @@
         VIDEO_WRAPPER_SELECTORS.some((s) => fsEl.matches?.(s) || fsEl.querySelector?.(s)) ||
         !!queryPlayerVideo(fsEl);
       if (!looksLikePlayer) return;
-      ensureButton(fsEl);
+      mountControls(fsEl);
       // Built from Kick's own markup, so a surprise in there must not take the
       // side chat and the controls down with it.
       try {
@@ -8857,7 +8418,7 @@
         if (parent) disableSideChat(parent);
       }
       unmountInfoOverlay();
-      removeButton();
+      removeControls();
     }
   };
 
@@ -8992,8 +8553,8 @@
     applySettings(changed);
     updateAdMuteWatch();
     applyChatWidth();
-    updateWidthChips();
     syncControlState();
+    refreshSettings();
     if (active) nudgePlayerResize();
   };
   window.addEventListener('storage', onSettingsStorage);
