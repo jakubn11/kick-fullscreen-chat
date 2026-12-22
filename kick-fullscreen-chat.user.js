@@ -1481,7 +1481,7 @@
   // chat instead of clamping. The slot dims mid-drag so the user sees the
   // close arming before committing.
   const CHAT_WIDTH_CLOSE_THRESHOLD = 180;
-  const INFO_MAX_WIDTH = '720px';
+  const INFO_MAX_WIDTH = '600px';
   const VIEWER_COUNT_COLOR = '#53fc18';
 
   // UI preferences. Persisted to localStorage (see loadSettings/saveSettings)
@@ -3504,10 +3504,31 @@
       }
       /* Since the December 2026 redesign Kick's player shows its own
          viewer-count chip in this corner (1rem in, 30px tall) and keeps it up
-         when its controls fade. Start below it rather than over half of it.
-         CSS, not a measurement: the chip mounts after fullscreen begins. */
-      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]) > #${INFO_ID} {
+         when its controls fade. The overlay carries the same count, so the
+         chip fades out while the overlay is up and back in when it goes.
+         Opacity only: the chip is Kick's node. */
+      :has(> #${INFO_ID}) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+        transition: opacity .2s ease;
+      }
+      :has(> #${INFO_ID}:not(.kfc-idle):not(.kfc-hidden) [data-testid="viewer-count"]) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+        opacity: 0 !important;
+      }
+      /* With no count of its own the overlay leaves the chip up and starts
+         below it. CSS, not a measurement: the chip mounts after fullscreen
+         begins. */
+      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]):not(:has(> #${INFO_ID} [data-testid="viewer-count"])) > #${INFO_ID} {
         top: calc(1rem + 30px + .5rem);
+      }
+      /* Kick puts the title, category and tags in a padded box of their own.
+         Inside the overlay that is a card in a card: drop the box, so the
+         text lines up with the avatar on the overlay's one surface. */
+      #${INFO_ID} [data-testid="title-card"] {
+        padding: 0 !important;
+        background: none !important;
+        border-radius: 0 !important;
+      }
+      #${INFO_ID} :has(> [data-testid="title-card"]) {
+        padding-top: .625rem !important;
       }
       #${INFO_ID} *,
       #${INFO_ID} *::before,
@@ -3680,6 +3701,10 @@
       #${INFO_ID} ${STREAM_TITLE_SEL} {
         margin-left: 0 !important;
         padding-left: 0 !important;
+        /* The category row's size, so the channel name leads and a long title
+           still fits two lines of the narrower overlay. */
+        font-size: 14px !important;
+        line-height: 20px !important;
       }
 
       /* The family toast spec, shared with every sibling kick-* toast: see
