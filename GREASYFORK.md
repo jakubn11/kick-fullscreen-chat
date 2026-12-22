@@ -4,11 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.32.0** — A new look that matches Kick's redesign
+**0.33.0** — A simpler stream info overlay and a shortcut for chat
 
-- **Buttons** over the video are bigger, with white icons that turn green while they are on.
-- **Settings panel** — Kick's greys, rounder corners, larger text, and one switcher for the chat width, like the ones in Kick's own chat settings.
-- **Hover** is Kick's soft white instead of green; green now only marks what is on.
+- **Stream info** — one viewer count instead of two, no box inside the box, and a smaller panel. **Show tags** off hides the event tag again.
+- **Press H** to open and close the chat in fullscreen (not while you type).
+- **Settings panel** — section titles are smaller and grey, so they are easy to tell from the settings.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
