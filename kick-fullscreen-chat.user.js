@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.33.0
+// @version      0.34.0
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.33.0';
+  const VERSION = '0.34.0';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -78,6 +78,26 @@
       groupInfo: 'Stream info',
       showActions: 'Show follow, sub & share',
       showTags: 'Show tags',
+      infoPosition: 'Position',
+      infoSize: 'Size',
+      opacity: 'Opacity',
+      topLeft: 'Top left',
+      topRight: 'Top right',
+      bottomLeft: 'Bottom left',
+      bottomRight: 'Bottom right',
+      styleSoft: 'Soft',
+      styleSolid: 'Solid',
+      styleGlass: 'Glass',
+      styleNone: 'None',
+      partPicture: 'Picture',
+      partName: 'Name',
+      partFollowers: 'Followers',
+      partViewers: 'Viewers',
+      partTitle: 'Title',
+      partCategory: 'Category',
+      small: 'Small',
+      medium: 'Medium',
+      large: 'Large',
       groupControls: 'Controls',
       autoHideControls: 'Auto-hide controls',
       groupAds: 'Ads',
@@ -127,6 +147,26 @@
       groupInfo: 'معلومات البث',
       showActions: 'إظهار المتابعة والاشتراك والمشاركة',
       showTags: 'إظهار الوسوم',
+      infoPosition: 'الموضع',
+      infoSize: 'الحجم',
+      opacity: 'العتامة',
+      topLeft: 'أعلى اليسار',
+      topRight: 'أعلى اليمين',
+      bottomLeft: 'أسفل اليسار',
+      bottomRight: 'أسفل اليمين',
+      styleSoft: 'ناعمة',
+      styleSolid: 'صلبة',
+      styleGlass: 'زجاجية',
+      styleNone: 'بدون',
+      partPicture: 'الصورة',
+      partName: 'الاسم',
+      partFollowers: 'المتابعون',
+      partViewers: 'المشاهدون',
+      partTitle: 'العنوان',
+      partCategory: 'الفئة',
+      small: 'صغير',
+      medium: 'متوسط',
+      large: 'كبير',
       groupControls: 'أدوات التحكم',
       autoHideControls: 'إخفاء أدوات التحكم تلقائيًا',
       groupAds: 'الإعلانات',
@@ -176,6 +216,26 @@
       groupInfo: 'Информация за стрийма',
       showActions: 'Следване и абонамент',
       showTags: 'Покажи таговете',
+      infoPosition: 'Позиция',
+      infoSize: 'Размер',
+      opacity: 'Плътност',
+      topLeft: 'Горе вляво',
+      topRight: 'Горе вдясно',
+      bottomLeft: 'Долу вляво',
+      bottomRight: 'Долу вдясно',
+      styleSoft: 'Мек',
+      styleSolid: 'Плътен',
+      styleGlass: 'Стъкло',
+      styleNone: 'Без',
+      partPicture: 'Снимка',
+      partName: 'Име',
+      partFollowers: 'Последователи',
+      partViewers: 'Зрители',
+      partTitle: 'Заглавие',
+      partCategory: 'Категория',
+      small: 'Малък',
+      medium: 'Среден',
+      large: 'Голям',
       groupControls: 'Контроли',
       autoHideControls: 'Автоскриване на контролите',
       groupAds: 'Реклами',
@@ -225,6 +285,26 @@
       groupInfo: 'Info o streamu',
       showActions: 'Zobrazit sledovat, odběr a sdílet',
       showTags: 'Zobrazit štítky',
+      infoPosition: 'Umístění',
+      infoSize: 'Velikost',
+      opacity: 'Krytí',
+      topLeft: 'Vlevo nahoře',
+      topRight: 'Vpravo nahoře',
+      bottomLeft: 'Vlevo dole',
+      bottomRight: 'Vpravo dole',
+      styleSoft: 'Jemné',
+      styleSolid: 'Plné',
+      styleGlass: 'Sklo',
+      styleNone: 'Žádné',
+      partPicture: 'Obrázek',
+      partName: 'Jméno',
+      partFollowers: 'Sledující',
+      partViewers: 'Diváci',
+      partTitle: 'Název',
+      partCategory: 'Kategorie',
+      small: 'Malé',
+      medium: 'Střední',
+      large: 'Velké',
       groupControls: 'Ovládání',
       autoHideControls: 'Automaticky skrývat ovládání',
       groupAds: 'Reklamy',
@@ -274,6 +354,26 @@
       groupInfo: 'Streaminfo',
       showActions: 'Vis følg, abonnér og del',
       showTags: 'Vis tags',
+      infoPosition: 'Placering',
+      infoSize: 'Størrelse',
+      opacity: 'Dækkraft',
+      topLeft: 'Øverst til venstre',
+      topRight: 'Øverst til højre',
+      bottomLeft: 'Nederst til venstre',
+      bottomRight: 'Nederst til højre',
+      styleSoft: 'Blød',
+      styleSolid: 'Massiv',
+      styleGlass: 'Glas',
+      styleNone: 'Ingen',
+      partPicture: 'Billede',
+      partName: 'Navn',
+      partFollowers: 'Følgere',
+      partViewers: 'Seere',
+      partTitle: 'Titel',
+      partCategory: 'Kategori',
+      small: 'Lille',
+      medium: 'Mellem',
+      large: 'Stor',
       groupControls: 'Knapper',
       autoHideControls: 'Skjul knapper automatisk',
       groupAds: 'Reklamer',
@@ -323,6 +423,26 @@
       groupInfo: 'Stream-Infos',
       showActions: 'Folgen, Abo & Teilen zeigen',
       showTags: 'Tags zeigen',
+      infoPosition: 'Position',
+      infoSize: 'Größe',
+      opacity: 'Deckkraft',
+      topLeft: 'Oben links',
+      topRight: 'Oben rechts',
+      bottomLeft: 'Unten links',
+      bottomRight: 'Unten rechts',
+      styleSoft: 'Weich',
+      styleSolid: 'Deckend',
+      styleGlass: 'Glas',
+      styleNone: 'Keiner',
+      partPicture: 'Bild',
+      partName: 'Name',
+      partFollowers: 'Follower',
+      partViewers: 'Zuschauer',
+      partTitle: 'Titel',
+      partCategory: 'Kategorie',
+      small: 'Klein',
+      medium: 'Mittel',
+      large: 'Groß',
       groupControls: 'Steuerung',
       autoHideControls: 'Automatisch ausblenden',
       groupAds: 'Werbung',
@@ -372,6 +492,26 @@
       groupInfo: 'Πληροφορίες ροής',
       showActions: 'Ακολούθηση & συνδρομή',
       showTags: 'Εμφάνιση ετικετών',
+      infoPosition: 'Θέση',
+      infoSize: 'Μέγεθος',
+      opacity: 'Αδιαφάνεια',
+      topLeft: 'Πάνω αριστερά',
+      topRight: 'Πάνω δεξιά',
+      bottomLeft: 'Κάτω αριστερά',
+      bottomRight: 'Κάτω δεξιά',
+      styleSoft: 'Απαλό',
+      styleSolid: 'Συμπαγές',
+      styleGlass: 'Γυαλί',
+      styleNone: 'Κανένα',
+      partPicture: 'Εικόνα',
+      partName: 'Όνομα',
+      partFollowers: 'Ακόλουθοι',
+      partViewers: 'Θεατές',
+      partTitle: 'Τίτλος',
+      partCategory: 'Κατηγορία',
+      small: 'Μικρό',
+      medium: 'Μεσαίο',
+      large: 'Μεγάλο',
       groupControls: 'Χειριστήρια',
       autoHideControls: 'Αυτόματη απόκρυψη',
       groupAds: 'Διαφημίσεις',
@@ -421,6 +561,26 @@
       groupInfo: 'Info del directo',
       showActions: 'Seguir, suscribirse y compartir',
       showTags: 'Mostrar etiquetas',
+      infoPosition: 'Posición',
+      infoSize: 'Tamaño',
+      opacity: 'Opacidad',
+      topLeft: 'Arriba izquierda',
+      topRight: 'Arriba derecha',
+      bottomLeft: 'Abajo izquierda',
+      bottomRight: 'Abajo derecha',
+      styleSoft: 'Suave',
+      styleSolid: 'Sólido',
+      styleGlass: 'Cristal',
+      styleNone: 'Ninguno',
+      partPicture: 'Imagen',
+      partName: 'Nombre',
+      partFollowers: 'Seguidores',
+      partViewers: 'Espectadores',
+      partTitle: 'Título',
+      partCategory: 'Categoría',
+      small: 'Pequeño',
+      medium: 'Mediano',
+      large: 'Grande',
       groupControls: 'Controles',
       autoHideControls: 'Ocultar los controles',
       groupAds: 'Anuncios',
@@ -470,6 +630,26 @@
       groupInfo: 'Striimin tiedot',
       showActions: 'Näytä seuraa, tilaa ja jaa',
       showTags: 'Näytä tunnisteet',
+      infoPosition: 'Sijainti',
+      infoSize: 'Koko',
+      opacity: 'Peittävyys',
+      topLeft: 'Ylävasen',
+      topRight: 'Yläoikea',
+      bottomLeft: 'Alavasen',
+      bottomRight: 'Alaoikea',
+      styleSoft: 'Pehmeä',
+      styleSolid: 'Peittävä',
+      styleGlass: 'Lasi',
+      styleNone: 'Ei mitään',
+      partPicture: 'Kuva',
+      partName: 'Nimi',
+      partFollowers: 'Seuraajat',
+      partViewers: 'Katsojat',
+      partTitle: 'Otsikko',
+      partCategory: 'Kategoria',
+      small: 'Pieni',
+      medium: 'Keskikoko',
+      large: 'Suuri',
       groupControls: 'Säätimet',
       autoHideControls: 'Piilota säätimet automaattisesti',
       groupAds: 'Mainokset',
@@ -519,6 +699,26 @@
       groupInfo: 'Infos du stream',
       showActions: 'Suivre, s’abonner et partager',
       showTags: 'Afficher les tags',
+      infoPosition: 'Position',
+      infoSize: 'Taille',
+      opacity: 'Opacité',
+      topLeft: 'En haut à gauche',
+      topRight: 'En haut à droite',
+      bottomLeft: 'En bas à gauche',
+      bottomRight: 'En bas à droite',
+      styleSoft: 'Doux',
+      styleSolid: 'Plein',
+      styleGlass: 'Verre',
+      styleNone: 'Aucun',
+      partPicture: 'Image',
+      partName: 'Nom',
+      partFollowers: 'Abonnés',
+      partViewers: 'Spectateurs',
+      partTitle: 'Titre',
+      partCategory: 'Catégorie',
+      small: 'Petite',
+      medium: 'Moyenne',
+      large: 'Grande',
       groupControls: 'Contrôles',
       autoHideControls: 'Masquer les contrôles',
       groupAds: 'Pubs',
@@ -568,6 +768,26 @@
       groupInfo: 'Streaminfó',
       showActions: 'Követés, feliratkozás, megosztás',
       showTags: 'Címkék megjelenítése',
+      infoPosition: 'Elhelyezés',
+      infoSize: 'Méret',
+      opacity: 'Fedettség',
+      topLeft: 'Bal felső',
+      topRight: 'Jobb felső',
+      bottomLeft: 'Bal alsó',
+      bottomRight: 'Jobb alsó',
+      styleSoft: 'Lágy',
+      styleSolid: 'Tömör',
+      styleGlass: 'Üveg',
+      styleNone: 'Nincs',
+      partPicture: 'Kép',
+      partName: 'Név',
+      partFollowers: 'Követők',
+      partViewers: 'Nézők',
+      partTitle: 'Cím',
+      partCategory: 'Kategória',
+      small: 'Kicsi',
+      medium: 'Közepes',
+      large: 'Nagy',
       groupControls: 'Vezérlők',
       autoHideControls: 'Vezérlők automatikus elrejtése',
       groupAds: 'Reklámok',
@@ -617,6 +837,26 @@
       groupInfo: 'Info stream',
       showActions: 'Ikuti, langganan & bagikan',
       showTags: 'Tampilkan tag',
+      infoPosition: 'Posisi',
+      infoSize: 'Ukuran',
+      opacity: 'Opasitas',
+      topLeft: 'Kiri atas',
+      topRight: 'Kanan atas',
+      bottomLeft: 'Kiri bawah',
+      bottomRight: 'Kanan bawah',
+      styleSoft: 'Lembut',
+      styleSolid: 'Solid',
+      styleGlass: 'Kaca',
+      styleNone: 'Tidak ada',
+      partPicture: 'Gambar',
+      partName: 'Nama',
+      partFollowers: 'Pengikut',
+      partViewers: 'Penonton',
+      partTitle: 'Judul',
+      partCategory: 'Kategori',
+      small: 'Kecil',
+      medium: 'Sedang',
+      large: 'Besar',
       groupControls: 'Kontrol',
       autoHideControls: 'Sembunyikan kontrol otomatis',
       groupAds: 'Iklan',
@@ -666,6 +906,26 @@
       groupInfo: 'Info della live',
       showActions: 'Segui, abbonati e condividi',
       showTags: 'Mostra tag',
+      infoPosition: 'Posizione',
+      infoSize: 'Dimensione',
+      opacity: 'Opacità',
+      topLeft: 'In alto a sinistra',
+      topRight: 'In alto a destra',
+      bottomLeft: 'In basso a sinistra',
+      bottomRight: 'In basso a destra',
+      styleSoft: 'Morbido',
+      styleSolid: 'Pieno',
+      styleGlass: 'Vetro',
+      styleNone: 'Nessuno',
+      partPicture: 'Immagine',
+      partName: 'Nome',
+      partFollowers: 'Follower',
+      partViewers: 'Spettatori',
+      partTitle: 'Titolo',
+      partCategory: 'Categoria',
+      small: 'Piccola',
+      medium: 'Media',
+      large: 'Grande',
       groupControls: 'Controlli',
       autoHideControls: 'Nascondi i controlli',
       groupAds: 'Pubblicità',
@@ -715,6 +975,26 @@
       groupInfo: '配信情報',
       showActions: 'フォロー・サブスク・共有を表示',
       showTags: 'タグを表示',
+      infoPosition: '位置',
+      infoSize: 'サイズ',
+      opacity: '不透明度',
+      topLeft: '左上',
+      topRight: '右上',
+      bottomLeft: '左下',
+      bottomRight: '右下',
+      styleSoft: 'ソフト',
+      styleSolid: '単色',
+      styleGlass: 'ガラス',
+      styleNone: 'なし',
+      partPicture: '画像',
+      partName: '名前',
+      partFollowers: 'フォロワー',
+      partViewers: '視聴者数',
+      partTitle: 'タイトル',
+      partCategory: 'カテゴリー',
+      small: '小',
+      medium: '中',
+      large: '大',
       groupControls: 'コントロール',
       autoHideControls: 'コントロールを自動で隠す',
       groupAds: '広告',
@@ -764,6 +1044,26 @@
       groupInfo: '방송 정보',
       showActions: '팔로우·구독·공유 보기',
       showTags: '태그 보기',
+      infoPosition: '위치',
+      infoSize: '크기',
+      opacity: '불투명도',
+      topLeft: '왼쪽 위',
+      topRight: '오른쪽 위',
+      bottomLeft: '왼쪽 아래',
+      bottomRight: '오른쪽 아래',
+      styleSoft: '부드럽게',
+      styleSolid: '단색',
+      styleGlass: '유리',
+      styleNone: '없음',
+      partPicture: '사진',
+      partName: '이름',
+      partFollowers: '팔로워',
+      partViewers: '시청자',
+      partTitle: '제목',
+      partCategory: '카테고리',
+      small: '작게',
+      medium: '보통',
+      large: '크게',
       groupControls: '컨트롤',
       autoHideControls: '컨트롤 자동 숨김',
       groupAds: '광고',
@@ -813,6 +1113,26 @@
       groupInfo: 'Streaminfo',
       showActions: 'Volgen, abonneren & delen tonen',
       showTags: 'Tags tonen',
+      infoPosition: 'Positie',
+      infoSize: 'Grootte',
+      opacity: 'Dekking',
+      topLeft: 'Linksboven',
+      topRight: 'Rechtsboven',
+      bottomLeft: 'Linksonder',
+      bottomRight: 'Rechtsonder',
+      styleSoft: 'Zacht',
+      styleSolid: 'Effen',
+      styleGlass: 'Glas',
+      styleNone: 'Geen',
+      partPicture: 'Afbeelding',
+      partName: 'Naam',
+      partFollowers: 'Volgers',
+      partViewers: 'Kijkers',
+      partTitle: 'Titel',
+      partCategory: 'Categorie',
+      small: 'Klein',
+      medium: 'Middel',
+      large: 'Groot',
       groupControls: 'Bediening',
       autoHideControls: 'Automatisch verbergen',
       groupAds: 'Advertenties',
@@ -862,6 +1182,26 @@
       groupInfo: 'Strøminfo',
       showActions: 'Vis følg, abonner og del',
       showTags: 'Vis tagger',
+      infoPosition: 'Plassering',
+      infoSize: 'Størrelse',
+      opacity: 'Dekkevne',
+      topLeft: 'Øverst til venstre',
+      topRight: 'Øverst til høyre',
+      bottomLeft: 'Nederst til venstre',
+      bottomRight: 'Nederst til høyre',
+      styleSoft: 'Myk',
+      styleSolid: 'Heldekkende',
+      styleGlass: 'Glass',
+      styleNone: 'Ingen',
+      partPicture: 'Bilde',
+      partName: 'Navn',
+      partFollowers: 'Følgere',
+      partViewers: 'Seere',
+      partTitle: 'Tittel',
+      partCategory: 'Kategori',
+      small: 'Liten',
+      medium: 'Middels',
+      large: 'Stor',
       groupControls: 'Kontroller',
       autoHideControls: 'Skjul kontroller automatisk',
       groupAds: 'Reklame',
@@ -911,6 +1251,26 @@
       groupInfo: 'Info o transmisji',
       showActions: 'Pokaż obserwuj, sub i udostępnij',
       showTags: 'Pokaż tagi',
+      infoPosition: 'Położenie',
+      infoSize: 'Rozmiar',
+      opacity: 'Krycie',
+      topLeft: 'Lewy górny róg',
+      topRight: 'Prawy górny róg',
+      bottomLeft: 'Lewy dolny róg',
+      bottomRight: 'Prawy dolny róg',
+      styleSoft: 'Miękkie',
+      styleSolid: 'Pełne',
+      styleGlass: 'Szkło',
+      styleNone: 'Brak',
+      partPicture: 'Zdjęcie',
+      partName: 'Nazwa',
+      partFollowers: 'Obserwujący',
+      partViewers: 'Widzowie',
+      partTitle: 'Tytuł',
+      partCategory: 'Kategoria',
+      small: 'Małe',
+      medium: 'Średnie',
+      large: 'Duże',
       groupControls: 'Sterowanie',
       autoHideControls: 'Autoukrywanie sterowania',
       groupAds: 'Reklamy',
@@ -960,6 +1320,26 @@
       groupInfo: 'Info da live',
       showActions: 'Seguir, inscrever e compartilhar',
       showTags: 'Mostrar tags',
+      infoPosition: 'Posição',
+      infoSize: 'Tamanho',
+      opacity: 'Opacidade',
+      topLeft: 'Superior esquerdo',
+      topRight: 'Superior direito',
+      bottomLeft: 'Inferior esquerdo',
+      bottomRight: 'Inferior direito',
+      styleSoft: 'Suave',
+      styleSolid: 'Sólido',
+      styleGlass: 'Vidro',
+      styleNone: 'Nenhum',
+      partPicture: 'Imagem',
+      partName: 'Nome',
+      partFollowers: 'Seguidores',
+      partViewers: 'Espectadores',
+      partTitle: 'Título',
+      partCategory: 'Categoria',
+      small: 'Pequeno',
+      medium: 'Médio',
+      large: 'Grande',
       groupControls: 'Controles',
       autoHideControls: 'Ocultar controles',
       groupAds: 'Anúncios',
@@ -1009,6 +1389,26 @@
       groupInfo: 'Info despre stream',
       showActions: 'Urmărire, abonare, distribuire',
       showTags: 'Arată etichetele',
+      infoPosition: 'Poziție',
+      infoSize: 'Mărime',
+      opacity: 'Opacitate',
+      topLeft: 'Stânga sus',
+      topRight: 'Dreapta sus',
+      bottomLeft: 'Stânga jos',
+      bottomRight: 'Dreapta jos',
+      styleSoft: 'Estompat',
+      styleSolid: 'Plin',
+      styleGlass: 'Sticlă',
+      styleNone: 'Fără',
+      partPicture: 'Imagine',
+      partName: 'Nume',
+      partFollowers: 'Urmăritori',
+      partViewers: 'Spectatori',
+      partTitle: 'Titlu',
+      partCategory: 'Categorie',
+      small: 'Mică',
+      medium: 'Medie',
+      large: 'Mare',
       groupControls: 'Controale',
       autoHideControls: 'Ascunde automat controalele',
       groupAds: 'Reclame',
@@ -1058,6 +1458,26 @@
       groupInfo: 'Инфо о стриме',
       showActions: 'Подписка, саб и «поделиться»',
       showTags: 'Показать теги',
+      infoPosition: 'Положение',
+      infoSize: 'Размер',
+      opacity: 'Непрозрачность',
+      topLeft: 'Слева сверху',
+      topRight: 'Справа сверху',
+      bottomLeft: 'Слева снизу',
+      bottomRight: 'Справа снизу',
+      styleSoft: 'Мягкий',
+      styleSolid: 'Сплошной',
+      styleGlass: 'Стекло',
+      styleNone: 'Нет',
+      partPicture: 'Фото',
+      partName: 'Имя',
+      partFollowers: 'Подписчики',
+      partViewers: 'Зрители',
+      partTitle: 'Название',
+      partCategory: 'Категория',
+      small: 'Маленький',
+      medium: 'Средний',
+      large: 'Большой',
       groupControls: 'Управление',
       autoHideControls: 'Автоскрытие управления',
       groupAds: 'Реклама',
@@ -1107,6 +1527,26 @@
       groupInfo: 'Info o streame',
       showActions: 'Sledovať, odber a zdieľať',
       showTags: 'Zobraziť štítky',
+      infoPosition: 'Umiestnenie',
+      infoSize: 'Veľkosť',
+      opacity: 'Krytie',
+      topLeft: 'Vľavo hore',
+      topRight: 'Vpravo hore',
+      bottomLeft: 'Vľavo dole',
+      bottomRight: 'Vpravo dole',
+      styleSoft: 'Jemné',
+      styleSolid: 'Plné',
+      styleGlass: 'Sklo',
+      styleNone: 'Žiadne',
+      partPicture: 'Obrázok',
+      partName: 'Meno',
+      partFollowers: 'Sledujúci',
+      partViewers: 'Diváci',
+      partTitle: 'Názov',
+      partCategory: 'Kategória',
+      small: 'Malé',
+      medium: 'Stredné',
+      large: 'Veľké',
       groupControls: 'Ovládanie',
       autoHideControls: 'Automaticky skrývať ovládanie',
       groupAds: 'Reklamy',
@@ -1156,6 +1596,26 @@
       groupInfo: 'Streaminfo',
       showActions: 'Visa följ, prenumerera och dela',
       showTags: 'Visa taggar',
+      infoPosition: 'Placering',
+      infoSize: 'Storlek',
+      opacity: 'Opacitet',
+      topLeft: 'Uppe till vänster',
+      topRight: 'Uppe till höger',
+      bottomLeft: 'Nere till vänster',
+      bottomRight: 'Nere till höger',
+      styleSoft: 'Mjuk',
+      styleSolid: 'Solid',
+      styleGlass: 'Glas',
+      styleNone: 'Ingen',
+      partPicture: 'Bild',
+      partName: 'Namn',
+      partFollowers: 'Följare',
+      partViewers: 'Tittare',
+      partTitle: 'Titel',
+      partCategory: 'Kategori',
+      small: 'Liten',
+      medium: 'Mellan',
+      large: 'Stor',
       groupControls: 'Kontroller',
       autoHideControls: 'Dölj kontroller automatiskt',
       groupAds: 'Annonser',
@@ -1205,6 +1665,26 @@
       groupInfo: 'ข้อมูลสตรีม',
       showActions: 'แสดงติดตาม สมัคร และแชร์',
       showTags: 'แสดงแท็ก',
+      infoPosition: 'ตำแหน่ง',
+      infoSize: 'ขนาด',
+      opacity: 'ความทึบ',
+      topLeft: 'ซ้ายบน',
+      topRight: 'ขวาบน',
+      bottomLeft: 'ซ้ายล่าง',
+      bottomRight: 'ขวาล่าง',
+      styleSoft: 'นุ่ม',
+      styleSolid: 'ทึบ',
+      styleGlass: 'กระจก',
+      styleNone: 'ไม่มี',
+      partPicture: 'รูปภาพ',
+      partName: 'ชื่อ',
+      partFollowers: 'ผู้ติดตาม',
+      partViewers: 'ผู้ชม',
+      partTitle: 'ชื่อสตรีม',
+      partCategory: 'หมวดหมู่',
+      small: 'เล็ก',
+      medium: 'กลาง',
+      large: 'ใหญ่',
       groupControls: 'ปุ่มควบคุม',
       autoHideControls: 'ซ่อนปุ่มควบคุมอัตโนมัติ',
       groupAds: 'โฆษณา',
@@ -1254,6 +1734,26 @@
       groupInfo: 'Yayın bilgisi',
       showActions: 'Takip, abonelik ve paylaşım',
       showTags: 'Etiketleri göster',
+      infoPosition: 'Konum',
+      infoSize: 'Boyut',
+      opacity: 'Opaklık',
+      topLeft: 'Sol üst',
+      topRight: 'Sağ üst',
+      bottomLeft: 'Sol alt',
+      bottomRight: 'Sağ alt',
+      styleSoft: 'Yumuşak',
+      styleSolid: 'Düz',
+      styleGlass: 'Cam',
+      styleNone: 'Yok',
+      partPicture: 'Resim',
+      partName: 'Ad',
+      partFollowers: 'Takipçiler',
+      partViewers: 'İzleyiciler',
+      partTitle: 'Başlık',
+      partCategory: 'Kategori',
+      small: 'Küçük',
+      medium: 'Orta',
+      large: 'Büyük',
       groupControls: 'Kontroller',
       autoHideControls: 'Kontrolleri otomatik gizle',
       groupAds: 'Reklamlar',
@@ -1303,6 +1803,26 @@
       groupInfo: 'Інфо про стрим',
       showActions: 'Підписка, саб і «поділитися»',
       showTags: 'Показати теги',
+      infoPosition: 'Розташування',
+      infoSize: 'Розмір',
+      opacity: 'Непрозорість',
+      topLeft: 'Зліва вгорі',
+      topRight: 'Справа вгорі',
+      bottomLeft: 'Зліва внизу',
+      bottomRight: 'Справа внизу',
+      styleSoft: 'М’який',
+      styleSolid: 'Суцільний',
+      styleGlass: 'Скло',
+      styleNone: 'Немає',
+      partPicture: 'Фото',
+      partName: 'Ім’я',
+      partFollowers: 'Підписники',
+      partViewers: 'Глядачі',
+      partTitle: 'Назва',
+      partCategory: 'Категорія',
+      small: 'Малий',
+      medium: 'Середній',
+      large: 'Великий',
       groupControls: 'Керування',
       autoHideControls: 'Автоприховування керування',
       groupAds: 'Реклама',
@@ -1352,6 +1872,26 @@
       groupInfo: 'Thông tin stream',
       showActions: 'Hiện theo dõi, đăng ký & chia sẻ',
       showTags: 'Hiện thẻ',
+      infoPosition: 'Vị trí',
+      infoSize: 'Kích thước',
+      opacity: 'Độ mờ đục',
+      topLeft: 'Trên bên trái',
+      topRight: 'Trên bên phải',
+      bottomLeft: 'Dưới bên trái',
+      bottomRight: 'Dưới bên phải',
+      styleSoft: 'Dịu',
+      styleSolid: 'Đặc',
+      styleGlass: 'Kính',
+      styleNone: 'Không có',
+      partPicture: 'Ảnh',
+      partName: 'Tên',
+      partFollowers: 'Người theo dõi',
+      partViewers: 'Người xem',
+      partTitle: 'Tiêu đề',
+      partCategory: 'Danh mục',
+      small: 'Nhỏ',
+      medium: 'Vừa',
+      large: 'Lớn',
       groupControls: 'Điều khiển',
       autoHideControls: 'Tự ẩn điều khiển',
       groupAds: 'Quảng cáo',
@@ -1401,6 +1941,26 @@
       groupInfo: '直播信息',
       showActions: '显示关注、订阅和分享',
       showTags: '显示标签',
+      infoPosition: '位置',
+      infoSize: '大小',
+      opacity: '不透明度',
+      topLeft: '左上',
+      topRight: '右上',
+      bottomLeft: '左下',
+      bottomRight: '右下',
+      styleSoft: '柔和',
+      styleSolid: '纯色',
+      styleGlass: '玻璃',
+      styleNone: '无',
+      partPicture: '头像',
+      partName: '名称',
+      partFollowers: '关注者',
+      partViewers: '观众',
+      partTitle: '标题',
+      partCategory: '分类',
+      small: '小',
+      medium: '中',
+      large: '大',
       groupControls: '控件',
       autoHideControls: '自动隐藏控件',
       groupAds: '广告',
@@ -1494,6 +2054,23 @@
   let infoBgOpacity = 60;                   // streamer-info overlay backdrop opacity, 0..90 (%)
   let infoShowActions = true;               // Kick's follow / sub / share buttons in the info overlay
   let infoShowTags = true;                  // Kick's tag pills in the info overlay
+  // The info overlay's other parts, by the name each is saved under, and what
+  // it can be set to; the first of each list is the default look (0.34.0).
+  const INFO_PARTS = [
+    ['infoShowAvatar', 'avatar', 'partPicture'],
+    ['infoShowName', 'name', 'partName'],
+    ['infoShowFollowers', 'followers', 'partFollowers'],
+    ['infoShowViewers', 'viewers', 'partViewers'],
+    ['infoShowTitle', 'title', 'partTitle'],
+    ['infoShowCategory', 'category', 'partCategory'],
+  ];
+  const INFO_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+  const INFO_SIZES = ['medium', 'small', 'large'];
+  const INFO_STYLES = ['soft', 'solid', 'glass', 'none'];
+  const infoParts = Object.fromEntries(INFO_PARTS.map(([key]) => [key, true]));
+  let infoPosition = INFO_POSITIONS[0];
+  let infoSize = INFO_SIZES[0];
+  let infoStyle = INFO_STYLES[0];
   let overlayOpacity = 55;                  // overlay chat opacity, 25..90 (%)
   let autoHideOverlayChat = true;           // fade overlay chat while player is idle
   let autoHideControls = true;              // fade the top control cluster / info overlay
@@ -1529,6 +2106,10 @@
           infoBgOpacity,
           infoShowActions,
           infoShowTags,
+          ...infoParts,
+          infoPosition,
+          infoSize,
+          infoStyle,
           debug: debugOn,
         })
       );
@@ -1591,6 +2172,12 @@
     }
     if (typeof s.infoShowActions === 'boolean') infoShowActions = s.infoShowActions;
     if (typeof s.infoShowTags === 'boolean') infoShowTags = s.infoShowTags;
+    for (const [key] of INFO_PARTS) {
+      if (typeof s[key] === 'boolean') infoParts[key] = s[key];
+    }
+    if (INFO_POSITIONS.includes(s.infoPosition)) infoPosition = s.infoPosition;
+    if (INFO_SIZES.includes(s.infoSize)) infoSize = s.infoSize;
+    if (INFO_STYLES.includes(s.infoStyle)) infoStyle = s.infoStyle;
     if (typeof s.debug === 'boolean') debugOn = s.debug;
   };
   const loadSettings = () => {
@@ -2477,7 +3064,10 @@
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar {
         width: 8px;
       }
+      /* The track stops where the 18px corners begin, or the thumb runs into
+         the curve at the top and bottom. */
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar-track {
+        margin: 18px 0;
         background: transparent;
       }
       #${SETTINGS_PANEL_ID}::-webkit-scrollbar-thumb {
@@ -2770,6 +3360,13 @@
       #${SETTINGS_PANEL_ID} .kfc-settings-check input[type="checkbox"]:checked::before {
         transform: translate(16px, -50%);
       }
+      /* On/off choices that don't exclude each other: the family toggle chips. */
+      #${SETTINGS_PANEL_ID} .kfc-settings-toggles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-row[hidden] { display: none; }
       /* Two columns, not four: these presets are words ("Compact"), not the
          short quality codes the sibling panel's chips carry, and they overflow
          a quarter-width chip. */
@@ -2779,6 +3376,9 @@
         padding: 4px;
         border-radius: 12px;
         background: #090b0f;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-buttons.kfc-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-chip {
         box-sizing: border-box;
@@ -2807,6 +3407,14 @@
         color: #fff;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-chip:active { transform: scale(.97); }
+      #${SETTINGS_PANEL_ID} .kfc-settings-toggles .kfc-settings-chip.kfc-selected {
+        background: rgba(34,197,94,.14);
+        color: #4ade80;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-settings-toggles .kfc-settings-chip.kfc-selected:hover,
+      #${SETTINGS_PANEL_ID} .kfc-settings-toggles .kfc-settings-chip.kfc-selected:focus-visible {
+        background: rgba(34,197,94,.18);
+      }
       /* The width presets are a pick-one choice: a dark track with the preset
          matching the current chat width (persisted across reloads) lifted. */
       #${SETTINGS_PANEL_ID} .kfc-settings-buttons .kfc-settings-chip {
@@ -3476,7 +4084,7 @@
         z-index: 2147483646;
         /* Cap width to what's left between the offset (chat width when docked
            left) and the right edge, so it never overflows the viewport. */
-        max-width: min(60%, calc(100% - var(--kfc-info-offset, 0px) - 3.5rem), ${INFO_MAX_WIDTH});
+        max-width: calc(min(60%, 100% - var(--kfc-info-offset, 0px) - 3.5rem, ${INFO_MAX_WIDTH}) / var(--kfc-info-scale, 1));
         pointer-events: none;
         opacity: 1;
         transition: opacity .2s ease;
@@ -3510,14 +4118,58 @@
       :has(> #${INFO_ID}) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
         transition: opacity .2s ease;
       }
-      :has(> #${INFO_ID}:not(.kfc-idle):not(.kfc-hidden) [data-testid="viewer-count"]) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+      :has(> #${INFO_ID}:not(.kfc-idle):not(.kfc-hidden):not(.kfc-info-no-viewers) [data-testid="viewer-count"]) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
         opacity: 0 !important;
       }
-      /* With no count of its own the overlay leaves the chip up and starts
+      /* With no count of its own (or with it turned off) the overlay leaves the chip up and starts
          below it. CSS, not a measurement: the chip mounts after fullscreen
          begins. */
-      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]):not(:has(> #${INFO_ID} [data-testid="viewer-count"])) > #${INFO_ID} {
+      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]) > #${INFO_ID}:is(.kfc-info-no-viewers, :not(:has([data-testid="viewer-count"]))):not(.kfc-info-right):not(.kfc-info-bottom) {
         top: calc(1rem + 30px + .5rem);
+      }
+      /* The other corners. Top right starts under the control cluster (40px
+         tall), the bottom ones above Kick's own controls; both right ones stay
+         clear of a chat docked there. */
+      #${INFO_ID}.kfc-info-right {
+        left: auto;
+        right: calc(var(--kfc-info-right-offset, 0px) + 1.75rem);
+        top: calc(1.75rem + 40px + .5rem);
+        max-width: calc(min(60%, 100% - var(--kfc-info-right-offset, 0px) - 3.5rem, ${INFO_MAX_WIDTH}) / var(--kfc-info-scale, 1));
+      }
+      #${INFO_ID}.kfc-info-bottom {
+        top: auto;
+        bottom: 6rem;
+      }
+      /* Sizes scale the whole box from its corner. A transform, not zoom:
+         popups are placed by getBoundingClientRect(), which Safari has not
+         always reported the same way under zoom. */
+      #${INFO_ID}.kfc-info-small,
+      #${INFO_ID}.kfc-info-large {
+        transform: scale(var(--kfc-info-scale));
+        transform-origin: top left;
+      }
+      #${INFO_ID}.kfc-info-small { --kfc-info-scale: .85; }
+      #${INFO_ID}.kfc-info-large { --kfc-info-scale: 1.25; }
+      #${INFO_ID}.kfc-info-right { transform-origin: top right; }
+      #${INFO_ID}.kfc-info-bottom { transform-origin: bottom left; }
+      #${INFO_ID}.kfc-info-right.kfc-info-bottom { transform-origin: bottom right; }
+      /* Background styles; the plain rule above is the soft one. */
+      #${INFO_ID}.kfc-info-solid {
+        padding: 1rem;
+        background: #181b1f;
+        border-radius: 18px;
+        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+        text-shadow: none;
+      }
+      #${INFO_ID}.kfc-info-glass {
+        background: rgba(9,11,15,calc(var(--kfc-info-bg-opacity,.6) * .75));
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+      }
+      #${INFO_ID}.kfc-info-none {
+        padding: 0;
+        background: none;
       }
       /* Kick puts the title, category and tags in a padded box of their own.
          Inside the overlay that is a card in a card: drop the box, so the
@@ -3650,8 +4302,23 @@
       /* Per-part visibility from the settings panel. Set on the wrapper,
          which survives the reclone that replaces the card under it. */
       #${INFO_ID}.kfc-info-no-actions .kfc-info-actions,
-      #${INFO_ID}.kfc-info-no-tags .kfc-info-tag {
+      #${INFO_ID}.kfc-info-no-tags .kfc-info-tag,
+      #${INFO_ID}.kfc-info-no-avatar .kfc-info-avatar,
+      #${INFO_ID}.kfc-info-no-name .kfc-info-name,
+      #${INFO_ID}.kfc-info-no-followers .kfc-info-followers,
+      #${INFO_ID}.kfc-info-no-viewers :is([data-testid="viewer-count"], .kfc-info-viewer-inline, .kfc-info-separator),
+      #${INFO_ID}.kfc-info-no-title .kfc-info-title,
+      #${INFO_ID}.kfc-info-no-category .kfc-info-category,
+      #${INFO_ID}.kfc-info-empty {
         display: none !important;
+      }
+      /* A row with nothing left in it takes its spacing along. */
+      #${INFO_ID}.kfc-info-no-identity .kfc-info-stacked > :not(.kfc-info-actions):not(:has(.kfc-info-title)),
+      #${INFO_ID}.kfc-info-no-stream :has(> [data-testid="title-card"]) {
+        display: none !important;
+      }
+      #${INFO_ID}.kfc-info-no-identity.kfc-info-no-actions :has(> [data-testid="title-card"]) {
+        padding-top: 0 !important;
       }
       /* Boost streamer name prominence. The cloned card's headings (or
          heading-shaped class patterns) get bolder white text so the name
@@ -4587,6 +5254,10 @@
     infoBgOpacity = 60;
     infoShowActions = true;
     infoShowTags = true;
+    for (const [key] of INFO_PARTS) infoParts[key] = true;
+    infoPosition = INFO_POSITIONS[0];
+    infoSize = INFO_SIZES[0];
+    infoStyle = INFO_STYLES[0];
     overlayOpacity = 55;
     autoHideOverlayChat = true;
     autoHideControls = true;
@@ -5959,7 +6630,11 @@
   // `/events/` href is the language-free marker (its title is translated).
   const EVENT_PILL_SEL = 'a[href*="/events/" i]';
   // Since the December 2026 redesign the link sits inside the pill's <span>.
+  // Its captions badge ("CC Portuguese +4") has an icon and a hidden list of
+  // languages, so it fails looksLikeTagPill too.
+  const CAPTION_BADGE_SEL = '[data-testid="caption-badge"]';
   const isTagLike = (el) =>
+    el.matches(CAPTION_BADGE_SEL) || !!el.querySelector(CAPTION_BADGE_SEL) ||
     el.matches(EVENT_PILL_SEL) || !!el.querySelector(EVENT_PILL_SEL) || looksLikeTagPill(el);
 
   // Marks the tag and event pills after the category `.kfc-info-tag` so the
@@ -6082,15 +6757,54 @@
     }
   };
 
+  // Marks the parts the settings can hide. Kick's wrappers have no stable
+  // names, so each part starts from a node that does and grows to the widest
+  // box that holds nothing of another part: the avatar takes its LIVE badge
+  // along, the name its verified badge, the title its translate button.
+  const markInfoParts = (cardClone) => {
+    const viewers = cardClone.querySelector('[data-testid="viewer-count"], .kfc-info-viewer-inline');
+    // Kick puts the exact count in a title on the follower number.
+    const followers = Array.from(cardClone.querySelectorAll('[title]'))
+      .find((el) => /^\d+$/.test(el.getAttribute('title')) && !viewers?.contains(el));
+    const seeds = {
+      avatar: cardClone.querySelector('[data-testid="channel-avatar"], img, picture'),
+      name: cardClone.querySelector(PROFILE_NAME_SEL),
+      followers,
+      title: cardClone.querySelector(STREAM_TITLE_SEL),
+      category: cardClone.querySelector('.kfc-info-category-inline'),
+    };
+    const others = [
+      ...Object.values(seeds),
+      viewers,
+      ...cardClone.querySelectorAll('.kfc-info-tag, .kfc-info-actions'),
+    ].filter(Boolean);
+    for (const [part, seed] of Object.entries(seeds)) {
+      if (!seed) continue;
+      let node = seed;
+      while (
+        node.parentElement && node.parentElement !== cardClone &&
+        !others.some((other) => !node.contains(other) && node.parentElement.contains(other))
+      ) {
+        node = node.parentElement;
+      }
+      node.classList.add(`kfc-info-${part}`);
+    }
+  };
+
+  const buildInfoClone = (source) => {
+    const cardClone = source.cloneNode(true);
+    transformClonedCard(cardClone, source);
+    markInfoParts(cardClone);
+    return cardClone;
+  };
+
   const recloneInfoOverlay = () => {
     infoOverlayPending = false;
     if (!infoOverlay || !infoOverlaySource) return;
     if (!document.body.contains(infoOverlaySource)) return;
     try {
-      const cardClone = infoOverlaySource.cloneNode(true);
-      transformClonedCard(cardClone, infoOverlaySource);
-      infoOverlay.replaceChildren(cardClone);
-      placeAllPopups();
+      infoOverlay.replaceChildren(buildInfoClone(infoOverlaySource));
+      applyInfoOverlayPrefs();
     } catch (err) {
       log('reclone info overlay failed:', err);
     }
@@ -6268,6 +6982,35 @@
     infoOverlay.classList.toggle('kfc-hidden', infoHidden);
     infoOverlay.classList.toggle('kfc-info-no-actions', !infoShowActions);
     infoOverlay.classList.toggle('kfc-info-no-tags', !infoShowTags);
+    for (const [key, part] of INFO_PARTS) {
+      infoOverlay.classList.toggle(`kfc-info-no-${part}`, !infoParts[key]);
+    }
+    // What is left to show, judged on what this card has: a channel without
+    // tags or a follow button leaves nothing behind either.
+    const shows = (on, sel) => on && !!infoOverlay.querySelector(sel);
+    const identity =
+      shows(infoParts.infoShowAvatar, '.kfc-info-avatar') ||
+      shows(infoParts.infoShowName, '.kfc-info-name') ||
+      shows(infoParts.infoShowFollowers, '.kfc-info-followers') ||
+      shows(infoParts.infoShowViewers, '[data-testid="viewer-count"]');
+    const stream =
+      shows(infoParts.infoShowTitle, '.kfc-info-title') ||
+      shows(infoParts.infoShowCategory, '.kfc-info-category') ||
+      shows(infoParts.infoShowViewers, '.kfc-info-viewer-inline') ||
+      shows(infoShowTags, '.kfc-info-tag');
+    infoOverlay.classList.toggle('kfc-info-no-identity', !identity);
+    infoOverlay.classList.toggle('kfc-info-no-stream', !stream);
+    infoOverlay.classList.toggle(
+      'kfc-info-empty',
+      !identity && !stream && !shows(infoShowActions, '.kfc-info-actions')
+    );
+    infoOverlay.classList.toggle('kfc-info-right', infoPosition.endsWith('right'));
+    infoOverlay.classList.toggle('kfc-info-bottom', infoPosition.startsWith('bottom'));
+    for (const name of [...INFO_SIZES, ...INFO_STYLES]) {
+      infoOverlay.classList.toggle(`kfc-info-${name}`, name === infoSize || name === infoStyle);
+    }
+    // Moving or resizing the overlay takes an open menu's button with it.
+    placeAllPopups();
   };
 
   const mountInfoOverlay = (fsEl) => {
@@ -6294,9 +7037,7 @@
     // transformClonedCard can read it during mount, not just reclone.
     infoViewerSource = viewerSource;
     try {
-      const cardClone = source.cloneNode(true);
-      transformClonedCard(cardClone, source);
-      wrapper.appendChild(cardClone);
+      wrapper.appendChild(buildInfoClone(source));
     } catch (err) {
       log('initial clone failed:', err);
       infoViewerSource = null;
@@ -6425,6 +7166,57 @@
     return wrap;
   };
 
+  // A labelled pick-one row: a segmented track of [value, label] choices.
+  const createSettingsChoice = (labelText, name, choices, current, onPick) => {
+    const row = document.createElement('div');
+    row.className = 'kfc-settings-row';
+    const label = document.createElement('div');
+    label.className = 'kfc-settings-label';
+    label.textContent = labelText;
+    const track = document.createElement('div');
+    track.className = `kfc-settings-buttons${choices.length === 3 ? ' kfc-cols-3' : ''}`;
+    track.setAttribute('role', 'group');
+    track.setAttribute('aria-label', labelText);
+    choices.forEach(([value, text]) => {
+      const chip = createSettingsToggleChip(text, value === current, () => {
+        onPick(value);
+        syncControlState();
+        persistSettings();
+      });
+      chip.dataset.kfcChoice = `${name}:${value}`;
+      track.appendChild(chip);
+    });
+    row.appendChild(label);
+    row.appendChild(track);
+    return row;
+  };
+
+  const markSettingsChip = (chip, on) => {
+    chip.classList.toggle('kfc-selected', on);
+    chip.setAttribute('aria-pressed', String(on));
+  };
+
+  const createSettingsToggleChip = (text, on, onClick) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'kfc-settings-chip';
+    chip.textContent = text;
+    markSettingsChip(chip, on);
+    blurOnPointerActivate(chip);
+    chip.addEventListener('click', onClick);
+    return chip;
+  };
+
+  // The solid background has no opacity to set, and None has no background.
+  const infoStyleHasOpacity = () => infoStyle === 'soft' || infoStyle === 'glass';
+
+  // Which chips of the Stream info group are on, by their data-kfc-choice.
+  const infoChoiceOn = (choice) => {
+    const [name, value] = choice.split(':');
+    if (name === 'part') return infoParts[value];
+    return value === { position: infoPosition, size: infoSize, style: infoStyle }[name];
+  };
+
   // One group per topic: a label followed by its rows.
   const createSettingsGroup = (titleText, ...children) => {
     const group = document.createElement('div');
@@ -6462,6 +7254,8 @@
   const settingsAtDefaults = () =>
     chatWidth === parseInt(CHAT_WIDTH, 10) && chatSide === 'right' && !overlayMode &&
     !infoHidden && infoBgOpacity === 60 && infoShowActions && infoShowTags &&
+    INFO_PARTS.every(([key]) => infoParts[key]) && infoPosition === INFO_POSITIONS[0] &&
+    infoSize === INFO_SIZES[0] && infoStyle === INFO_STYLES[0] &&
     overlayOpacity === 55 && autoHideOverlayChat && autoHideControls &&
     !openChatAsOverlay && restoreChatOnFullscreen && !messagesOnly &&
     idleDelayMs === 4000 && !muteAds;
@@ -6597,16 +7391,32 @@
     infoOpacityInput.step = '5';
     infoOpacityInput.value = String(infoBgOpacity);
     const infoOpacityRange = createSettingsRange(
-      t.backdrop,
+      t.opacity,
       `${infoBgOpacity}%`,
       infoOpacityInput,
       'kfc-settings-info-opacity-value'
     );
+    infoOpacityRange.row.classList.add('kfc-settings-info-opacity-row');
+    infoOpacityRange.row.hidden = !infoStyleHasOpacity();
     infoOpacityInput.addEventListener('input', () => {
       infoBgOpacity = Number(infoOpacityInput.value);
       infoOpacityRange.value.textContent = `${infoBgOpacity}%`;
       syncControlState();
       persistSettings();
+    });
+
+    const infoPartChips = document.createElement('div');
+    infoPartChips.className = 'kfc-settings-toggles';
+    infoPartChips.setAttribute('role', 'group');
+    infoPartChips.setAttribute('aria-label', t.groupInfo);
+    INFO_PARTS.forEach(([key, , word]) => {
+      const chip = createSettingsToggleChip(t[word], infoParts[key], () => {
+        infoParts[key] = !infoParts[key];
+        syncControlState();
+        persistSettings();
+      });
+      chip.dataset.kfcChoice = `part:${key}`;
+      infoPartChips.appendChild(chip);
     });
 
     const idleInput = document.createElement('input');
@@ -6707,6 +7517,24 @@
 
     panel.appendChild(createSettingsGroup(
       t.groupInfo,
+      infoPartChips,
+      createSettingsChoice(t.infoPosition, 'position', [
+        ['top-left', t.topLeft],
+        ['top-right', t.topRight],
+        ['bottom-left', t.bottomLeft],
+        ['bottom-right', t.bottomRight],
+      ], infoPosition, (value) => { infoPosition = value; }),
+      createSettingsChoice(t.infoSize, 'size', [
+        ['small', t.small],
+        ['medium', t.medium],
+        ['large', t.large],
+      ], infoSize, (value) => { infoSize = value; }),
+      createSettingsChoice(t.backdrop, 'style', [
+        ['soft', t.styleSoft],
+        ['solid', t.styleSolid],
+        ['glass', t.styleGlass],
+        ['none', t.styleNone],
+      ], infoStyle, (value) => { infoStyle = value; }),
       infoOpacityRange.row,
       createSettingsSwitches(
         createSettingsCheckbox(t.showActions, infoShowActions, (checked) => {
@@ -7097,6 +7925,11 @@
     } else {
       document.documentElement.style.removeProperty('--kfc-info-offset');
     }
+    if (active && !dockLeft) {
+      document.documentElement.style.setProperty('--kfc-info-right-offset', chatWidthVar);
+    } else {
+      document.documentElement.style.removeProperty('--kfc-info-right-offset');
+    }
 
     const wrap = document.getElementById(WRAP_ID);
     if (wrap) {
@@ -7183,6 +8016,10 @@
     if (infoActionsInput) infoActionsInput.checked = infoShowActions;
     const infoTagsInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-tags-input`);
     if (infoTagsInput) infoTagsInput.checked = infoShowTags;
+    document.querySelectorAll(`#${SETTINGS_PANEL_ID} [data-kfc-choice]`)
+      .forEach((chip) => markSettingsChip(chip, infoChoiceOn(chip.dataset.kfcChoice)));
+    const infoOpacityRow = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-info-opacity-row`);
+    if (infoOpacityRow) infoOpacityRow.hidden = !infoStyleHasOpacity();
     const muteAdsInput = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-settings-mute-ads-input`);
     if (muteAdsInput) muteAdsInput.checked = muteAds;
   };

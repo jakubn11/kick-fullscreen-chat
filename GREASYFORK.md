@@ -4,11 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.33.0** — A simpler stream info overlay and a shortcut for chat
+**0.34.0** — Make the stream info overlay your own
 
-- **Stream info** — one viewer count instead of two, no box inside the box, and a smaller panel. **Show tags** off hides the event tag again.
-- **Press H** to open and close the chat in fullscreen (not while you type).
-- **Settings panel** — section titles are smaller and grey, so they are easy to tell from the settings.
+- **Stream info** — turn the picture, name, followers, viewers, title and category on or off one by one, pick the corner and the size, and choose a soft, solid, glass or no background. Nothing changes until you pick something.
+- **Show tags** off hides the captions badge too.
+- **Settings panel** — the scrollbar stays out of the rounded corners.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 
@@ -17,8 +17,8 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/bl
 - **Chat button** in the top-right of the fullscreen player — docks chat on the right (340px wide by default), or on the left via a setting
 - **Resizable chat** — drag the divider to set the width (260–640px, at most 60% of the screen); drag past the minimum and release to close chat in one gesture; on Kick's older chat layout, channel points, Kicks and drops fold behind a **Show more** button (Kick's redesigned chat already keeps that row short)
 - **Overlay mode** — switch between side-by-side and chat floating semi-transparently over the full-width video
-- **Stream-info overlay** — avatar, name, title, category, tags and viewer count in the top-left, with Kick's follow / subscribe / gift / share / report buttons under it, fading with Kick's own controls; Kick's buttons work right there in fullscreen, and the profile / category links take you to the page
-- **Fullscreen settings** — a status line with the current layout and width, overlay and stream-info opacity, which parts of the stream info to show (follow / sub / share buttons, tags), width presets, hide delay, dock side, control and overlay auto-hide, default overlay mode, auto-open chat on fullscreen, messages-only chat, mute ads, reset to defaults
+- **Stream-info overlay** — avatar, name, title, category, tags and viewer count in the corner you choose, with Kick's follow / subscribe / gift / share / report buttons under it, fading with Kick's own controls; Kick's buttons work right there in fullscreen, and the profile / category links take you to the page
+- **Fullscreen settings** — a status line with the current layout and width, overlay and stream-info opacity, the stream info (each part on or off, its corner, size and background), width presets, hide delay, dock side, control and overlay auto-hide, default overlay mode, auto-open chat on fullscreen, messages-only chat, mute ads, reset to defaults
 - **Messages only** — optional: the docked chat shows just the messages, with no header, leaderboard, pinned message, message box, or Reply button and highlight on hover; the **Chat** button stays to close it
 - **Mute ads** — optional: the player goes silent while Kick plays an ad and the sound comes back after it (ads are part of the stream, so they can't be skipped)
 - **Auto-fade** — the controls hide after 2–8s of mouse inactivity (default 4s) and come back as soon as you move the mouse

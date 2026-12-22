@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-22
+
+### Added
+- **The stream info overlay is customizable.** The settings panel's *Stream info* group now turns the picture, name, followers, viewers, title and category on or off one by one, and picks the overlay's corner, its size (small, medium, large) and its background (soft, solid, glass or none). *Backdrop* now names the background choice; its slider is called *Opacity* and shows only for the soft and glass backgrounds. Nothing changes until you pick something, and *Reset settings* brings the default look back.
+
+### Fixed
+- **The settings scrollbar stays out of the rounded corners.** It ran the panel's full height, so its ends poked into the curve.
+- **Turning off Show tags hides the captions badge too** (*CC Portuguese +4*).
+
 ## [0.33.0] - 2026-12-22
 
 ### Added

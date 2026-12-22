@@ -31,14 +31,17 @@ function table(fnName, fn, cases) {
 const settings = () => ({
   chatWidth, chatSide, overlayOpacity, autoHideOverlayChat, autoHideControls,
   openChatAsOverlay, restoreChatOnFullscreen, messagesOnly, idleDelayMs, muteAds,
-  infoHidden, infoBgOpacity, infoShowActions, infoShowTags, debug: debugOn,
+  infoHidden, infoBgOpacity, infoShowActions, infoShowTags,
+  ...infoParts, infoPosition, infoSize, infoStyle, debug: debugOn,
 });
 const DEFAULTS = settings();
 const NON_DEFAULTS = {
   chatWidth: 520, chatSide: 'left', overlayOpacity: 80, autoHideOverlayChat: false,
   autoHideControls: false, openChatAsOverlay: true, restoreChatOnFullscreen: false,
   messagesOnly: true, idleDelayMs: 7000, muteAds: true, infoHidden: true, infoBgOpacity: 20,
-  infoShowActions: false, infoShowTags: false, debug: true,
+  infoShowActions: false, infoShowTags: false, infoShowAvatar: false, infoShowName: false, infoShowFollowers: false,
+  infoShowViewers: false, infoShowTitle: false, infoShowCategory: false,
+  infoPosition: 'bottom-right', infoSize: 'large', infoStyle: 'glass', debug: true,
 };
 const reset = () => {
   chatWidth = DEFAULTS.chatWidth;
@@ -55,6 +58,10 @@ const reset = () => {
   infoBgOpacity = DEFAULTS.infoBgOpacity;
   infoShowActions = DEFAULTS.infoShowActions;
   infoShowTags = DEFAULTS.infoShowTags;
+  for (const [key] of INFO_PARTS) infoParts[key] = DEFAULTS[key];
+  infoPosition = DEFAULTS.infoPosition;
+  infoSize = DEFAULTS.infoSize;
+  infoStyle = DEFAULTS.infoStyle;
   debugOn = DEFAULTS.debug;
   active = false;
   store = {};
@@ -71,7 +78,9 @@ check('defaults', DEFAULTS, {
   chatWidth: 340, chatSide: 'right', overlayOpacity: 55, autoHideOverlayChat: true,
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
-  infoShowActions: true, infoShowTags: true, debug: false,
+  infoShowActions: true, infoShowTags: true, infoShowAvatar: true, infoShowName: true, infoShowFollowers: true,
+  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true,
+  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
 });
 
 // ── applySettings: validation ──────────────────────────────────────────────
@@ -88,7 +97,8 @@ check('wrong types change nothing', after({
   chatWidth: '520', chatSide: 'top', overlayOpacity: '80', autoHideOverlayChat: 'false',
   autoHideControls: 0, openChatAsOverlay: 1, restoreChatOnFullscreen: null, messagesOnly: 'on',
   idleDelayMs: '7000', muteAds: 'yes', infoHidden: {}, infoBgOpacity: [20],
-  infoShowActions: 'no', infoShowTags: null, debug: 'on',
+  infoShowActions: 'no', infoShowTags: null, infoShowAvatar: 0, infoShowTitle: 'yes',
+  infoPosition: 'middle', infoSize: 2, infoStyle: 'constructor', debug: 'on',
 }), DEFAULTS);
 
 // chatWidth: static bounds only, never the viewport (see applySettings).
@@ -1091,6 +1101,67 @@ check('recordError never throws', recordThrew, false);
   check('markTagPills: the event pill wrapped in a span, the language badge and their box',
     [eventPill.marked, language.marked, scroller.marked, lastTag === scroller], [true, true, true, true]);
   check('markTagPills: the category is no tag', category.marked, false);
+}
+
+// ── The stream info overlay's parts (0.34.0) ──────────────────────────────
+
+{
+  reset();
+  check('the default overlay needs no reset', settingsAtDefaults(), true);
+  const still = [];
+  for (const patch of [
+    ...INFO_PARTS.map(([key]) => ({ [key]: false })),
+    { infoPosition: 'top-right' }, { infoSize: 'small' }, { infoStyle: 'glass' },
+  ]) {
+    reset();
+    applySettings(patch);
+    if (settingsAtDefaults()) still.push(patch);
+  }
+  check('any change to it can be reset', still, []);
+  reset();
+}
+
+{
+  // markInfoParts() on Kick's December 2026 card, in stand-in nodes.
+  const el = (tag, attrs = {}, kids = []) => {
+    const n = { tag, attrs, children: kids, parentElement: null, marks: [] };
+    kids.forEach((k) => { k.parentElement = n; });
+    n.classList = { add: (c) => n.marks.push(c) };
+    n.getAttribute = (a) => (a in attrs ? attrs[a] : null);
+    n.contains = (x) => { for (; x; x = x.parentElement) if (x === n) return true; return false; };
+    const hits = (x, sel) => sel.split(',').some((part) => {
+      const [, base, not] = /^(.*?)(?::not\((.*)\))?$/.exec(part.trim());
+      if (not && hits(x, not)) return false;
+      part = base;
+      const m = /^\[([\w-]+)(?:="([^"]*)")?\]$/.exec(part);
+      if (m) return m[1] in x.attrs && (m[2] === undefined || x.attrs[m[1]] === m[2]);
+      if (/^\.[\w-]+$/.test(part)) return x.attrs.class === part.slice(1);
+      return x.tag === part;
+    });
+    n.querySelectorAll = (sel) => kids.flatMap((k) => [...(hits(k, sel) ? [k] : []), ...k.querySelectorAll(sel)]);
+    n.querySelector = (sel) => n.querySelectorAll(sel)[0] || null;
+    return n;
+  };
+  const avatar = el('button', {}, [el('div', { 'data-testid': 'channel-avatar' }, [el('img')]), el('span')]);
+  const name = el('div', {}, [el('h1', { 'data-testid': 'channel-username' }), el('button')]);
+  const followers = el('span', {}, [el('span', {}, [el('span', { title: '380879' })])]);
+  const viewers = el('span', { 'data-testid': 'viewer-count' });
+  const actions = el('div', { class: 'kfc-info-actions' });
+  const title = el('div', {}, [el('h2', { 'data-testid': 'livestream-title' }), el('button')]);
+  const category = el('a', { class: 'kfc-info-category-inline' });
+  const tag = el('div', { class: 'kfc-info-tag' });
+  const card = el('div', {}, [
+    el('div', {}, [el('div', {}, [avatar, el('div', {}, [name, el('span', {}, [followers, viewers])])]), actions]),
+    el('div', {}, [el('div', { 'data-testid': 'title-card' }, [title, el('div', {}, [category, tag])])]),
+  ]);
+  markInfoParts(card);
+  check('each part is marked on its own box, with what belongs to it',
+    [avatar, name, followers, viewers, title, category, tag, actions].map((n) => n.marks.join()),
+    ['kfc-info-avatar', 'kfc-info-name', 'kfc-info-followers', '', 'kfc-info-title', 'kfc-info-category', '', '']);
+  const bare = el('div', {}, [el('div', {}, [el('h1', { 'data-testid': 'channel-username' })])]);
+  markInfoParts(bare);
+  check('a card with only a name marks nothing else, and not the card itself',
+    [bare.marks, bare.children[0].marks], [[], ['kfc-info-name']]);
 }
 
 // ── The H key opens and closes the chat ────────────────────────────────────
