@@ -4,9 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.35.1** — Overlay chat keeps Kick's cards and menus readable
+**0.35.2** — Clearer pop-ups in overlay chat
 
-- **Fixed in overlay mode:** the chat settings menu is no longer see-through, and the boxes at the top of chat, the subscription goal's progress bar, the chatters count and the chatters search box look as they do in normal chat. The video still shows through behind the messages.
+- **Fixed in overlay mode:** messages no longer show faintly through Kick's pop-ups, and text on its cards and buttons is crisp.
+- **Since 0.35.1:** the chat settings menu, the boxes at the top of chat and the subscription goal's progress bar look as they do in normal chat.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

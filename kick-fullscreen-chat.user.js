@@ -4048,6 +4048,21 @@
         background-color: rgba(255,255,255,.4) !important;
       }
 
+      /* The new design's cards and pop-ups are glass: 94% fill plus a blur.
+         Inside this slot, which blurs too, that blur doesn't hide what is
+         under them, so messages showed faintly through Send KICKs, Identity
+         and the rest. Make the glass solid through Kick's own variable. */
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay [class*="--chat-glass-alpha"] {
+        --chat-glass-alpha: 100% !important;
+      }
+      /* The slot's text shadow is for text straight over video. On a solid
+         fill it only smudges the letters (black text on a green button). */
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay [class*="--chat-glass-alpha"],
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay #chatroom-footer [class*="z-popover"],
+      html[data-theme="next"] .kfc-chat-slot.kfc-overlay div:has(> * > [contenteditable]) {
+        text-shadow: none;
+      }
+
       /* Messages only: just the message list, nothing around it. Kick's chat
          column is header, then a body of [banners…, message box, footer]:
          - the header (title, Hide chat, active chatters) is the body's
