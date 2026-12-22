@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
-- **The settings say so when Kick changed something.** While you are fullscreen on a live stream the script checks that it can still find Kick's chat and channel card. If one stays missing for 20 seconds, a **Kick changed something** note at the top of the settings names it. It only speaks up where the part has to be there, so offline channels, VODs and slow loads don't trigger it. Nothing is stored or sent.
+- **The settings say so when Kick changed something.** While you are fullscreen on a live stream the script checks that it can still find Kick's chat and channel card. If one stays missing for 20 seconds, an amber **Kick changed something** warning at the top of the settings names it. It only speaks up where the part has to be there, so offline channels, VODs and slow loads don't trigger it. Nothing is stored or sent.
 
 ### Changed
 - **The side chat depends less on Kick's names.** If Kick renames its chat panel, the script finds it as the box around the message list and the message box, in any language. The player's box and Kick's **Chat** button have a second way to be found too.

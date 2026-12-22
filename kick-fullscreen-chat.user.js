@@ -3264,8 +3264,9 @@
       /* One group per topic: a label over its controls. */
       #${SETTINGS_PANEL_ID} .kfc-kick-note {
         padding: 10px 12px;
+        border: 1px solid rgba(251,146,60,.35);
         border-radius: 12px;
-        background: #23272b;
+        background: rgba(251,146,60,.12);
         color: #a9adb5;
         font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
@@ -3273,9 +3274,23 @@
         display: none;
       }
       #${SETTINGS_PANEL_ID} .kfc-kick-note-title {
-        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
         color: #fff;
         font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-kick-note-title::before {
+        content: '!';
+        content: '!' / '';
+        flex: none;
+        width: 16px;
+        border-radius: 999px;
+        background: #fb923c;
+        color: #181b1f;
+        font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-group {
         display: flex;
