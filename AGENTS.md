@@ -39,6 +39,8 @@ Core idea: activating side chat **moves the chat node** into `.kfc-chat-slot` in
 
 ### Invariants: do not undo
 
+- **Self-check** (`createKickHealth()`, the same in every kick-* script): a check answers `false` only with evidence that the part should be there, never for a missing element alone (offline, signed out, closed menu, slow load), and has to do so for `KICK_CHECK_GRACE_MS`. Can't tell is `null`. Nothing is stored or sent. A new thing taken from Kick's page gets a backup way to find it and, where there is evidence to go by, a check.
+- **Chat lookup** (`findChat()`): Kick's ids, then the box around the message list and message box, then class names, then the input. Every candidate goes through `isMovableChat()`: a box holding the stream is never the chat.
 - **Never re-parent Kick's player nodes** (the old wrapper design tripped React into its 404 page). Mark them in place.
 - Overlays get width and `--kfc-video-shift` only. Strips shift through `left`, never a transform. A static wrapper stays zero height.
 - The `console.error` wrapper is installed only while side chat is open. `recordError()` never throws.

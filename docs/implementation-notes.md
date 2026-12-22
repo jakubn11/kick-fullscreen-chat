@@ -266,3 +266,11 @@ Before committing any change, always:
    A release is what ships to users. Create it from the `vX.Y.Z` tag that `./bump-version.sh` made (pushed first), attach `kick-fullscreen-chat.user.js` under exactly that name, and use notes from the `release-notes` skill. Publish it promptly after pushing a version: until then, auto-updating users stay on the previous release. Before creating the release, refresh **Latest changes** in `GREASYFORK.md` (the `release-notes` skill does this) and push it to `main`. Once the [Greasy Fork](https://greasyfork.org/scripts/600115-kick-fullscreen-chat) listing's sync is set up (code from the latest-release URL above, page description from `GREASYFORK.md` on `main`, plus a GitHub webhook), publishing the release updates Greasy Fork too. Until then, upload the same version there by hand — Greasy Fork installs update only from Greasy Fork.
 
 **Commit when a task is finished** and the checks above pass — one commit per finished task, in this repo's commit-message style. **Push only when the user asks.**
+
+## When Kick changes
+
+`createKickHealth(checks)` is the same in every kick-* script. It polls every 5 s (`KICK_CHECK_MS`), skips hidden tabs, and calls a part broken only after 20 s (`KICK_CHECK_GRACE_MS`) of `false` with no `true` in between; one `true`, another page or a gap over 15 s starts over. **A false alarm is worse than none**, so every check needs evidence from elsewhere on the page that the part should be there. The result lives in memory only.
+
+- It runs only in fullscreen on a live channel page (`onLiveChannel()`): `chat` (`findChat()` finds nothing) and `info` (the channel card), and is drawn by `renderKickNote()` under the panel's header.
+- **Backups:** `findChat()` goes from Kick's ids to `findChatByParts()` (the smallest box around the message list and message box), then class names, then the input. `findPlayerBox()` climbs from the biggest player `<video>` when the known boxes are gone. `isKickShowChatBtn()` also knows `#chat-expand-button`.
+- `mountInfoOverlay()` is in a `try` in `onFullscreenChange`, and the check mounts it late when the card shows up after fullscreen.

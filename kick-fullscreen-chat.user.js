@@ -105,6 +105,8 @@
       reset: 'Reset settings',
       confirmReset: 'Confirm reset',
       cancel: 'Cancel',
+      kickChanged: 'Kick changed something',
+      kickBroken: 'Not working: {list}. An update of this script may fix it.',
     }),
     ar: Object.freeze({
       duplicate: 'v{v} يتوقف: v{running} يعمل بالفعل في هذه الصفحة. النسختان تتشاركان المعرّفات نفسها وتتنازعان على الأزرار — عطّل النسخة المكررة أو أزلها.',
@@ -174,6 +176,8 @@
       reset: 'إعادة ضبط الإعدادات',
       confirmReset: 'تأكيد',
       cancel: 'إلغاء',
+      kickChanged: 'غيّر Kick شيئًا ما',
+      kickBroken: 'لا يعمل: {list}. قد يصلحه تحديث لهذا السكربت.',
     }),
     bg: Object.freeze({
       duplicate: 'v{v} се спира: v{running} вече работи на тази страница. Двете копия споделят едни и същи DOM id-та и се борят за бутоните — изключи или премахни дубликата.',
@@ -243,6 +247,8 @@
       reset: 'Нулирай настройките',
       confirmReset: 'Потвърди',
       cancel: 'Отказ',
+      kickChanged: 'Kick промени нещо',
+      kickBroken: 'Не работи: {list}. Обновяване на скрипта може да го поправи.',
     }),
     cs: Object.freeze({
       duplicate: 'v{v} se vypíná: na této stránce už běží v{running}. Dvě kopie sdílejí stejná DOM id a přetahují se o ovládání — vypni nebo odinstaluj duplikát.',
@@ -312,6 +318,8 @@
       reset: 'Obnovit nastavení',
       confirmReset: 'Potvrdit',
       cancel: 'Zrušit',
+      kickChanged: 'Kick něco změnil',
+      kickBroken: 'Nefunguje: {list}. Může pomoct aktualizace skriptu.',
     }),
     da: Object.freeze({
       duplicate: 'v{v} trækker sig: v{running} kører allerede på siden. To kopier deler de samme DOM-id’er og kæmper om knapperne — slå dubletten fra eller afinstaller den.',
@@ -381,6 +389,8 @@
       reset: 'Nulstil indstillinger',
       confirmReset: 'Bekræft',
       cancel: 'Annuller',
+      kickChanged: 'Kick har ændret noget',
+      kickBroken: 'Virker ikke: {list}. En opdatering af scriptet kan måske løse det.',
     }),
     de: Object.freeze({
       duplicate: 'v{v} hält an: v{running} läuft bereits auf dieser Seite. Zwei Kopien teilen dieselben DOM-IDs und streiten um die Bedienelemente — deaktiviere oder deinstalliere das Duplikat.',
@@ -450,6 +460,8 @@
       reset: 'Einstellungen zurücksetzen',
       confirmReset: 'Bestätigen',
       cancel: 'Abbrechen',
+      kickChanged: 'Kick hat etwas geändert',
+      kickBroken: 'Funktioniert nicht: {list}. Ein Update des Skripts könnte helfen.',
     }),
     el: Object.freeze({
       duplicate: 'Το v{v} σταματά: το v{running} τρέχει ήδη σε αυτή τη σελίδα. Δύο αντίγραφα μοιράζονται τα ίδια DOM id και μάχονται για τα κουμπιά — απενεργοποίησε ή απεγκατέστησε το διπλό.',
@@ -519,6 +531,8 @@
       reset: 'Επαναφορά ρυθμίσεων',
       confirmReset: 'Επιβεβαίωση',
       cancel: 'Άκυρο',
+      kickChanged: 'Το Kick άλλαξε κάτι',
+      kickBroken: 'Δεν λειτουργεί: {list}. Ίσως το διορθώσει μια ενημέρωση του script.',
     }),
     es: Object.freeze({
       duplicate: 'v{v} se detiene: v{running} ya se está ejecutando en esta página. Dos copias comparten los mismos id del DOM y se pelean por los controles: desactiva o desinstala el duplicado.',
@@ -588,6 +602,8 @@
       reset: 'Restablecer ajustes',
       confirmReset: 'Confirmar',
       cancel: 'Cancelar',
+      kickChanged: 'Kick ha cambiado algo',
+      kickBroken: 'No funciona: {list}. Puede que una actualización del script lo arregle.',
     }),
     fi: Object.freeze({
       duplicate: 'v{v} väistyy: v{running} on jo käynnissä tällä sivulla. Kaksi kopiota käyttää samoja DOM-tunnisteita ja kilpailee painikkeista — poista kaksoiskappale käytöstä tai asennuksesta.',
@@ -657,6 +673,8 @@
       reset: 'Palauta asetukset',
       confirmReset: 'Vahvista',
       cancel: 'Peruuta',
+      kickChanged: 'Kick muutti jotain',
+      kickBroken: 'Ei toimi: {list}. Skriptin päivitys voi korjata tämän.',
     }),
     fr: Object.freeze({
       duplicate: 'v{v} s’arrête : v{running} tourne déjà sur cette page. Deux copies partagent les mêmes id du DOM et se disputent les contrôles — désactivez ou désinstallez le doublon.',
@@ -726,6 +744,8 @@
       reset: 'Réinitialiser les réglages',
       confirmReset: 'Confirmer',
       cancel: 'Annuler',
+      kickChanged: 'Kick a changé quelque chose',
+      kickBroken: 'Ne fonctionne pas : {list}. Une mise à jour du script pourrait corriger le problème.',
     }),
     hu: Object.freeze({
       duplicate: 'A v{v} leáll: a v{running} már fut ezen az oldalon. A két példány ugyanazokat a DOM-azonosítókat használja és a vezérlőkön veszekszik — kapcsold ki vagy távolítsd el a duplikátumot.',
@@ -795,6 +815,8 @@
       reset: 'Beállítások visszaállítása',
       confirmReset: 'Megerősítés',
       cancel: 'Mégse',
+      kickChanged: 'A Kick megváltoztatott valamit',
+      kickBroken: 'Nem működik: {list}. A szkript frissítése megoldhatja.',
     }),
     id: Object.freeze({
       duplicate: 'v{v} berhenti: v{running} sudah berjalan di halaman ini. Dua salinan memakai id DOM yang sama dan berebut kontrol — nonaktifkan atau hapus duplikatnya.',
@@ -864,6 +886,8 @@
       reset: 'Atur ulang pengaturan',
       confirmReset: 'Konfirmasi',
       cancel: 'Batal',
+      kickChanged: 'Kick mengubah sesuatu',
+      kickBroken: 'Tidak berfungsi: {list}. Pembaruan skrip ini mungkin memperbaikinya.',
     }),
     it: Object.freeze({
       duplicate: 'v{v} si ferma: v{running} è già in esecuzione su questa pagina. Due copie condividono gli stessi id del DOM e si contendono i controlli: disattiva o disinstalla il duplicato.',
@@ -933,6 +957,8 @@
       reset: 'Ripristina impostazioni',
       confirmReset: 'Conferma',
       cancel: 'Annulla',
+      kickChanged: 'Kick ha cambiato qualcosa',
+      kickBroken: 'Non funziona: {list}. Un aggiornamento dello script potrebbe risolvere.',
     }),
     ja: Object.freeze({
       duplicate: 'v{v} は停止します: このページではすでに v{running} が動作しています。2 つのコピーが同じ DOM id を使い操作を奪い合うので、重複を無効にするか削除してください。',
@@ -1002,6 +1028,8 @@
       reset: '設定をリセット',
       confirmReset: '確認',
       cancel: 'キャンセル',
+      kickChanged: 'Kickの仕様が変わりました',
+      kickBroken: '動作していません: {list}。スクリプトの更新で直る可能性があります。',
     }),
     ko: Object.freeze({
       duplicate: 'v{v} 중지: 이 페이지에서 이미 v{running}이(가) 실행 중입니다. 두 사본이 같은 DOM id를 쓰며 컨트롤을 두고 다투므로 중복을 끄거나 제거하세요.',
@@ -1071,6 +1099,8 @@
       reset: '설정 초기화',
       confirmReset: '확인',
       cancel: '취소',
+      kickChanged: 'Kick에서 무언가 변경되었습니다',
+      kickBroken: '작동하지 않음: {list}. 스크립트를 업데이트하면 해결될 수 있습니다.',
     }),
     nl: Object.freeze({
       duplicate: 'v{v} stopt: v{running} draait al op deze pagina. Twee kopieën delen dezelfde DOM-id’s en vechten om de knoppen — schakel het duplicaat uit of verwijder het.',
@@ -1140,6 +1170,8 @@
       reset: 'Instellingen herstellen',
       confirmReset: 'Bevestigen',
       cancel: 'Annuleren',
+      kickChanged: 'Kick heeft iets veranderd',
+      kickBroken: 'Werkt niet: {list}. Een update van het script kan dit oplossen.',
     }),
     no: Object.freeze({
       duplicate: 'v{v} trekker seg: v{running} kjører allerede på siden. To kopier deler de samme DOM-id-ene og kjemper om knappene — slå av eller avinstaller duplikatet.',
@@ -1209,6 +1241,8 @@
       reset: 'Tilbakestill innstillinger',
       confirmReset: 'Bekreft',
       cancel: 'Avbryt',
+      kickChanged: 'Kick har endret noe',
+      kickBroken: 'Fungerer ikke: {list}. En oppdatering av skriptet kan løse det.',
     }),
     pl: Object.freeze({
       duplicate: 'v{v} wyłącza się: na tej stronie działa już v{running}. Dwie kopie dzielą te same id w DOM i walczą o przyciski — wyłącz lub odinstaluj duplikat.',
@@ -1278,6 +1312,8 @@
       reset: 'Przywróć ustawienia',
       confirmReset: 'Potwierdź',
       cancel: 'Anuluj',
+      kickChanged: 'Kick coś zmienił',
+      kickBroken: 'Nie działa: {list}. Może pomóc aktualizacja skryptu.',
     }),
     pt: Object.freeze({
       duplicate: 'v{v} vai parar: v{running} já está rodando nesta página. Duas cópias usam os mesmos ids do DOM e disputam os controles — desative ou desinstale a duplicata.',
@@ -1347,6 +1383,8 @@
       reset: 'Redefinir ajustes',
       confirmReset: 'Confirmar',
       cancel: 'Cancelar',
+      kickChanged: 'O Kick mudou alguma coisa',
+      kickBroken: 'Não funciona: {list}. Uma atualização do script pode resolver.',
     }),
     ro: Object.freeze({
       duplicate: 'v{v} se oprește: v{running} rulează deja pe această pagină. Două copii folosesc aceleași id-uri DOM și se luptă pe butoane — dezactivează sau dezinstalează duplicatul.',
@@ -1416,6 +1454,8 @@
       reset: 'Resetează setările',
       confirmReset: 'Confirmă',
       cancel: 'Renunță',
+      kickChanged: 'Kick a schimbat ceva',
+      kickBroken: 'Nu funcționează: {list}. O actualizare a scriptului ar putea rezolva problema.',
     }),
     ru: Object.freeze({
       duplicate: 'v{v} отключается: на этой странице уже работает v{running}. Две копии делят одни и те же id в DOM и спорят за кнопки — отключите или удалите дубликат.',
@@ -1485,6 +1525,8 @@
       reset: 'Сбросить настройки',
       confirmReset: 'Подтвердить',
       cancel: 'Отмена',
+      kickChanged: 'Kick что-то изменил',
+      kickBroken: 'Не работает: {list}. Возможно, поможет обновление скрипта.',
     }),
     sk: Object.freeze({
       duplicate: 'v{v} sa vypína: na tejto stránke už beží v{running}. Dve kópie zdieľajú rovnaké DOM id a preťahujú sa o ovládanie — vypni alebo odinštaluj duplikát.',
@@ -1554,6 +1596,8 @@
       reset: 'Obnoviť nastavenia',
       confirmReset: 'Potvrdiť',
       cancel: 'Zrušiť',
+      kickChanged: 'Kick niečo zmenil',
+      kickBroken: 'Nefunguje: {list}. Môže pomôcť aktualizácia skriptu.',
     }),
     sv: Object.freeze({
       duplicate: 'v{v} kliver åt sidan: v{running} körs redan på sidan. Två kopior delar samma DOM-id och slåss om knapparna — stäng av eller avinstallera dubbletten.',
@@ -1623,6 +1667,8 @@
       reset: 'Återställ inställningar',
       confirmReset: 'Bekräfta',
       cancel: 'Avbryt',
+      kickChanged: 'Kick har ändrat något',
+      kickBroken: 'Fungerar inte: {list}. En uppdatering av skriptet kan lösa det.',
     }),
     th: Object.freeze({
       duplicate: 'v{v} หยุดทำงาน: หน้านี้มี v{running} ทำงานอยู่แล้ว สองสำเนาใช้ DOM id เดียวกันและแย่งปุ่มกัน ปิดหรือถอนการติดตั้งสำเนาที่ซ้ำ',
@@ -1692,6 +1738,8 @@
       reset: 'รีเซ็ตการตั้งค่า',
       confirmReset: 'ยืนยัน',
       cancel: 'ยกเลิก',
+      kickChanged: 'Kick มีการเปลี่ยนแปลงบางอย่าง',
+      kickBroken: 'ใช้งานไม่ได้: {list} การอัปเดตสคริปต์อาจช่วยแก้ไขได้',
     }),
     tr: Object.freeze({
       duplicate: 'v{v} devre dışı kalıyor: bu sayfada zaten v{running} çalışıyor. İki kopya aynı DOM kimliklerini kullanıp kontroller için çekişir — yinelenen kopyayı kapat veya kaldır.',
@@ -1761,6 +1809,8 @@
       reset: 'Ayarları sıfırla',
       confirmReset: 'Onayla',
       cancel: 'İptal',
+      kickChanged: 'Kick bir şeyi değiştirdi',
+      kickBroken: 'Çalışmıyor: {list}. Betiğin güncellenmesi bunu düzeltebilir.',
     }),
     uk: Object.freeze({
       duplicate: 'v{v} вимикається: на цій сторінці вже працює v{running}. Дві копії ділять ті самі id у DOM і змагаються за кнопки — вимкніть або видаліть дублікат.',
@@ -1830,6 +1880,8 @@
       reset: 'Скинути налаштування',
       confirmReset: 'Підтвердити',
       cancel: 'Скасувати',
+      kickChanged: 'Kick щось змінив',
+      kickBroken: 'Не працює: {list}. Можливо, допоможе оновлення скрипту.',
     }),
     vi: Object.freeze({
       duplicate: 'v{v} dừng lại: v{running} đã chạy trên trang này. Hai bản dùng chung id DOM và tranh nhau nút điều khiển — tắt hoặc gỡ bản trùng.',
@@ -1899,6 +1951,8 @@
       reset: 'Đặt lại cài đặt',
       confirmReset: 'Xác nhận',
       cancel: 'Hủy',
+      kickChanged: 'Kick đã thay đổi điều gì đó',
+      kickBroken: 'Không hoạt động: {list}. Bản cập nhật script có thể khắc phục.',
     }),
     zh: Object.freeze({
       duplicate: 'v{v} 停止运行：此页面已在运行 v{running}。两个副本共用相同的 DOM id 并争夺控件——请停用或卸载重复的副本。',
@@ -1968,6 +2022,8 @@
       reset: '重置设置',
       confirmReset: '确认',
       cancel: '取消',
+      kickChanged: 'Kick 做了改动',
+      kickBroken: '无法使用：{list}。更新此脚本或可解决。',
     }),
   });
   const kickLang = () => {
@@ -2215,14 +2271,30 @@
     '.video-player',
     '.vjs-tech',
   ];
-  const CHAT_SELECTORS = [
+  const CHAT_ID_SELECTORS = [
     '#chatroom',
     '[data-testid="chatroom"]',
     '#channel-chatroom',
+  ];
+  const CHAT_CLASS_SELECTORS = [
     'aside[class*="chat" i]',
     'div[class*="Chatroom" i]',
     'div[class*="chatroom" i]',
     'section[class*="chat" i]',
+  ];
+  const CHAT_SELECTORS = [...CHAT_ID_SELECTORS, ...CHAT_CLASS_SELECTORS];
+  // What the chat holds, for finding it when its own box is renamed: Kick marks
+  // the message list and the message box apart from the panel around them.
+  const CHAT_LIST_SELECTORS = [
+    '#chatroom-messages',
+    '[data-testid="chatroom-messages"]',
+    '[data-chat-entries]',
+  ];
+  const CHAT_BOX_SELECTORS = [
+    '#send-message-button',
+    '#chat-input-wrapper',
+    '[data-testid="chat-input"]',
+    '#chatroom-footer',
   ];
   // Text that chatters choose: the chat itself and the chatter card
   // (`#user-identity`, which opens in the fullscreen element). A username such
@@ -2767,12 +2839,35 @@
     }, 4000);
   };
 
-  const pick = (selectors) => {
+  // Whether `el` can be moved into the side-chat slot. A box that holds the
+  // stream is the page, not the chat: moving it would take the player along, or
+  // throw halfway because the slot lives inside it.
+  const isMovableChat = (el) => {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    if (isKfcOwnedNode(el) || queryPlayerVideo(el)) return false;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    return !(fsEl && el.contains(fsEl));
+  };
+  const pickChat = (selectors) => {
     for (const s of selectors) {
-      const el = document.querySelector(s);
-      if (el) return el;
+      for (const el of document.querySelectorAll(s)) {
+        if (isMovableChat(el)) return el;
+      }
     }
     return null;
+  };
+
+  // Fallback for a renamed chat panel: the smallest box around both the message
+  // list and the message box. No sizes and no words, so it works with the chat
+  // hidden and in any language. One of the two alone isn't enough to tell the
+  // panel from a part of it.
+  const findChatByParts = () => {
+    const list = pickChat(CHAT_LIST_SELECTORS);
+    const box = pickChat(CHAT_BOX_SELECTORS);
+    if (!list || !box) return null;
+    let node = list;
+    while (node && !node.contains(box)) node = node.parentElement;
+    return isMovableChat(node) ? node : null;
   };
 
   // Fallback: locate the chat container by walking up from the chat input/textarea.
@@ -2791,6 +2886,7 @@
           node = node.parentElement;
           const rect = node.getBoundingClientRect();
           if (rect.height > 300 && rect.width > 200 && rect.width < window.innerWidth * 0.6) {
+            if (!isMovableChat(node)) break;
             return node;
           }
         }
@@ -2799,7 +2895,8 @@
     return null;
   };
 
-  const findChat = () => pick(CHAT_SELECTORS) || findChatByInput();
+  const findChat = () =>
+    pickChat(CHAT_ID_SELECTORS) || findChatByParts() || pickChat(CHAT_CLASS_SELECTORS) || findChatByInput();
 
   const getChatLookupDiagnostics = () => {
     const selectorResults = CHAT_SELECTORS.map((selector) => ({
@@ -3165,6 +3262,21 @@
       #${SETTINGS_PANEL_ID} .kfc-settings-close:active { transform: scale(.97); }
 
       /* One group per topic: a label over its controls. */
+      #${SETTINGS_PANEL_ID} .kfc-kick-note {
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #23272b;
+        color: #a9adb5;
+        font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-kick-note[hidden] {
+        display: none;
+      }
+      #${SETTINGS_PANEL_ID} .kfc-kick-note-title {
+        margin-bottom: 2px;
+        color: #fff;
+        font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
       #${SETTINGS_PANEL_ID} .kfc-settings-group {
         display: flex;
         flex-direction: column;
@@ -4545,6 +4657,29 @@
     }
     return null;
   };
+  // Kick's box around the stream and its controls. Without a selector that
+  // matches, it is the biggest player video's outermost ancestor that is still
+  // no bigger than the video itself.
+  const PLAYER_BOX_SEL = '#injected-channel-player, [data-testid="player"]';
+  const findPlayerBox = () => {
+    const known = document.querySelector(PLAYER_BOX_SEL);
+    if (known) return known;
+    const areaOf = (el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.width * rect.height;
+    };
+    let video = null;
+    let area = 0;
+    for (const el of document.querySelectorAll('video')) {
+      const size = isPlayerVideo(el) ? areaOf(el) : 0;
+      if (size > area) { video = el; area = size; }
+    }
+    let box = video;
+    while (box?.parentElement && box.parentElement !== document.body && areaOf(box.parentElement) <= area * 1.05) {
+      box = box.parentElement;
+    }
+    return box;
+  };
   const holdsPlayerVideo = (el) =>
     el?.matches?.('video') ? isPlayerVideo(el) : !!queryPlayerVideo(el);
 
@@ -4887,7 +5022,7 @@
       node = node.parentElement;
     }
     const btn = target.closest('button');
-    const player = document.querySelector('#injected-channel-player, [data-testid="player"]');
+    const player = findPlayerBox();
     if (!btn || !player?.contains(btn)) return null;
     // Kick's chat pill is an icon and a word too; it is a chat toggle,
     // handled as one, never a reload.
@@ -5136,13 +5271,15 @@
   // findKickShowChatBtn *clicks* what this matches.
   const KICK_HIDE_CHAT_ICON = 'CollapseRight';
   const KICK_SHOW_CHAT_ICON = 'MessagesOutline';
+  // The show button also has an id of its own (seen 2026-12-22).
+  const KICK_SHOW_CHAT_ID = 'chat-expand-button';
   const hasDsIcon = (btn, name) => !!btn.querySelector(`svg[data-ds-icon="${name}"]`);
   const isKickHideChatBtn = (btn) =>
     hasPathSig(btn, KICK_HIDE_CHAT_PATH_SIG) || hasDsIcon(btn, KICK_HIDE_CHAT_ICON);
   const isKickShowChatBtn = (btn) => {
-    if (hasPathSig(btn, KICK_SHOW_CHAT_PATH_SIG)) return true;
+    if (btn.id === KICK_SHOW_CHAT_ID || hasPathSig(btn, KICK_SHOW_CHAT_PATH_SIG)) return true;
     if (!hasDsIcon(btn, KICK_SHOW_CHAT_ICON) || isKfcOwnedNode(btn)) return false;
-    const player = document.querySelector('#injected-channel-player, [data-testid="player"]');
+    const player = findPlayerBox();
     return !!player?.parentElement?.contains(btn);
   };
   // Either direction — used to spot that the *user* clicked a chat toggle, where
@@ -6365,9 +6502,7 @@
         // Selector syntax error in a fallback shouldn't break the rest.
       }
     }
-    const player = document.querySelector(
-      '#injected-channel-player, [data-testid="player"]'
-    );
+    const player = findPlayerBox();
     const pathSegments = (window.location.pathname || '')
       .split('/')
       .filter(Boolean);
@@ -6465,7 +6600,7 @@
     // Direct selectors first. Kick renders the count three times: a chip in
     // the player's top-left corner, the channel card, and the card's hidden
     // mobile copy, which never updates. Only the card's shown copy will do.
-    const player = document.querySelector('#injected-channel-player, [data-testid="player"]');
+    const player = findPlayerBox();
     for (const s of VIEWER_COUNT_SELECTORS) {
       try {
         const el = pickViewerCountNode(document.querySelectorAll(s), player);
@@ -7330,6 +7465,29 @@
     return head;
   };
 
+  // The family "Kick changed something" note (DESIGN.md): first in the card, and
+  // only while the self-check finds a part of the script that stopped working.
+  const renderKickNote = (note = document.querySelector(`#${SETTINGS_PANEL_ID} .kfc-kick-note`)) => {
+    if (!note) return;
+    const t = uiText();
+    const names = kickHealth.broken().map((name) => t[KICK_CHECK_WORDS[name]]);
+    note.hidden = !names.length;
+    const [title, body] = note.children;
+    title.textContent = names.length ? t.kickChanged : '';
+    body.textContent = names.length ? t.kickBroken.replace('{list}', names.join(', ')) : '';
+  };
+  const createKickNote = () => {
+    const note = document.createElement('div');
+    note.className = 'kfc-kick-note';
+    note.setAttribute('role', 'status');
+    const title = document.createElement('div');
+    title.className = 'kfc-kick-note-title';
+    note.appendChild(title);
+    note.appendChild(document.createElement('div'));
+    renderKickNote(note);
+    return note;
+  };
+
   const buildSettingsPanel = () => {
     const t = uiText();
     const panel = document.createElement('div');
@@ -7362,6 +7520,7 @@
     }
 
     panel.appendChild(createSettingsHeader());
+    panel.appendChild(createKickNote());
 
     const opacityInput = document.createElement('input');
     opacityInput.type = 'range';
@@ -8458,6 +8617,94 @@
     attributeFilter: ['data-chat'],
   });
 
+  // ── Self-check ───────────────────────────────────────────────────────────
+  // Notices when Kick changed something this script relies on, for the note in
+  // the settings card. createKickHealth() is the same in every kick-* script.
+  //
+  // Each check answers true (this part works), false (it is broken) or null
+  // (can't tell from this page). A missing element is NOT a reason for false:
+  // an offline channel, a signed-out viewer, a closed menu and a slow load all
+  // look like that. false needs evidence that the part should be there, and has
+  // to hold for the whole grace period. One true, or another page, clears it.
+  // Nothing is stored or sent.
+  const KICK_CHECK_MS = 5000;
+  const KICK_CHECK_GRACE_MS = 20000;
+  const createKickHealth = (checks) => {
+    const since = new Map();
+    const broken = new Set();
+    let page = null;
+    let lastRun = 0;
+    return {
+      // Runs every check; true when the list of broken parts changed.
+      run(now, currentPage) {
+        const before = [...broken].join();
+        if (currentPage !== page) {
+          page = currentPage;
+          since.clear();
+          broken.clear();
+        }
+        // After a gap (a hidden tab, a sleeping computer) the page may still be
+        // catching up, so the grace period starts again.
+        if (now - lastRun > KICK_CHECK_MS * 3) since.clear();
+        lastRun = now;
+        for (const [name, check] of Object.entries(checks)) {
+          let works = null;
+          try {
+            works = check();
+          } catch (_) { /* a check that throws can't tell */ }
+          if (works === false) {
+            if (!since.has(name)) since.set(name, now);
+            if (now - since.get(name) >= KICK_CHECK_GRACE_MS) broken.add(name);
+          } else {
+            since.delete(name);
+            if (works === true) broken.delete(name);
+          }
+        }
+        return [...broken].join() !== before;
+      },
+      broken: () => [...broken],
+    };
+  };
+
+  // A channel page with its live stream playing: the one place where Kick always
+  // shows the chat and the channel card. VODs, clips and offline channels may
+  // have neither.
+  const onLiveChannel = () =>
+    /^\/[^/]+\/?$/.test(location.pathname) &&
+    queryPlayerVideo(document.fullscreenElement || document.webkitFullscreenElement)?.duration === Infinity;
+  const checkChatWorks = () => {
+    if (active) return true;
+    if (!onLiveChannel()) return null;
+    return !!findChat();
+  };
+  // Also a second chance: a card Kick rendered after fullscreen was entered is
+  // picked up here.
+  const checkInfoWorks = () => {
+    if (infoOverlay && !infoSourceMissing) return true;
+    if (!onLiveChannel()) return null;
+    if (!findStreamerInfoSource()) return false;
+    if (!infoOverlay) mountInfoOverlay(document.fullscreenElement || document.webkitFullscreenElement);
+    return !!infoOverlay;
+  };
+  const KICK_CHECK_WORDS = { chat: 'groupChat', info: 'groupInfo' };
+  const kickHealth = createKickHealth({ chat: checkChatWorks, info: checkInfoWorks });
+  let kickCheckTimer = 0;
+  const runKickChecks = () => {
+    if (document.hidden) return;
+    if (!kickHealth.run(Date.now(), location.pathname)) return;
+    const broken = kickHealth.broken();
+    if (broken.length) warn('self-check: Kick changed something, not working:', broken.join(', '));
+    renderKickNote();
+  };
+  // Only in fullscreen, where the script has something to do.
+  const startKickChecks = () => {
+    if (!kickCheckTimer) kickCheckTimer = setInterval(runKickChecks, KICK_CHECK_MS);
+  };
+  const stopKickChecks = () => {
+    clearInterval(kickCheckTimer);
+    kickCheckTimer = 0;
+  };
+
   const onFullscreenChange = () => {
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
     if (fsEl) {
@@ -8468,9 +8715,16 @@
         !!queryPlayerVideo(fsEl);
       if (!looksLikePlayer) return;
       ensureButton(fsEl);
-      mountInfoOverlay(fsEl);
+      // Built from Kick's own markup, so a surprise in there must not take the
+      // side chat and the controls down with it.
+      try {
+        mountInfoOverlay(fsEl);
+      } catch (err) {
+        warn('stream info overlay failed, going on without it:', err);
+      }
       startVideoLoadingMonitor(fsEl);
       startIdleTracking(fsEl);
+      startKickChecks();
       // Auto-open the side chat on fullscreen entry when the setting is on.
       // Deferred a tick so Kick's player tree finishes mounting; enableSideChat
       // itself waits for the video to be ready before touching the DOM.
@@ -8485,6 +8739,7 @@
       clearPendingEnable();
       stopVideoLoadingMonitor();
       stopIdleTracking();
+      stopKickChecks();
       if (active) {
         // We need to operate against the previous fullscreen element; rebuild from current DOM.
         const parent = chatSlot?.parentElement;

@@ -1206,6 +1206,99 @@ check('recordError never throws', recordThrew, false);
   delete document.activeElement;
 }
 
+// ── when Kick renames things (0.35.0) ──────────────────────────────────────
+
+{
+  // A tree just deep enough for the chat lookups: `sels` are the selectors a
+  // node answers to.
+  const node = (sels, ...children) => {
+    const n = Object.assign(new Element(), {
+      sels, children, parentElement: null,
+      rect: { width: 0, height: 0 },
+      getBoundingClientRect() { return this.rect; },
+      getClientRects: () => [1],
+      matches(sel) { return sel.split(', ').some((s) => sels.includes(s)); },
+      closest: () => null,
+      contains(other) { return other === this || children.some((c) => c.contains(other)); },
+      all() { return children.flatMap((c) => [c, ...c.all()]); },
+      querySelectorAll(sel) { return this.all().filter((c) => c.matches(sel)); },
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+      getAttribute: () => null,
+    });
+    children.forEach((c) => { c.parentElement = n; });
+    return n;
+  };
+  const saved = [document.querySelectorAll, document.querySelector, document.body, document.fullscreenElement];
+  const page = (root) => {
+    document.body = root;
+    document.querySelectorAll = (sel) => root.querySelectorAll(sel);
+    document.querySelector = (sel) => root.querySelector(sel);
+  };
+  document.fullscreenElement = null;
+
+  const list = node(['#chatroom-messages']);
+  const send = node(['#send-message-button']);
+  const panel = node([], node([], list), node([], node([], send)));
+  const video = node(['video']);
+  const player = node([], video);
+  page(node([], node(['div[class*="chatroom" i]'], player, node([], panel))));
+  check('a renamed chat panel is found around its list and message box', findChat() === panel, true);
+
+  const known = node(['#channel-chatroom'], panel);
+  page(node([], player, known));
+  check('Kick\'s own chat id still wins', findChat() === known, true);
+
+  const small = node(['#send-message-button']);
+  page(node([], node(['#chatroom'], player, small)));
+  check('a box that holds the stream is never taken for the chat', findChat(), null);
+
+  // The player's box without Kick's id: up from the biggest video while the
+  // parent is no bigger than it.
+  const preview = node(['video']);
+  preview.rect = { width: 100, height: 50 };
+  video.rect = { width: 800, height: 450 };
+  const inner = node([], video);
+  inner.rect = { width: 800, height: 450 };
+  const column = node([], inner);
+  column.rect = { width: 800, height: 900 };
+  page(node([], preview, column));
+  check('the player box without its id', findPlayerBox() === inner, true);
+
+  [document.querySelectorAll, document.querySelector, document.body, document.fullscreenElement] = saved;
+}
+
+// ── the self-check (0.35.0) ────────────────────────────────────────────────
+
+{
+  let answer = false;
+  const health = createKickHealth({
+    part: () => answer,
+    throws: () => { throw new Error('no'); },
+  });
+  let t = 1000000;
+  const run = (n, page = '/a') => {
+    for (let i = 0; i < n; i++) health.run(t += KICK_CHECK_MS, page);
+    return health.broken().join();
+  };
+  check('a part missing for less than the grace period is not reported', run(4), '');
+  check('…and is once it has passed; a check that throws never is', run(1), 'part');
+  answer = null;
+  check('"can\'t tell" keeps what was found', run(1), 'part');
+  answer = true;
+  check('seen working again: cleared', run(1), '');
+  answer = false;
+  run(3);
+  answer = null;
+  run(1);
+  answer = false;
+  check('"can\'t tell" restarts the grace period', run(4), '');
+  run(2);
+  check('another page starts over', run(1, '/b'), '');
+  run(2, '/b');
+  t += 3600000;
+  check('a gap (sleep, hidden tab) restarts the grace period', run(1, '/b'), '');
+}
+
 say(`${passed} passed, ${failures} failed`);
 if (failures) throw new Error(`${failures} logic test(s) failed`);
 say('all logic tests passed');

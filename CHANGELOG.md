@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- **The settings say so when Kick changed something.** While you are fullscreen on a live stream the script checks that it can still find Kick's chat and channel card. If one stays missing for 20 seconds, a **Kick changed something** note at the top of the settings names it. It only speaks up where the part has to be there, so offline channels, VODs and slow loads don't trigger it. Nothing is stored or sent.
+
+### Changed
+- **The side chat depends less on Kick's names.** If Kick renames its chat panel, the script finds it as the box around the message list and the message box, in any language. The player's box and Kick's **Chat** button have a second way to be found too.
+
+### Fixed
+- **A box that holds the video is never moved as the chat.** A class name containing "chatroom" on an outer page element could have taken the player along.
+- **The stream info overlay appears even if Kick renders the channel card late**, and a surprise in that card no longer stops the rest of the fullscreen controls from loading.
+
 ## [0.34.0] - 2026-12-22
 
 ### Added
