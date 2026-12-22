@@ -83,6 +83,7 @@ Open any Kick channel and enter fullscreen with the player's fullscreen icon. Th
 | Action | Result |
 |--------|--------|
 | Click **Chat** | Video shrinks, chat panel docks on the right (340px) — or on the left, per the dock-side setting |
+| Press **H** | Opens and closes the side chat, as the **Chat** button does. Ignored while you type in the chat or another field |
 | Drag the divider between video and chat | Resizes the chat panel (260–640px, capped at 60% of the screen); width is saved and restored on the next visit |
 | Drag the divider past the minimum width and release | Closes the side chat (slot dims while the close is armed; pull back above the threshold to cancel) |
 | Double-click the divider | Resets chat width to 340px |

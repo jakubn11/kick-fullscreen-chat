@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.32.0
+// @version      0.33.0
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.32.0';
+  const VERSION = '0.33.0';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings panel, the
@@ -1481,7 +1481,7 @@
   // chat instead of clamping. The slot dims mid-drag so the user sees the
   // close arming before committing.
   const CHAT_WIDTH_CLOSE_THRESHOLD = 180;
-  const INFO_MAX_WIDTH = '720px';
+  const INFO_MAX_WIDTH = '600px';
   const VIEWER_COUNT_COLOR = '#53fc18';
 
   // UI preferences. Persisted to localStorage (see loadSettings/saveSettings)
@@ -2581,8 +2581,8 @@
         gap: 8px;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-title {
-        font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #fff;
+        font: 600 12px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #a9adb5;
       }
       #${SETTINGS_PANEL_ID} .kfc-settings-row {
         display: grid;
@@ -3504,10 +3504,31 @@
       }
       /* Since the December 2026 redesign Kick's player shows its own
          viewer-count chip in this corner (1rem in, 30px tall) and keeps it up
-         when its controls fade. Start below it rather than over half of it.
-         CSS, not a measurement: the chip mounts after fullscreen begins. */
-      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]) > #${INFO_ID} {
+         when its controls fade. The overlay carries the same count, so the
+         chip fades out while the overlay is up and back in when it goes.
+         Opacity only: the chip is Kick's node. */
+      :has(> #${INFO_ID}) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+        transition: opacity .2s ease;
+      }
+      :has(> #${INFO_ID}:not(.kfc-idle):not(.kfc-hidden) [data-testid="viewer-count"]) > :not(#${INFO_ID}) [data-testid="viewer-count"] {
+        opacity: 0 !important;
+      }
+      /* With no count of its own the overlay leaves the chip up and starts
+         below it. CSS, not a measurement: the chip mounts after fullscreen
+         begins. */
+      :has(> :not(#${INFO_ID}) [data-testid="viewer-count"]):not(:has(> #${INFO_ID} [data-testid="viewer-count"])) > #${INFO_ID} {
         top: calc(1rem + 30px + .5rem);
+      }
+      /* Kick puts the title, category and tags in a padded box of their own.
+         Inside the overlay that is a card in a card: drop the box, so the
+         text lines up with the avatar on the overlay's one surface. */
+      #${INFO_ID} [data-testid="title-card"] {
+        padding: 0 !important;
+        background: none !important;
+        border-radius: 0 !important;
+      }
+      #${INFO_ID} :has(> [data-testid="title-card"]) {
+        padding-top: .625rem !important;
       }
       #${INFO_ID} *,
       #${INFO_ID} *::before,
@@ -3680,6 +3701,10 @@
       #${INFO_ID} ${STREAM_TITLE_SEL} {
         margin-left: 0 !important;
         padding-left: 0 !important;
+        /* The category row's size, so the channel name leads and a long title
+           still fits two lines of the narrower overlay. */
+        font-size: 14px !important;
+        line-height: 20px !important;
       }
 
       /* The family toast spec, shared with every sibling kick-* toast: see
@@ -5933,7 +5958,9 @@
   // It has an icon and can be long, so it fails looksLikeTagPill; the
   // `/events/` href is the language-free marker (its title is translated).
   const EVENT_PILL_SEL = 'a[href*="/events/" i]';
-  const isTagLike = (el) => el.matches(EVENT_PILL_SEL) || looksLikeTagPill(el);
+  // Since the December 2026 redesign the link sits inside the pill's <span>.
+  const isTagLike = (el) =>
+    el.matches(EVENT_PILL_SEL) || !!el.querySelector(EVENT_PILL_SEL) || looksLikeTagPill(el);
 
   // Marks the tag and event pills after the category `.kfc-info-tag` so the
   // Show tags setting can hide them, and returns the last node of the run
@@ -6920,6 +6947,50 @@
     });
   };
 
+  const toggleSideChat = () => {
+    const target = document.fullscreenElement || document.webkitFullscreenElement;
+    log('toggle chat, fullscreen target:', target, 'active:', active);
+    if (!target) return;
+    try {
+      if (active) disableSideChat(target);
+      else enableSideChat(target);
+    } catch (err) {
+      log('toggle failed:', err);
+    }
+  };
+
+  // ── Keyboard shortcut ──────────────────────────────────────────────────
+  // H opens and closes the side chat in fullscreen. Not C, which would match
+  // Twitch: Kick's player uses it to make a clip.
+  const CHAT_KEY = 'h';
+  // Anything that takes typed text, the chat's message box included. Sliders,
+  // switches and buttons take no letters, so one left focused doesn't block it.
+  const TYPING_SEL =
+    'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), ' +
+    'textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
+  const isTypingTarget = (el) =>
+    !!el && (!!el.isContentEditable || !!el.closest?.(TYPING_SEL));
+  // The letter typed; the key's position only where the layout types no Latin
+  // letters there (Cyrillic, Arabic, Greek…).
+  const isChatKey = (e) => {
+    const key = (e.key || '').toLowerCase();
+    return key === CHAT_KEY || (!/^[a-z]$/.test(key) && key.length === 1 && e.code === 'KeyH');
+  };
+  const onChatShortcut = (e) => {
+    if (!isChatKey(e) || !e.isTrusted || e.repeat || e.isComposing || e.defaultPrevented) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    // composedPath: the target is retargeted when the field is in a shadow root.
+    if (isTypingTarget(e.composedPath?.()[0] || e.target) || isTypingTarget(document.activeElement)) return;
+    // The button exists only while the player is fullscreen, and is disabled
+    // while the player reloads, when opening the chat can land on Kick's 404.
+    const btn = document.getElementById(BTN_ID);
+    if (!btn || (!active && btn.disabled)) return;
+    if (!controlsAcceptActivation({ pointer: false })) return;
+    e.preventDefault();
+    toggleSideChat();
+  };
+  document.addEventListener('keydown', onChatShortcut);
+
   const ensureButton = (fsEl) => {
     if (!fsEl) return;
     let wrap = document.getElementById(WRAP_ID);
@@ -6956,17 +7027,9 @@
       btn.setAttribute('dir', 'ltr');
       btn.innerHTML = `${BTN_SVG}<span></span>`;
       btn.querySelector('span').textContent = uiText().chat;
-      wireControlButton(btn, () => {
-        const target = document.fullscreenElement || document.webkitFullscreenElement;
-        log('button clicked, fullscreen target:', target, 'active:', active);
-        if (!target) return;
-        try {
-          if (active) disableSideChat(target);
-          else enableSideChat(target);
-        } catch (err) {
-          log('toggle failed:', err);
-        }
-      });
+      btn.title = `${uiText().chat} (${CHAT_KEY.toUpperCase()})`;
+      btn.setAttribute('aria-keyshortcuts', CHAT_KEY.toUpperCase());
+      wireControlButton(btn, toggleSideChat);
 
       wrap.appendChild(infoBtn);
       wrap.appendChild(modeBtn);
