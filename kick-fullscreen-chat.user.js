@@ -2592,7 +2592,7 @@
   //   { warn, text }                              "Kick changed something"
   //   { remove, label, value, removeLabel }       an entry in a list
 
-  function createFamilyMenu({ id, words, host, anchor, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+  function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
     let body = null;
     let stack = [];
@@ -2679,7 +2679,12 @@
     const place = () => {
       if (!card) return;
       const el = anchor();
-      if (el && el.isConnected && el.getClientRects().length) {
+      const box = dock();
+      if (box && box.getClientRects().length) {
+        // Kick's own chat menus lie in the bottom corner of the chat, over the message box.
+        const r = box.getBoundingClientRect();
+        geometry = { right: Math.max(10, innerWidth - r.right + 10), y: Math.max(10, innerHeight - r.bottom + 10), below: false };
+      } else if (el && el.isConnected && el.getClientRects().length) {
         const r = el.getBoundingClientRect();
         const below = r.top < innerHeight / 2;
         // Above the control bar the seek bar lies between.
@@ -4677,6 +4682,8 @@
       #${INFO_ID} .kfc-info-meta > * {
         flex: 0 1 auto !important;
         width: auto !important;
+        /* Kick gives the name a whole line of its own. */
+        min-width: 0 !important;
       }
       #${INFO_ID} .kfc-info-meta > .kfc-info-dot::before {
         content: '·';
