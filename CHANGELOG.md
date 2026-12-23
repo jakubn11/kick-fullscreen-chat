@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-23
+
 ### Changed
 - **The new look.** The **Chat**, layout, stream info and settings buttons moved from the corner of the video into Kick's own control bar, beside Kick's gear, together in one dark group. They come and go with Kick's controls. A button that is on has a green icon.
 - **Settings are a menu** instead of a card, with a page each for the chat, the overlay, the stream info and the controls. Every setting is still there. The width presets, and the stream info's place, size and backdrop, are picked right on their page; what the stream info shows has a page of its own.
