@@ -2230,9 +2230,20 @@
   const FAMILY_BAR_WAIT_MS = 1500;
   const FAMILY_BAR_ACTIVE_MS = 3000;
   // The click that brings a window back to the front lands on whatever the
-  // pointer was left over. One this soon after was not aimed at our button.
+  // pointer was left over, so one this soon after, in that very place, was not
+  // aimed at our button. The place decides: Safari says "focus" on ordinary
+  // presses too, and a click aimed at a button has to work the first time.
   const FAMILY_REFOCUS_MS = 350;
+  const FAMILY_AWAY_MS = 500;
+  const FAMILY_PARKED_PX = 4;
   let familyFocusAt = -Infinity;
+  let familyPointer = null;
+  let familyLeft = null;
+
+  function familyRefocusClick(press, left, focusAt, now) {
+    if (!left || now - focusAt >= FAMILY_REFOCUS_MS || focusAt - left.at < FAMILY_AWAY_MS) return false;
+    return Math.hypot(press.clientX - left.x, press.clientY - left.y) <= FAMILY_PARKED_PX;
+  }
 
   // Kick keeps the pages you came from in the document, hidden, so the player is
   // the one that has a size.
@@ -2388,6 +2399,12 @@
       observer.observe(player, { childList: true, subtree: true });
       player.addEventListener('pointermove', onPointer, true);
     };
+    window.addEventListener('pointermove', (e) => {
+      if (e.isTrusted) familyPointer = { x: e.clientX, y: e.clientY };
+    }, { capture: true, passive: true });
+    window.addEventListener('blur', () => {
+      familyLeft = familyPointer && { ...familyPointer, at: Date.now() };
+    });
     window.addEventListener('focus', () => { familyFocusAt = Date.now(); });
     familyBarStyles();
     return { place, remove: () => { watch(null); remove(); } };
@@ -2423,7 +2440,7 @@
       // controls, and must not open ours.
       if (!e.isTrusted) return;
       if (e.detail) button.blur();
-      if (e.detail && Date.now() - familyFocusAt < FAMILY_REFOCUS_MS) return;
+      if (e.detail && familyRefocusClick(e, familyLeft, familyFocusAt, Date.now())) return;
       onActivate(e);
     });
     return { button, set };
@@ -7943,7 +7960,18 @@
   let reactivationPending = false;
   let focusRegainedAt = 0;
   let pointerParked = false;
+  // Both halves are for a click nobody aimed. Safari also says "focus" in the
+  // middle of an ordinary press, so a press somewhere else than where the
+  // pointer was when the page was left is taken as meant, whatever the clock says.
+  const POINTER_PARKED_PX = 4;
+  const PAGE_LEFT_MS = 500;
+  let pointerAt = null;
+  let leftAt = null;
+  let pressAimed = false;
+  const isAimedPress = (press, left, now) => !left || now - left.at < PAGE_LEFT_MS ||
+    Math.hypot(press.clientX - left.x, press.clientY - left.y) > POINTER_PARKED_PX;
   const onWindowLeft = () => {
+    leftAt = pointerAt && { ...pointerAt, at: Date.now() };
     reactivationPending = true;
     focusRegainedAt = 0;
     // Nothing the user does in another app moves the pointer over this page, so
@@ -7978,10 +8006,14 @@
   // too: a touch tap has no movement to offer, so gating it would swallow every
   // first tap after a return.
   window.addEventListener('pointermove', (e) => {
-    if (pointerParked && e.isTrusted) pointerParked = false;
+    if (!e.isTrusted) return;
+    pointerParked = false;
+    pointerAt = { x: e.clientX, y: e.clientY };
   }, true);
   window.addEventListener('pointerdown', (e) => {
-    if (e.isTrusted && e.pointerType && e.pointerType !== 'mouse') pointerParked = false;
+    if (!e.isTrusted) return;
+    if (e.pointerType && e.pointerType !== 'mouse') pointerParked = false;
+    pressAimed = isAimedPress(e, leftAt, Date.now());
   }, true);
   // `pointer` — this activation came from the pointer, so the parked-pointer
   // half applies (keyboard activations are covered by dropping focus in
@@ -7989,6 +8021,7 @@
   // something, so disarming here is what lets the deliberate retry through; a
   // pointerdown check must not consume, or the click 50ms behind it walks in.
   const controlsAcceptActivation = ({ pointer = true, consume = true } = {}) => {
+    if (pointer && pressAimed) return true;
     if (pointer && pointerParked) {
       if (consume) pointerParked = false;
       log('activation ignored, pointer has not moved since the page was left');

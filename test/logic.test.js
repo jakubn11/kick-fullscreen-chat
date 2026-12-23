@@ -1146,6 +1146,27 @@ check('recordError never throws', recordThrew, false);
   delete document.activeElement;
 }
 
+// ── the refocus guard and Safari's "focus" during a press (0.36.1) ─────────
+
+{
+  const at = (clientX, clientY) => ({ clientX, clientY });
+  const left = { x: 100, y: 100, at: 1000 };
+  check('a press is meant when the page was never left', isAimedPress(at(100, 100), null, 9000), true);
+  check('…and somewhere else than the pointer was left', isAimedPress(at(300, 100), left, 9000), true);
+  check('…but not where it was left', isAimedPress(at(102, 101), left, 9000), false);
+  check('…unless the page was left only for a moment', isAimedPress(at(100, 100), left, 1200), true);
+
+  const saved = [pressAimed, pointerParked, reactivationPending, focusRegainedAt];
+  pointerParked = false;
+  reactivationPending = false;
+  focusRegainedAt = Date.now(); // Safari, one moment into the press
+  pressAimed = true;
+  check('a meant click works right after a focus event', controlsAcceptActivation(), true);
+  pressAimed = false;
+  check('…one that was not is still dropped', controlsAcceptActivation(), false);
+  [pressAimed, pointerParked, reactivationPending, focusRegainedAt] = saved;
+}
+
 // ── when Kick renames things (0.35.0) ──────────────────────────────────────
 
 {
