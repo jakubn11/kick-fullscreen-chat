@@ -4,12 +4,12 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
-**0.35.5** — Clearer settings
+**0.36.0** — The new look
 
-- **Changed:** section titles in the settings are bigger and bold, with a line above each section. The icon buttons show their name when you rest the pointer on them.
-- **Fixed:** the **Overlay opacity** slider was called transparency in eleven languages, the opposite of what it does.
-- **Fixed:** stream info in a bottom corner no longer covers kick-vod-resume's toast and skip buttons on a VOD.
-- **Fixed:** screen readers get the name of every slider and hear which chat width is picked.
+- **Changed:** the **Chat**, layout, stream info and settings buttons moved into Kick's own control bar, beside Kick's gear, and come and go with it. A button that is on has a green icon.
+- **Changed:** settings are a menu instead of a card, with a page each for the chat, the overlay, the stream info and the controls. Every setting is still there.
+- **Changed:** the stream info is two lines of text on a soft gradient, and the overlay chat is a gradient instead of a box. The picture, followers, tags and Kick's buttons start turned off unless you had customised the stream info; turn them on in the settings.
+- **Changed:** notices are one line above the seek bar. When Kick's chat crashes, the notice has a button that opens the side chat again.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/blob/main/CHANGELOG.md)
 

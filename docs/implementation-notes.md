@@ -4,7 +4,7 @@ The long form of [AGENTS.md](../AGENTS.md): why each piece is the way it is, wha
 
 When something new is learned (a verification, a root cause, an upstream change), record it here and in `CHANGELOG.md`. Add to AGENTS.md only if it creates a new rule.
 
-## The new look (after 0.35.5)
+## The new look (new in 0.36.0)
 
 What the sections below say about the control cluster (`#kfc-toggle-wrap`, `ensureButton()`, `wireControlButton()`), the settings panel (`createSettings…()`, `.kfc-settings-…`), the toast and the `…_SVG` constants describes the code before this change. What replaced it:
 
