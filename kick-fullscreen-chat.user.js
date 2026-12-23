@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.36.1
+// @version      0.36.2
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.36.1';
+  const VERSION = '0.36.2';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings menu, the
@@ -2218,8 +2218,17 @@
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (tag === 'button') node.type = 'button';
-    node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+    familyAppend(node, ...children);
     return node;
+  }
+
+  // Words go in as text nodes, one child a call: another script or extension on
+  // the page may have wrapped append(), and one seen in Safari throws on a string.
+  function familyAppend(node, ...children) {
+    for (const child of children) {
+      if (child === null || child === undefined || child === '') continue;
+      node.appendChild(typeof child === 'object' ? child : document.createTextNode(String(child)));
+    }
   }
 
   // ── Family: the player's control bar ───────────────────────────────────────

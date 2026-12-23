@@ -4,6 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.36.2** — The settings menu opens next to other scripts
+
+- **Fixed:** with some other scripts or extensions on the page, the settings menu opened as an empty line.
+
 **0.36.1** — Buttons work in Safari
 
 - **Fixed:** in Safari, a click on the buttons in Kick's control bar could do nothing, so the settings menu didn't open.
