@@ -157,3 +157,4 @@ Each of these was a bug in an earlier version. If your symptom is listed, check 
 | Fullscreen with chat stutters or makes the computer work hard on busy channels, and the page stays slow after leaving fullscreen | Update to **0.35.3+** — the style rules behind it are gone. |
 | In the stream info overlay, Kick's rank label beside the channel name ("#8 Top gifted") is cut off at the top and bottom | Update to **0.35.4+** — the label stays on one line. |
 | In Safari, a click on the buttons in Kick's control bar does nothing | Update to **0.36.1+** — Safari reports the window getting focus in the middle of a click, and the script took that for a click that only brings the window back. |
+| The settings button opens only a thin grey line instead of the menu | Update to **0.36.2+** — another script or extension on the page replaced a browser function the menu was built with, and it stopped halfway. |
