@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **The settings menu is no longer an empty line** when another script or extension is on the page. Some of them replace the browser's own `append()` with one that fails on plain words, so building the menu stopped halfway. The words now go in as text nodes.
+
 ## [0.36.1] - 2026-12-23
 
 ### Fixed
