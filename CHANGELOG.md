@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-23
+
+### Fixed
+- **The settings menu, and the other buttons in Kick's control bar, open on the first click in Safari.** Safari can report the window getting focus in the middle of an ordinary click, and the guard that stops a menu opening by itself when you come back to the window threw the click away. It now drops only a click in the very place where the pointer was when you left.
+
 ## [0.36.0] - 2026-12-23
 
 ### Changed
