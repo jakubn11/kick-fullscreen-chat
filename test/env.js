@@ -2,7 +2,7 @@
 //
 // test/run.sh builds one file from three parts, in this order:
 //   1. this file;
-//   2. every top-level `const` / `let` declaration cut out of
+//   2. every top-level `const` / `let` / `function` declaration cut out of
 //      kick-fullscreen-chat.user.js (the IIFE's other statements, which wire
 //      up listeners and boot the script, are left out, so nothing starts);
 //   3. test/logic.test.js.
@@ -101,5 +101,7 @@ function runFrames() {
 var calls = [];
 function updateAdMuteWatch() { calls.push('updateAdMuteWatch'); }
 function syncControlState() { calls.push('syncControlState'); }
+var notices = [];
+function showNotice(text) { notices.push(text); }
 function nudgePlayerResize() { calls.push('nudgePlayerResize'); }
 function scheduleLiveResizeLayout() { calls.push('scheduleLiveResizeLayout'); }

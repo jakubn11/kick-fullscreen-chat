@@ -76,8 +76,8 @@ check('defaults', DEFAULTS, {
   chatWidth: 340, chatSide: 'right', overlayOpacity: 55, autoHideOverlayChat: true,
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
-  infoShowAvatar: true, infoShowName: true, infoShowFollowers: true,
-  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true, infoShowTags: true, infoShowActions: true,
+  infoShowAvatar: false, infoShowName: true, infoShowFollowers: false,
+  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true, infoShowTags: false, infoShowActions: false,
   infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
 });
 
@@ -143,7 +143,7 @@ table('infoBgOpacity', field('infoBgOpacity'), [
 reset();
 applySettings(NON_DEFAULTS);
 saveSettings();
-check('saveSettings writes every setting', JSON.parse(store[SETTINGS_KEY]), NON_DEFAULTS);
+check('saveSettings writes every setting', JSON.parse(store[SETTINGS_KEY]), { ...NON_DEFAULTS, look: LOOK });
 {
   const saved = store[SETTINGS_KEY];
   reset();
@@ -645,36 +645,10 @@ check('recordError never throws', recordThrew, false);
   infoOverlaySource = null;
 }
 
-// ── the toast, and an enable deferred across a reload (0.31.7) ─────────────
+// ── an enable deferred across a reload (0.31.7) ───────────────────────────
 
 {
-  const made = [];
-  const savedGet = document.getElementById;
-  document.getElementById = (id) => made.find((n) => n.id === id && n.parentNode) || null;
-  document.createElement = (tag) => {
-    const classes = new Set();
-    const n = {
-      tagName: tag.toUpperCase(),
-      attrs: {},
-      setAttribute(name, value) { this.attrs[name] = value; },
-      classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
-    };
-    made.push(n);
-    return n;
-  };
-  const host = () => ({ appendChild(n) { n.parentNode = this; } });
-  document.body = host();
-
-  showToast('first');
-  showToast('second');
-  check('one toast node, reused', made.length, 1);
-  check('the toast is a status region with the latest text',
-    [made[0].attrs.role, made[0].textContent, made[0].parentNode === document.body], ['status', 'second', true]);
-  runFrames();
-  check('the toast shows, then fades after 4s', made[0].classList.contains('kfc-toast-show'), true);
-  advance(4000);
-  check('the toast faded', made[0].classList.contains('kfc-toast-show'), false);
-  made[0].textContent = '';
+  notices = [];
 
   // The stream's <video>, with the listeners the script puts on it. fire()
   // calls the ones present when the event starts, as a real dispatch does.
@@ -690,11 +664,11 @@ check('recordError never throws', recordThrew, false);
     },
     fire(type) { (this.listeners[type] || []).slice().forEach((fn) => fn()); },
   });
-  const fs = Object.assign(host(), { querySelectorAll: (sel) => (sel === 'video' ? [video] : []) });
+  const fs = { querySelectorAll: (sel) => (sel === 'video' ? [video] : []) };
   document.fullscreenElement = fs;
   // The fake page has no chat, so an enable that gets past the video checks
-  // ends at the "chat panel not found" toast: that is how these tests see it.
-  const enableRan = () => made[0].textContent === UI_TEXT.en.chatNotFound;
+  // ends at the "chat panel not found" notice: that is how these tests see it.
+  const enableRan = () => notices.pop() === UI_TEXT.en.chatNotFound;
   const state = () => [pendingVideoEl === video, videoReloading, enableRan()];
 
   // Fullscreen entered before the player has a source, with auto-open on.
@@ -710,10 +684,8 @@ check('recordError never throws', recordThrew, false);
   check('not a moment before the grace delay ends', state(), [true, true, false]);
   advance(1);
   check('the grace delay ends: the waiting enable runs', state(), [false, false, true]);
-  made[0].textContent = '';
   enableSideChat(fs);
   check('a Chat click right afterwards is not swallowed by a stale wait', enableRan(), true);
-  made[0].textContent = '';
   advance(10000);
   check('and nothing runs a second time', state(), [false, false, false]);
 
@@ -739,7 +711,6 @@ check('recordError never throws', recordThrew, false);
   check('ready the next time round: runs', state(), [false, false, true]);
 
   // A second start while the layout is up would mount it twice.
-  made[0].textContent = '';
   video.readyState = 0;
   enableSideChat(fs);
   video.fire('loadstart');
@@ -756,7 +727,6 @@ check('recordError never throws', recordThrew, false);
   frames = [];
   delete document.fullscreenElement;
   delete document.createElement;
-  document.getElementById = savedGet;
   document.body = null;
 }
 
@@ -899,121 +869,66 @@ check('recordError never throws', recordThrew, false);
   stopIdleTracking();
 }
 
-// ── settings panel: group order and the header's status line (0.31.11) ────
-
+// ── The settings menu ──────────────────────────────────────────────────────
+// The pages are plain lists of rows (createFamilyMenu draws them).
 {
   reset();
-  const savedCreate = document.createElement;
-  const savedText = document.createTextNode;
-  let made = 0;
-  // Just enough of an element for buildSettingsPanel(): children, classes and
-  // a textContent that reads through to the children, as a real one does.
-  const node = (tag) => {
-    made++;
-    const n = {
-      tagName: tag, children: [], attrs: {}, dataset: {}, own: '', classes: new Set(),
-      get className() { return [...this.classes].join(' '); },
-      set className(v) { this.classes = new Set(String(v).split(/\s+/).filter(Boolean)); },
-      get textContent() { return this.own + this.children.map((c) => c.textContent).join(''); },
-      set textContent(v) { this.own = String(v); this.children = []; },
-      setAttribute(name, value) { this.attrs[name] = value; },
-      addEventListener() {},
-      appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
-    };
-    n.classList = {
-      add: (c) => n.classes.add(c),
-      remove: (c) => n.classes.delete(c),
-      toggle: (c, on) => (on ? n.classes.add(c) : n.classes.delete(c)),
-      contains: (c) => n.classes.has(c),
-    };
-    return n;
-  };
-  document.createElement = node;
-  document.createTextNode = (text) => ({ textContent: String(text) });
-  const find = (root, cls) => {
-    if (root.classes && root.classes.has(cls)) return root;
-    for (const c of root.children || []) { const hit = find(c, cls); if (hit) return hit; }
-    return null;
-  };
-
-  const panel = buildSettingsPanel();
-  const groups = panel.children.filter((c) => c.classes.has('kfc-settings-group'));
-  check('panel groups: Chat, Overlay, Stream info, Controls, then Ads',
-    groups.map((g) => g.children[0].textContent), ['Chat', 'Overlay', 'Stream info', 'Controls', 'Ads']);
-  const partChips = find(groups[2], 'kfc-settings-toggles').children;
-  check('Stream info opens with every part it can show or hide, tags and buttons included',
-    [groups[2].children[1].classes.has('kfc-settings-toggles'), partChips.map((c) => c.textContent)],
-    [true, ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']]);
-  const all = (root, test, out = []) => {
-    if (test(root)) out.push(root);
-    (root.children || []).forEach((c) => all(c, test, out));
-    return out;
-  };
-  check('every slider has a name', all(panel, (n) => n.type === 'range').map((n) => n.attrs['aria-label']),
-    ['Overlay opacity', 'Opacity', 'Hide delay']);
-  check('every on/off setting is a switch', all(panel, (n) => n.type === 'checkbox' && n.attrs.role !== 'switch').length, 0);
-  check('the picked chat width is said, not only shown',
-    all(panel, (n) => n.dataset && n.dataset.kfcWidth).map((n) => n.attrs['aria-pressed']),
-    chatWidthPresets().map(([, w]) => String(w === chatWidth)));
-  check('Stream info has no separate switches', find(groups[2], 'kfc-settings-switches'), null);
-  infoParts.infoShowTags = false;
-  check('the Tags chip follows the saved setting',
-    partChips.filter((c) => !infoChoiceOn(c.dataset.kfcChoice)).map((c) => c.textContent), ['Tags']);
-  check('hidden tags count as a change Reset can undo', settingsAtDefaults(), false);
-  infoParts.infoShowTags = true;
-  const resetRow = panel.children[panel.children.length - 1];
-  check('Reset ends the panel', resetRow.classes.has('kfc-settings-reset-row'), true);
-  const resetLabel = () => [resetRow.hidden, resetRow.children[0].textContent, resetRow.children[1].hidden];
-  check('Reset is hidden while every setting is at its default', resetLabel()[0], true);
-  chatWidth = 520;
-  renderResetRow(resetRow);
-  check('a changed setting shows Reset, unarmed', resetLabel(), [false, 'Reset settings', true]);
-  settingsOpen = true;
-  resetArmed = true;
-  renderResetRow(resetRow);
-  check('armed: the confirm label and Cancel', resetLabel(), [false, 'Confirm reset', false]);
-  settingsOpen = false;
-  renderResetRow(resetRow);
-  check('closing the panel disarms Reset', [resetArmed, resetLabel()[1]], [false, 'Reset settings']);
-  chatWidth = DEFAULTS.chatWidth;
-  renderResetRow(resetRow);
-  check('the header mark is the split-screen line glyph, not the Chat icon',
-    find(panel, 'kfc-settings-mark').innerHTML, MARK_SVG);
-  check('the width chips follow the presets',
-    find(panel, 'kfc-settings-buttons').children.map((b) => [b.textContent, Number(b.dataset.kfcWidth)]),
-    [['Compact', 280], ['Default', 340], ['Wide', 520], ['Max', 640]]);
-
-  const sub = find(panel, 'kfc-settings-sub');
-  check('status line: layout in bold, then the width preset',
-    [sub.textContent, sub.children[0].tagName, sub.children[0].textContent],
-    ['Side by side · Default', 'b', 'Side by side']);
-  const status = () => settingsStatusParts().join(' · ');
-  openChatAsOverlay = true;
-  chatWidth = 520;
-  check('closed chat: the layout it opens in', status(), 'Overlay · Wide');
-  active = true;
-  overlayMode = false;
-  check('open chat: the layout it is in', status(), 'Side by side · Wide');
-  overlayMode = true;
-  chatWidth = 455;
-  check('a dragged width between presets reads in px', status(), 'Overlay · 455px');
-  document.documentElement.lang = 'cs';
-  overlayMode = false;
-  chatWidth = 280;
-  check('the status line follows Kick\'s language', status(), 'Vedle videa · Úzký');
-  delete document.documentElement.lang;
-
-  renderSettingsStatus(sub);
-  check('a change rewrites the line', sub.textContent, 'Side by side · Compact');
-  const before = made;
-  renderSettingsStatus(sub);
-  check('no change writes nothing (the divider drag calls it every move)', made, before);
-
-  active = false;
-  overlayMode = false;
-  document.createElement = savedCreate;
-  document.createTextNode = savedText;
+  const labels = (page) => page().rows.filter(Boolean).filter((r) => !r.line).map((r) => r.label);
+  const row = (page, label) => page().rows.filter(Boolean).find((r) => r.label === label);
+  check('the first page: one row per topic', labels(settingsPage),
+    ['Chat', 'Overlay', 'Stream info', 'Controls', 'Mute ads']);
+  check('each says what it is set to', settingsPage().rows.filter((r) => r && r.page).map((r) => r.value),
+    ['Side by side', '55%', 'Top left', '4s']);
+  check('Stream info: every choice on the one page, each under its name',
+    infoPage().rows.filter(Boolean).map((r) => r.head || r.label),
+    ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
+      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Soft', 'Solid', 'Glass', 'None', 'Opacity', 'Shown parts']);
+  check('the parts have a page of their own, tags and buttons included', labels(row(infoPage, 'Shown parts').page),
+    ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']);
+  const partsBefore = row(infoPage, 'Shown parts').value;
+  row(infoPartsPage, 'Tags').flip();
+  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['4/8', '5/8']);
+  check('a switch changes its setting and nothing else',
+    [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPartsPage, 'Tags').on], [true, true, true]);
+  check('which Reset can then undo', labels(settingsPage).pop(), 'Reset settings');
+  const resetRow = row(settingsPage, 'Reset settings');
+  check('and asks before it does', [resetRow.danger, resetRow.confirm, resetRow.cancel], [true, 'Confirm reset', 'Cancel']);
+  resetRow.run();
+  check('Reset puts every default back', settings(), DEFAULTS);
+  const positions = () => infoPage().rows.slice(2, 6);
+  positions()[3].pick();
+  check('a choice marks what is picked',
+    [infoPosition, positions().map((r) => r.checked)], ['bottom-right', [false, false, false, true]]);
+  infoStyle = 'solid';
+  check('a solid backdrop has no opacity to set', labels(infoPage).includes('Opacity'), false);
   reset();
+  check('the width presets, the current one marked',
+    chatPage().rows.filter((r) => r.pick).map((r) => [r.label, r.checked]),
+    [['Compact', false], ['Default', true], ['Wide', false], ['Max', false]]);
+  check('the slider sets any width between', [row(chatPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
+  check('a width between presets picks none, and reads in px',
+    [chatPage().rows.some((r) => r.pick && r.checked), row(chatPage, 'Chat width').value], [false, '455px']);
+  active = true;
+  overlayMode = true;
+  check('open chat: the layout it is in', settingsPage().rows.find((r) => r && r.label === 'Chat').value, 'Overlay');
+  overlayMode = false;
+  document.documentElement.lang = 'cs';
+  check('the menu follows Kick\'s language', settingsPage().rows.find((r) => r && r.page).value, 'Vedle videa');
+  delete document.documentElement.lang;
+  reset();
+}
+
+// ── The new default look of the stream info ────────────────────────────────
+{
+  const old = { ...DEFAULTS };
+  for (const [key] of INFO_PARTS) old[key] = true;
+  const parts = (s) => INFO_PARTS.filter(([key]) => s[key]).map(([, part]) => part).join();
+  check('never touched: the new default', parts(withNewLook(old)), 'name,viewers,title,category');
+  check('other settings stay', withNewLook({ ...old, chatWidth: 520 }).chatWidth, 520);
+  check('one part turned off: kept as chosen',
+    parts(withNewLook({ ...old, infoShowAvatar: false })), 'name,followers,viewers,title,category,tags,actions');
+  check('moved to another corner: kept', parts(withNewLook({ ...old, infoPosition: 'top-right' })), parts(old));
+  check('only once: a saved look is left alone', parts(withNewLook({ ...old, look: LOOK })), parts(old));
 }
 
 // ── Kick's December 2026 redesign: chat bar, stream info card ──────────────
@@ -1134,7 +1049,7 @@ check('recordError never throws', recordThrew, false);
   check('the default overlay needs no reset', settingsAtDefaults(), true);
   const still = [];
   for (const patch of [
-    ...INFO_PARTS.map(([key]) => ({ [key]: false })),
+    ...INFO_PARTS.map(([key, , , on]) => ({ [key]: !on })),
     { infoPosition: 'top-right' }, { infoSize: 'small' }, { infoStyle: 'glass' },
   ]) {
     reset();
@@ -1191,12 +1106,12 @@ check('recordError never throws', recordThrew, false);
 // ── The H key opens and closes the chat ────────────────────────────────────
 
 {
-  const savedById = document.getElementById;
   const savedFs = document.fullscreenElement;
   const field = (sel) => ({ isContentEditable: false, closest: (s) => (s === TYPING_SEL && sel ? {} : null) });
   const plain = field(false);
-  let btn = { disabled: false };
-  document.getElementById = (id) => (id === BTN_ID ? btn : null);
+  const btn = { disabled: false };
+  controls = { chat: { button: btn } };
+  controlsHost = {};
   document.fullscreenElement = null; // toggleSideChat() stops there; preventDefault tells
   document.activeElement = plain;
   const press = (over = {}) => {
@@ -1221,11 +1136,12 @@ check('recordError never throws', recordThrew, false);
   document.activeElement = field(true);
   check('not while a field has the focus', press(), false);
   document.activeElement = plain;
-  btn = { disabled: true };
+  btn.disabled = true;
   check('not while the player reloads', press(), false);
-  btn = null;
+  btn.disabled = false;
+  controlsHost = null;
   check('not outside fullscreen', press(), false);
-  document.getElementById = savedById;
+  controls = null;
   document.fullscreenElement = savedFs;
   delete document.activeElement;
 }
@@ -1363,16 +1279,6 @@ check('recordError never throws', recordThrew, false);
   check('none starts bare', selectors.filter((line) => line.startsWith(':has(')), []);
   check('none runs over the whole chat slot',
     selectors.filter((line) => /\.kfc-chat-slot[^ ]* :has\(/.test(line)), []);
-}
-
-// ── Rank label in the info overlay (after 0.35.3) ─────────────────────────
-// The two-line rule is for the title. On Kick's "#8 Top gifted" label, a 20px
-// pill in the name row, a second line is cut in half.
-{
-  const lines = readFile('kick-fullscreen-chat.user.js').split('\n').map((line) => line.trim());
-  const wraps = lines.filter((line) => /^#\$\{INFO_ID\} \[class\*="(truncate|line-clamp)"\]/.test(line));
-  check('the two-line rule skips the name row and the tags',
-    [wraps.length, wraps.every((line) => line.includes(':not(:is(.kfc-info-name, .kfc-info-tag) *)'))], [2, true]);
 }
 
 // ── Kick's viewer chip and the info overlay (0.35.3) ──────────────────────

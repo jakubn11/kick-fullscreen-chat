@@ -4,6 +4,18 @@ The long form of [AGENTS.md](../AGENTS.md): why each piece is the way it is, wha
 
 When something new is learned (a verification, a root cause, an upstream change), record it here and in `CHANGELOG.md`. Add to AGENTS.md only if it creates a new rule.
 
+## The new look (new in 0.36.0)
+
+What the sections below say about the control cluster (`#kfc-toggle-wrap`, `ensureButton()`, `wireControlButton()`), the settings panel (`createSettings…()`, `.kfc-settings-…`), the toast and the `…_SVG` constants describes the code before this change. What replaced it:
+
+- **Buttons.** `buildControls()` makes them once; `mountControls(fsEl)` / `removeControls()` run on entering and leaving fullscreen. `createFamilyBar()` finds Kick's gear, puts our slot before it and re-places it whenever Kick rebuilds the bar. Without a bar for `FAMILY_BAR_WAIT_MS` while the pointer is moving, the group floats in the player's corner. The slot is shared: kick-quality-saver's button joins the same group, sorted by `order`. Nothing of either script depends on the other's ids any more.
+- **Fading.** The buttons go when Kick unmounts its bar, so `setIdle()` handles only the stream info, the overlay chat and Kick's own controls. An open menu holds the fade off (`onToggle` restarts the delay).
+- **Settings.** Pages are functions returning rows (`settingsPage`, `chatPage`, `overlayPage`, `infoPage`, `infoPartsPage`, `controlsPage`), re-read on every refresh, so a change from another tab shows at once. The refocus guard is checked in the button's action; the menu itself has the shared code's guard.
+- **Notices.** `showNotice(text, action, onAction)`. After a chat crash the action opens the side chat again.
+- **Stream info.** Still a clone of Kick's card. `layoutInfoLines()` orders it as two lines and `applyInfoOverlayPrefs()` puts the choices on the wrapper as classes. The first load with the new look turns the picture, followers, tags and Kick's buttons off once, but only when the stream info was never customised (`withNewLook()`, `LOOK` in the saved settings).
+- **Overlay chat.** The slot's background is a gradient from its edge. Kick's cards, pop-ups and message box keep a solid fill, as described under *Layout Notes*.
+- **Checked live 2026-12-22** in Chrome with emulated fullscreen: every page, the width presets, docking left, the stream info's places and backdrops, reset, overlay chat, leaving, and all five scripts together. Not checked: Safari, real fullscreen.
+
 ## Implementation Map
 
 `kick-fullscreen-chat.user.js` is organized into these areas:
