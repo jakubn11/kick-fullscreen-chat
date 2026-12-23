@@ -4,6 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.36.1** — Buttons work in Safari
+
+- **Fixed:** in Safari, a click on the buttons in Kick's control bar could do nothing, so the settings menu didn't open.
+
 **0.36.0** — The new look
 
 - **Changed:** the **Chat**, layout, stream info and settings buttons moved into Kick's own control bar, beside Kick's gear, and come and go with it. A button that is on has a green icon.
