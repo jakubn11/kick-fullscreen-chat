@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **The stream info no longer cuts the title off after a few words.** Kick stopped giving the title a width of its own, so it became as narrow as the line under it: with only a short name there, "kulichy v prodeji..." was all that fit.
+- **Kick's LIVE label no longer shows behind the picture or the title.** On channels where Kick doesn't give a viewer count, its label in the corner says "LIVE" instead. It now fades out while the stream info is up, as the count does.
+
 ## [0.37.0] - 2026-12-24
 
 ### Changed

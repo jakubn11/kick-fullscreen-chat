@@ -2112,13 +2112,16 @@
   const VIDEO_EL_ATTR = 'data-kfc-video-el';
   const VIDEO_OVERLAY_ATTR = 'data-kfc-video-overlay';
   const VIDEO_STRIP_ATTR = 'data-kfc-video-strip';
-  // On the element that holds the info overlay; "count" while the overlay is up
-  // with a viewer count of its own (see syncInfoHost).
+  // On the element that holds the info overlay; "count" while Kick's corner chip
+  // has to give way to it (see syncInfoHost).
   const INFO_HOST_ATTR = 'data-kfc-info-host';
   // The parts of Kick's chat that "Messages only" hides (see chatExtras).
   const CHAT_EXTRA_ATTR = 'data-kfc-chat-extra';
   // Kick's viewer-count chip, and the overlay's copy of it.
   const VIEWER_CHIP_SEL = '[data-testid="viewer-count"]';
+  // The chip in the player's corner. On a channel whose count Kick doesn't
+  // give, the same box says "LIVE" and has no test id.
+  const CORNER_CHIP_SEL = `:is(${VIEWER_CHIP_SEL}, [data-nosnippet].z-controls, [class*="next:top-4"][class*="next:left-4"])`;
   const CHAT_WIDTH = '340px';
   // Bounds for the draggable chat-width divider (px). Min keeps chat usable;
   // max is also capped to 60vw at drag time so chat never dominates.
@@ -4805,14 +4808,14 @@
       /* Kick's player shows its own viewer-count chip in this corner (1rem in,
          30px tall) and keeps it up when its controls fade. The line carries the
          same count, so the chip fades out while the line is up and back in when
-         it goes. Opacity only: the chip is Kick's node. syncInfoHost() says
+         it goes. So does the "LIVE" Kick puts there when it has no count. Opacity only: the chip is Kick's node. syncInfoHost() says
          when, on an attribute: a :has() on the fullscreen element made Chrome
          restyle or lay out the page on every change in it, chat messages
          included. */
-      [${INFO_HOST_ATTR}] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
+      [${INFO_HOST_ATTR}] > :not(#${INFO_ID}) ${CORNER_CHIP_SEL} {
         transition: opacity .2s ease;
       }
-      [${INFO_HOST_ATTR}="count"] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
+      [${INFO_HOST_ATTR}="count"] > :not(#${INFO_ID}) ${CORNER_CHIP_SEL} {
         opacity: 0 !important;
       }
       #${INFO_ID}.kfc-info-right {
@@ -4945,6 +4948,12 @@
         padding: 0 !important;
         max-width: 100% !important;
         background: none !important;
+      }
+      /* Kick gives the title no width of its own (w-0 min-w-full), so the text
+         was as narrow as the line under it: a short name cut the title short. */
+      #${INFO_ID} .kfc-info-lines > * {
+        width: auto !important;
+        min-width: 0 !important;
       }
       #${INFO_ID} .kfc-info-title,
       #${INFO_ID} .kfc-info-title * {
@@ -7596,7 +7605,8 @@
 
   // Kick's player shows its own viewer-count chip where the overlay sits by
   // default. The chip gives way while the overlay shows a count, and the
-  // overlay starts below it when it has none. In script rather than :has(),
+  // overlay starts below it when it has none. A chip that only says "LIVE"
+  // gives way to an overlay in its corner. In script rather than :has(),
   // which cost a page-wide restyle per change (see the CSS). Writes only what
   // changed: it runs on every frame the page changes.
   const syncInfoHost = () => {
@@ -7604,10 +7614,13 @@
     if (!host) return;
     const without = (name) => !infoOverlay.classList.contains(name);
     const hasCount = without('kfc-info-no-viewers') && !!infoOverlay.querySelector(VIEWER_CHIP_SEL);
-    const state = hasCount && without('kfc-hidden') && without('kfc-idle') ? 'count' : '';
+    const chips = Array.from(host.querySelectorAll(CORNER_CHIP_SEL)).filter((el) => !infoOverlay.contains(el));
+    const chipCounts = chips.some((el) => el.matches(VIEWER_CHIP_SEL));
+    const inCorner = without('kfc-info-right') && without('kfc-info-bottom') && without('kfc-info-empty');
+    const gives = hasCount || (chips.length > 0 && !chipCounts && inCorner);
+    const state = gives && without('kfc-hidden') && without('kfc-idle') ? 'count' : '';
     if (host.getAttribute(INFO_HOST_ATTR) !== state) host.setAttribute(INFO_HOST_ATTR, state);
-    const belowChip = !hasCount &&
-      Array.from(host.querySelectorAll(VIEWER_CHIP_SEL)).some((el) => !infoOverlay.contains(el));
+    const belowChip = !hasCount && chipCounts;
     if (infoOverlay.classList.contains('kfc-info-below-chip') !== belowChip) {
       infoOverlay.classList.toggle('kfc-info-below-chip', belowChip);
     }
