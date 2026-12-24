@@ -4,6 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.37.0** — Pick the layout from pictures
+
+- **Changed:** two buttons in fullscreen instead of four: **Chat** and **Layout**. Layout shows where the chat can go as four pictures: left, right, overlay and no chat. The chat moves as soon as you click one.
+- **Changed:** the stream info and mute ads are switches on the same page. Everything else is under **More settings**.
+
 **0.36.3** — The settings menu opens in its place
 
 - **Fixed:** the buttons no longer jump to the corner of the player when the pointer leaves it.
@@ -30,9 +35,9 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/bl
 
 - **Chat button** in the fullscreen player's own control bar, beside Kick's gear — docks chat on the right (340px wide by default), or on the left via a setting
 - **Resizable chat** — drag the divider to set the width (260–640px, at most 60% of the screen); drag past the minimum and release to close chat in one gesture; on Kick's older chat layout, channel points, Kicks and drops fold behind a **Show more** button (Kick's redesigned chat already keeps that row short)
-- **Overlay mode** — switch between side-by-side and chat floating over the full-width video on a gradient
+- **Overlay mode** — the chat floats over the full-width video on a gradient
 - **Stream info** — the title, channel, category and viewers as two lines of text in the corner you choose, fading with Kick's own controls. Add the picture, followers, tags or Kick's follow / subscribe / gift / share / report buttons if you like; Kick's buttons work right there in fullscreen, and the profile / category links take you to the page
-- **Fullscreen settings** — a menu with a page each for the chat (width presets, dock side, open as overlay, open with fullscreen, messages only), the overlay, the stream info (each part on or off, its corner, size and backdrop) and the controls (auto-hide, hide delay), plus mute ads and reset to defaults
+- **Layout menu** — four pictures for where the chat goes (left, right, overlay, no chat), switches for the stream info and mute ads, and **More settings**: the chat (width presets, open with fullscreen, messages only), the overlay, the stream info (each part on or off, its corner, size and backdrop), the controls (auto-hide, hide delay) and reset to defaults
 - **Messages only** — optional: the docked chat shows just the messages, with no header, leaderboard, pinned message, message box, or Reply button and highlight on hover; the **Chat** button closes it
 - **Mute ads** — optional: the player goes silent while Kick plays an ad and the sound comes back after it (ads are part of the stream, so they can't be skipped)
 - **Auto-fade** — the controls hide after 2–8s of mouse inactivity (default 4s) and come back as soon as you move the mouse
@@ -53,10 +58,8 @@ Open any Kick channel and enter fullscreen with the player's fullscreen icon. Th
 | Press **H** | Opens and closes the chat (not while you type) |
 | Drag the divider | Resizes chat; the width is remembered |
 | Double-click the divider | Resets chat width to 340px |
-| Layout button (while chat is open) | Switches between side-by-side and overlay |
-| Stream info button | Hides or shows the stream info |
+| Click **Layout** | Opens the menu: where the chat goes, the stream info, mute ads and **More settings** |
 | Kick's buttons in the stream info | Work as on Kick's page, without leaving fullscreen |
-| Settings button | Opens the settings menu |
 | "Replying to …" line of a message in the side chat | Opens Kick's thread panel over the video, beside the chat |
 | Kick's **Hide chat** | Closes the side chat and restores the fullscreen video |
 | **Chat** with **Messages only** on | Closes the side chat (Kick's header with **Hide chat** is hidden) |

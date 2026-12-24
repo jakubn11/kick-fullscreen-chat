@@ -113,13 +113,13 @@ The full rules, pre-commit checks and list of existing measures are in the notes
 
 The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and checked by `test/family-style.js`. Where it and this file disagree, DESIGN.md wins. Values and reference implementations are in the notes (*UI Design System*).
 
-- **The four buttons are DESIGN.md's bar buttons** in Kick's control bar: `createFamilyBar({ side: 'right' })` with `order` 20 stream info, 30 layout, 40 chat, 50 settings (kick-quality-saver is 10). Kick rebuilds its bar whenever it fades in, and the shared code puts them back; never cache the bar. Disabled = `button.disabled`; on = green icon.
-- **Settings are the family menu** (`createFamilyMenu()`): `settingsPage` → Chat · Overlay · Stream info (→ its parts) · Controls, then **Mute ads** and **Reset settings** (only when something differs). A logic test holds the order. **Check a new page at 720p.**
+- **The two buttons are DESIGN.md's bar buttons** in Kick's control bar: `createFamilyBar({ side: 'right' })` with `order` 40 chat, 50 **Layout** (kick-quality-saver is 10). Kick rebuilds its bar whenever it fades in, and the shared code puts them back; never cache the bar. Disabled = `button.disabled`; on = green icon.
+- **Settings are the family menu** (`createFamilyMenu()`): `layoutPage` (the four pictures, then the **Stream info** and **Mute ads** switches) → **More settings**, `settingsPage` → Chat · Overlay · Stream info (→ its parts) · Controls, then **Reset settings** (only when something differs). `setLayout()` is what a picture does: it sets `chatSide` and `openChatAsOverlay` and opens the chat; **No chat** changes neither, so the **Chat** button brings back the last layout. Docking on the left in overlay mode is a switch on the Overlay page. A logic test holds the order. **Check a new page at 720p.**
 - The code between `── Family: …` and `── End of family` is identical in all five scripts: change it everywhere at once. `test/family-style.js` compares the copies.
 - Never hand words to `append()` / `replaceChildren()` and the like: use `familyNode()`, `familyAppend()` or a text node. Another script or extension may have wrapped them, and one in Safari throws on a string, which left every menu empty.
 - Divider: 2px neutral, green on hover/drag. Notices are the family notice (`showNotice()`), with an action only after a chat crash.
 - The stream info is text on a gradient, no box and no green (`layoutInfoLines()` puts name, category and viewers on one line); the overlay chat's slot is a gradient too. The other backdrops are options.
-- **No new self-painted tooltips, menus or popovers.** Own UI is limited to the four bar buttons, one menu, the chat slot, the divider, one notice, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
+- **No new self-painted tooltips, menus or popovers.** Own UI is limited to the two bar buttons, one menu, the chat slot, the divider, one notice, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
 
 ## Code Style
 

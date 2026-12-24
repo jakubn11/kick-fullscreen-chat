@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.36.3
+// @version      0.37.0
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.36.3';
+  const VERSION = '0.37.0';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings menu, the
@@ -55,11 +55,8 @@
       close: 'Close',
       closeSettings: 'Close fullscreen chat settings',
       openSettings: 'Open fullscreen chat settings',
-      toSide: 'Switch to side-by-side chat',
-      toOverlay: 'Switch to overlay chat',
       showInfo: 'Show stream info',
       shownParts: 'Shown parts',
-      hideInfo: 'Hide stream info',
       overlayOpacity: 'Overlay opacity',
       backdrop: 'Backdrop',
       hideDelay: 'Hide delay',
@@ -69,11 +66,14 @@
       wide: 'Wide',
       max: 'Max',
       groupChat: 'Chat',
+      layout: 'Layout',
+      atLeft: 'Left',
+      atRight: 'Right',
+      noChat: 'No chat',
+      moreSettings: 'More settings',
       dockLeft: 'Dock chat on left',
-      openAsOverlay: 'Open chat as overlay',
       openOnFullscreen: 'Open chat on fullscreen',
       messagesOnly: 'Messages only',
-      sideBySide: 'Side by side',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Auto-hide overlay chat',
       groupInfo: 'Stream info',
@@ -127,11 +127,8 @@
       close: 'إغلاق',
       closeSettings: 'إغلاق إعدادات الدردشة بملء الشاشة',
       openSettings: 'فتح إعدادات الدردشة بملء الشاشة',
-      toSide: 'التبديل إلى الدردشة الجانبية',
-      toOverlay: 'التبديل إلى الدردشة فوق الفيديو',
       showInfo: 'إظهار معلومات البث',
       shownParts: 'الأجزاء الظاهرة',
-      hideInfo: 'إخفاء معلومات البث',
       overlayOpacity: 'عتامة الطبقة',
       backdrop: 'الخلفية',
       hideDelay: 'مهلة الإخفاء',
@@ -141,11 +138,14 @@
       wide: 'عريض',
       max: 'أقصى',
       groupChat: 'الدردشة',
+      layout: 'التخطيط',
+      atLeft: 'يسار',
+      atRight: 'يمين',
+      noChat: 'دون دردشة',
+      moreSettings: 'إعدادات أخرى',
       dockLeft: 'تثبيت الدردشة على اليسار',
-      openAsOverlay: 'فتح الدردشات كطبقة',
       openOnFullscreen: 'فتح الدردشة عند ملء الشاشة',
       messagesOnly: 'الرسائل فقط',
-      sideBySide: 'جنبًا إلى جنب',
       groupOverlay: 'الطبقة',
       autoHideOverlay: 'إخفاء دردشة الطبقة تلقائيًا',
       groupInfo: 'معلومات البث',
@@ -199,11 +199,8 @@
       close: 'Затвори',
       closeSettings: 'Затвори настройките на чата на цял екран',
       openSettings: 'Отвори настройките на чата на цял екран',
-      toSide: 'Превключи към чат отстрани',
-      toOverlay: 'Превключи към чат върху видеото',
       showInfo: 'Покажи информацията за стрийма',
       shownParts: 'Показани части',
-      hideInfo: 'Скрий информацията за стрийма',
       overlayOpacity: 'Плътност на слоя',
       backdrop: 'Фон',
       hideDelay: 'Забавяне на скриването',
@@ -213,11 +210,14 @@
       wide: 'Широк',
       max: 'Макс.',
       groupChat: 'Чат',
+      layout: 'Подредба',
+      atLeft: 'Вляво',
+      atRight: 'Вдясно',
+      noChat: 'Без чат',
+      moreSettings: 'Още настройки',
       dockLeft: 'Чат отляво',
-      openAsOverlay: 'Отваряй чата върху видеото',
       openOnFullscreen: 'Отваряй чата на цял екран',
       messagesOnly: 'Само съобщения',
-      sideBySide: 'Отстрани',
       groupOverlay: 'Слой',
       autoHideOverlay: 'Автоскриване на чата',
       groupInfo: 'Информация за стрийма',
@@ -271,11 +271,8 @@
       close: 'Zavřít',
       closeSettings: 'Zavřít nastavení chatu na celé obrazovce',
       openSettings: 'Otevřít nastavení chatu na celé obrazovce',
-      toSide: 'Přepnout na chat vedle videa',
-      toOverlay: 'Přepnout na chat přes video',
       showInfo: 'Zobrazit info o streamu',
       shownParts: 'Zobrazené části',
-      hideInfo: 'Skrýt info o streamu',
       overlayOpacity: 'Krytí překryvu',
       backdrop: 'Pozadí',
       hideDelay: 'Prodleva skrytí',
@@ -285,11 +282,14 @@
       wide: 'Široký',
       max: 'Max.',
       groupChat: 'Chat',
+      layout: 'Rozložení',
+      atLeft: 'Vlevo',
+      atRight: 'Vpravo',
+      noChat: 'Bez chatu',
+      moreSettings: 'Další nastavení',
       dockLeft: 'Chat vlevo',
-      openAsOverlay: 'Otevírat chat přes video',
       openOnFullscreen: 'Otevřít chat na celé obrazovce',
       messagesOnly: 'Jen zprávy',
-      sideBySide: 'Vedle videa',
       groupOverlay: 'Překryv',
       autoHideOverlay: 'Automaticky skrývat chat',
       groupInfo: 'Info o streamu',
@@ -343,11 +343,8 @@
       close: 'Luk',
       closeSettings: 'Luk indstillinger for fuldskærmschat',
       openSettings: 'Åbn indstillinger for fuldskærmschat',
-      toSide: 'Skift til chat ved siden af',
-      toOverlay: 'Skift til chat over videoen',
       showInfo: 'Vis streaminfo',
       shownParts: 'Viste dele',
-      hideInfo: 'Skjul streaminfo',
       overlayOpacity: 'Overlejringens dækkraft',
       backdrop: 'Baggrund',
       hideDelay: 'Skjul efter',
@@ -357,11 +354,14 @@
       wide: 'Bred',
       max: 'Maks.',
       groupChat: 'Chat',
+      layout: 'Layout',
+      atLeft: 'Venstre',
+      atRight: 'Højre',
+      noChat: 'Ingen chat',
+      moreSettings: 'Flere indstillinger',
       dockLeft: 'Chat til venstre',
-      openAsOverlay: 'Åbn chats som overlejring',
       openOnFullscreen: 'Åbn chat i fuld skærm',
       messagesOnly: 'Kun beskeder',
-      sideBySide: 'Ved siden af',
       groupOverlay: 'Overlejring',
       autoHideOverlay: 'Skjul chatten automatisk',
       groupInfo: 'Streaminfo',
@@ -415,11 +415,8 @@
       close: 'Schließen',
       closeSettings: 'Vollbild-Chat-Einstellungen schließen',
       openSettings: 'Vollbild-Chat-Einstellungen öffnen',
-      toSide: 'Zum Chat neben dem Video wechseln',
-      toOverlay: 'Zum Chat über dem Video wechseln',
       showInfo: 'Stream-Infos zeigen',
       shownParts: 'Angezeigte Teile',
-      hideInfo: 'Stream-Infos ausblenden',
       overlayOpacity: 'Overlay-Deckkraft',
       backdrop: 'Hintergrund',
       hideDelay: 'Ausblenden nach',
@@ -429,11 +426,14 @@
       wide: 'Breit',
       max: 'Max.',
       groupChat: 'Chat',
+      layout: 'Layout',
+      atLeft: 'Links',
+      atRight: 'Rechts',
+      noChat: 'Kein Chat',
+      moreSettings: 'Weitere Einstellungen',
       dockLeft: 'Chat links andocken',
-      openAsOverlay: 'Chats als Overlay öffnen',
       openOnFullscreen: 'Chat im Vollbild öffnen',
       messagesOnly: 'Nur Nachrichten',
-      sideBySide: 'Neben dem Video',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Chat automatisch ausblenden',
       groupInfo: 'Stream-Infos',
@@ -487,11 +487,8 @@
       close: 'Κλείσιμο',
       closeSettings: 'Κλείσιμο ρυθμίσεων συνομιλίας πλήρους οθόνης',
       openSettings: 'Άνοιγμα ρυθμίσεων συνομιλίας πλήρους οθόνης',
-      toSide: 'Συνομιλία δίπλα στο βίντεο',
-      toOverlay: 'Συνομιλία πάνω στο βίντεο',
       showInfo: 'Εμφάνιση πληροφοριών ροής',
       shownParts: 'Στοιχεία που φαίνονται',
-      hideInfo: 'Απόκρυψη πληροφοριών ροής',
       overlayOpacity: 'Αδιαφάνεια επικάλυψης',
       backdrop: 'Φόντο',
       hideDelay: 'Καθυστέρηση απόκρυψης',
@@ -501,11 +498,14 @@
       wide: 'Φαρδύ',
       max: 'Μέγ.',
       groupChat: 'Συνομιλία',
+      layout: 'Διάταξη',
+      atLeft: 'Αριστερά',
+      atRight: 'Δεξιά',
+      noChat: 'Χωρίς chat',
+      moreSettings: 'Περισσότερες ρυθμίσεις',
       dockLeft: 'Συνομιλία αριστερά',
-      openAsOverlay: 'Συνομιλίες ως επικάλυψη',
       openOnFullscreen: 'Συνομιλία σε πλήρη οθόνη',
       messagesOnly: 'Μόνο μηνύματα',
-      sideBySide: 'Δίπλα στο βίντεο',
       groupOverlay: 'Επικάλυψη',
       autoHideOverlay: 'Αυτόματη απόκρυψη συνομιλίας',
       groupInfo: 'Πληροφορίες ροής',
@@ -559,11 +559,8 @@
       close: 'Cerrar',
       closeSettings: 'Cerrar ajustes del chat en pantalla completa',
       openSettings: 'Abrir ajustes del chat en pantalla completa',
-      toSide: 'Cambiar a chat al lado',
-      toOverlay: 'Cambiar a chat sobre el vídeo',
       showInfo: 'Mostrar info del directo',
       shownParts: 'Partes visibles',
-      hideInfo: 'Ocultar info del directo',
       overlayOpacity: 'Opacidad de la capa',
       backdrop: 'Fondo',
       hideDelay: 'Retraso al ocultar',
@@ -573,11 +570,14 @@
       wide: 'Ancho',
       max: 'Máx.',
       groupChat: 'Chat',
+      layout: 'Diseño',
+      atLeft: 'Izquierda',
+      atRight: 'Derecha',
+      noChat: 'Sin chat',
+      moreSettings: 'Más ajustes',
       dockLeft: 'Chat a la izquierda',
-      openAsOverlay: 'Abrir chats como capa',
       openOnFullscreen: 'Abrir chat en pantalla completa',
       messagesOnly: 'Solo mensajes',
-      sideBySide: 'Al lado',
       groupOverlay: 'Capa',
       autoHideOverlay: 'Ocultar el chat en capa',
       groupInfo: 'Info del directo',
@@ -631,11 +631,8 @@
       close: 'Sulje',
       closeSettings: 'Sulje koko näytön chatin asetukset',
       openSettings: 'Avaa koko näytön chatin asetukset',
-      toSide: 'Vaihda chattiin videon vieressä',
-      toOverlay: 'Vaihda chattiin videon päällä',
       showInfo: 'Näytä striimin tiedot',
       shownParts: 'Näytettävät osat',
-      hideInfo: 'Piilota striimin tiedot',
       overlayOpacity: 'Peittokuvan peittävyys',
       backdrop: 'Tausta',
       hideDelay: 'Piilotusviive',
@@ -645,11 +642,14 @@
       wide: 'Leveä',
       max: 'Maks.',
       groupChat: 'Chat',
+      layout: 'Asettelu',
+      atLeft: 'Vasen',
+      atRight: 'Oikea',
+      noChat: 'Ei chattia',
+      moreSettings: 'Lisää asetuksia',
       dockLeft: 'Chat vasemmalla',
-      openAsOverlay: 'Avaa chatit videon päälle',
       openOnFullscreen: 'Avaa chat koko näytössä',
       messagesOnly: 'Vain viestit',
-      sideBySide: 'Videon vieressä',
       groupOverlay: 'Peittokuva',
       autoHideOverlay: 'Piilota videon päällä oleva chat',
       groupInfo: 'Striimin tiedot',
@@ -703,11 +703,8 @@
       close: 'Fermer',
       closeSettings: 'Fermer les réglages du chat plein écran',
       openSettings: 'Ouvrir les réglages du chat plein écran',
-      toSide: 'Passer au chat à côté',
-      toOverlay: 'Passer au chat sur la vidéo',
       showInfo: 'Afficher les infos du stream',
       shownParts: 'Éléments affichés',
-      hideInfo: 'Masquer les infos du stream',
       overlayOpacity: 'Opacité de la superposition',
       backdrop: 'Fond',
       hideDelay: 'Délai de masquage',
@@ -717,11 +714,14 @@
       wide: 'Large',
       max: 'Max',
       groupChat: 'Chat',
+      layout: 'Disposition',
+      atLeft: 'Gauche',
+      atRight: 'Droite',
+      noChat: 'Sans chat',
+      moreSettings: 'Plus de réglages',
       dockLeft: 'Chat à gauche',
-      openAsOverlay: 'Ouvrir les chats en superposition',
       openOnFullscreen: 'Ouvrir le chat en plein écran',
       messagesOnly: 'Messages seuls',
-      sideBySide: 'À côté',
       groupOverlay: 'Superposition',
       autoHideOverlay: 'Masquer le chat superposé',
       groupInfo: 'Infos du stream',
@@ -775,11 +775,8 @@
       close: 'Bezárás',
       closeSettings: 'Teljes képernyős chat beállításainak bezárása',
       openSettings: 'Teljes képernyős chat beállításainak megnyitása',
-      toSide: 'Váltás a videó melletti chatre',
-      toOverlay: 'Váltás a videó feletti chatre',
       showInfo: 'Streaminfó megjelenítése',
       shownParts: 'Megjelenített részek',
-      hideInfo: 'Streaminfó elrejtése',
       overlayOpacity: 'Fedőréteg fedettsége',
       backdrop: 'Háttér',
       hideDelay: 'Elrejtés késleltetése',
@@ -789,11 +786,14 @@
       wide: 'Széles',
       max: 'Max.',
       groupChat: 'Chat',
+      layout: 'Elrendezés',
+      atLeft: 'Balra',
+      atRight: 'Jobbra',
+      noChat: 'Nincs chat',
+      moreSettings: 'További beállítások',
       dockLeft: 'Chat balra',
-      openAsOverlay: 'Chatek fedőrétegként',
       openOnFullscreen: 'Chat teljes képernyőn',
       messagesOnly: 'Csak üzenetek',
-      sideBySide: 'Videó mellett',
       groupOverlay: 'Fedőréteg',
       autoHideOverlay: 'Fedő chat automatikus elrejtése',
       groupInfo: 'Streaminfó',
@@ -847,11 +847,8 @@
       close: 'Tutup',
       closeSettings: 'Tutup pengaturan chat layar penuh',
       openSettings: 'Buka pengaturan chat layar penuh',
-      toSide: 'Beralih ke chat di samping',
-      toOverlay: 'Beralih ke chat di atas video',
       showInfo: 'Tampilkan info stream',
       shownParts: 'Bagian yang tampil',
-      hideInfo: 'Sembunyikan info stream',
       overlayOpacity: 'Opasitas overlay',
       backdrop: 'Latar',
       hideDelay: 'Jeda sembunyi',
@@ -861,11 +858,14 @@
       wide: 'Lebar',
       max: 'Maks',
       groupChat: 'Chat',
+      layout: 'Tata letak',
+      atLeft: 'Kiri',
+      atRight: 'Kanan',
+      noChat: 'Tanpa chat',
+      moreSettings: 'Pengaturan lain',
       dockLeft: 'Chat di kiri',
-      openAsOverlay: 'Buka chat sebagai overlay',
       openOnFullscreen: 'Buka chat saat layar penuh',
       messagesOnly: 'Hanya pesan',
-      sideBySide: 'Di samping',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Sembunyikan chat otomatis',
       groupInfo: 'Info stream',
@@ -919,11 +919,8 @@
       close: 'Chiudi',
       closeSettings: 'Chiudi impostazioni della chat a schermo intero',
       openSettings: 'Apri impostazioni della chat a schermo intero',
-      toSide: 'Passa alla chat affiancata',
-      toOverlay: 'Passa alla chat sopra il video',
       showInfo: 'Mostra info della live',
       shownParts: 'Parti visibili',
-      hideInfo: 'Nascondi info della live',
       overlayOpacity: 'Opacità sovrapposizione',
       backdrop: 'Sfondo',
       hideDelay: 'Ritardo di scomparsa',
@@ -933,11 +930,14 @@
       wide: 'Larga',
       max: 'Max',
       groupChat: 'Chat',
+      layout: 'Layout',
+      atLeft: 'Sinistra',
+      atRight: 'Destra',
+      noChat: 'Senza chat',
+      moreSettings: 'Altre impostazioni',
       dockLeft: 'Chat a sinistra',
-      openAsOverlay: 'Apri le chat in sovrimpressione',
       openOnFullscreen: 'Apri la chat a schermo intero',
       messagesOnly: 'Solo messaggi',
-      sideBySide: 'Affiancata',
       groupOverlay: 'Sovrapposizione',
       autoHideOverlay: 'Chat a scomparsa',
       groupInfo: 'Info della live',
@@ -991,11 +991,8 @@
       close: '閉じる',
       closeSettings: '全画面チャットの設定を閉じる',
       openSettings: '全画面チャットの設定を開く',
-      toSide: '横並びチャットに切り替え',
-      toOverlay: 'オーバーレイチャットに切り替え',
       showInfo: '配信情報を表示',
       shownParts: '表示する項目',
-      hideInfo: '配信情報を隠す',
       overlayOpacity: 'オーバーレイの不透明度',
       backdrop: '背景',
       hideDelay: '非表示までの時間',
@@ -1005,11 +1002,14 @@
       wide: '広い',
       max: '最大',
       groupChat: 'チャット',
+      layout: 'レイアウト',
+      atLeft: '左',
+      atRight: '右',
+      noChat: 'チャットなし',
+      moreSettings: 'その他の設定',
       dockLeft: 'チャットを左に配置',
-      openAsOverlay: 'チャットをオーバーレイで開く',
       openOnFullscreen: '全画面でチャットを開く',
       messagesOnly: 'メッセージのみ',
-      sideBySide: '横並び',
       groupOverlay: 'オーバーレイ',
       autoHideOverlay: 'オーバーレイチャットを自動で隠す',
       groupInfo: '配信情報',
@@ -1063,11 +1063,8 @@
       close: '닫기',
       closeSettings: '전체 화면 채팅 설정 닫기',
       openSettings: '전체 화면 채팅 설정 열기',
-      toSide: '옆 채팅으로 전환',
-      toOverlay: '오버레이 채팅으로 전환',
       showInfo: '방송 정보 보기',
       shownParts: '표시할 항목',
-      hideInfo: '방송 정보 숨기기',
       overlayOpacity: '오버레이 불투명도',
       backdrop: '배경',
       hideDelay: '숨김 지연',
@@ -1077,11 +1074,14 @@
       wide: '넓게',
       max: '최대',
       groupChat: '채팅',
+      layout: '레이아웃',
+      atLeft: '왼쪽',
+      atRight: '오른쪽',
+      noChat: '채팅 없음',
+      moreSettings: '설정 더 보기',
       dockLeft: '채팅을 왼쪽에',
-      openAsOverlay: '채팅을 오버레이로 열기',
       openOnFullscreen: '전체 화면에서 채팅 열기',
       messagesOnly: '메시지만',
-      sideBySide: '나란히',
       groupOverlay: '오버레이',
       autoHideOverlay: '오버레이 채팅 자동 숨김',
       groupInfo: '방송 정보',
@@ -1135,11 +1135,8 @@
       close: 'Sluiten',
       closeSettings: 'Instellingen volledig-schermchat sluiten',
       openSettings: 'Instellingen volledig-schermchat openen',
-      toSide: 'Naar chat naast de video',
-      toOverlay: 'Naar chat over de video',
       showInfo: 'Streaminfo tonen',
       shownParts: 'Getoonde onderdelen',
-      hideInfo: 'Streaminfo verbergen',
       overlayOpacity: 'Dekking overlay',
       backdrop: 'Achtergrond',
       hideDelay: 'Verbergen na',
@@ -1149,11 +1146,14 @@
       wide: 'Breed',
       max: 'Max.',
       groupChat: 'Chat',
+      layout: 'Indeling',
+      atLeft: 'Links',
+      atRight: 'Rechts',
+      noChat: 'Geen chat',
+      moreSettings: 'Meer instellingen',
       dockLeft: 'Chat links',
-      openAsOverlay: 'Chats openen als overlay',
       openOnFullscreen: 'Chat openen in volledig scherm',
       messagesOnly: 'Alleen berichten',
-      sideBySide: 'Naast de video',
       groupOverlay: 'Overlay',
       autoHideOverlay: 'Chat automatisch verbergen',
       groupInfo: 'Streaminfo',
@@ -1207,11 +1207,8 @@
       close: 'Lukk',
       closeSettings: 'Lukk innstillinger for fullskjermchat',
       openSettings: 'Åpne innstillinger for fullskjermchat',
-      toSide: 'Bytt til chat ved siden av',
-      toOverlay: 'Bytt til chat over videoen',
       showInfo: 'Vis strøminfo',
       shownParts: 'Viste deler',
-      hideInfo: 'Skjul strøminfo',
       overlayOpacity: 'Overleggets dekkevne',
       backdrop: 'Bakgrunn',
       hideDelay: 'Skjul etter',
@@ -1221,11 +1218,14 @@
       wide: 'Bred',
       max: 'Maks',
       groupChat: 'Chat',
+      layout: 'Oppsett',
+      atLeft: 'Venstre',
+      atRight: 'Høyre',
+      noChat: 'Ingen chat',
+      moreSettings: 'Flere innstillinger',
       dockLeft: 'Chat til venstre',
-      openAsOverlay: 'Åpne chatter som overlegg',
       openOnFullscreen: 'Åpne chat i fullskjerm',
       messagesOnly: 'Bare meldinger',
-      sideBySide: 'Ved siden av',
       groupOverlay: 'Overlegg',
       autoHideOverlay: 'Skjul overleggschat automatisk',
       groupInfo: 'Strøminfo',
@@ -1279,11 +1279,8 @@
       close: 'Zamknij',
       closeSettings: 'Zamknij ustawienia czatu pełnoekranowego',
       openSettings: 'Otwórz ustawienia czatu pełnoekranowego',
-      toSide: 'Przełącz na czat obok',
-      toOverlay: 'Przełącz na czat na wideo',
       showInfo: 'Pokaż info o transmisji',
       shownParts: 'Widoczne elementy',
-      hideInfo: 'Ukryj info o transmisji',
       overlayOpacity: 'Krycie nakładki',
       backdrop: 'Tło',
       hideDelay: 'Opóźnienie ukrycia',
@@ -1293,11 +1290,14 @@
       wide: 'Szeroki',
       max: 'Maks.',
       groupChat: 'Czat',
+      layout: 'Układ',
+      atLeft: 'Lewo',
+      atRight: 'Prawo',
+      noChat: 'Bez czatu',
+      moreSettings: 'Więcej ustawień',
       dockLeft: 'Czat po lewej',
-      openAsOverlay: 'Otwieraj czaty jako nakładkę',
       openOnFullscreen: 'Otwieraj czat na pełnym ekranie',
       messagesOnly: 'Tylko wiadomości',
-      sideBySide: 'Obok',
       groupOverlay: 'Nakładka',
       autoHideOverlay: 'Autoukrywanie czatu na wideo',
       groupInfo: 'Info o transmisji',
@@ -1351,11 +1351,8 @@
       close: 'Fechar',
       closeSettings: 'Fechar ajustes do chat em tela cheia',
       openSettings: 'Abrir ajustes do chat em tela cheia',
-      toSide: 'Mudar para chat ao lado',
-      toOverlay: 'Mudar para chat sobre o vídeo',
       showInfo: 'Mostrar info da live',
       shownParts: 'Partes visíveis',
-      hideInfo: 'Ocultar info da live',
       overlayOpacity: 'Opacidade da sobreposição',
       backdrop: 'Fundo',
       hideDelay: 'Atraso para ocultar',
@@ -1365,11 +1362,14 @@
       wide: 'Largo',
       max: 'Máx.',
       groupChat: 'Chat',
+      layout: 'Layout',
+      atLeft: 'Esquerda',
+      atRight: 'Direita',
+      noChat: 'Sem chat',
+      moreSettings: 'Mais ajustes',
       dockLeft: 'Chat à esquerda',
-      openAsOverlay: 'Abrir chats sobrepostos',
       openOnFullscreen: 'Abrir chat em tela cheia',
       messagesOnly: 'Só mensagens',
-      sideBySide: 'Ao lado',
       groupOverlay: 'Sobreposição',
       autoHideOverlay: 'Ocultar chat sobreposto',
       groupInfo: 'Info da live',
@@ -1423,11 +1423,8 @@
       close: 'Închide',
       closeSettings: 'Închide setările chatului pe ecran complet',
       openSettings: 'Deschide setările chatului pe ecran complet',
-      toSide: 'Comută la chat alături',
-      toOverlay: 'Comută la chat peste video',
       showInfo: 'Arată info despre stream',
       shownParts: 'Părți afișate',
-      hideInfo: 'Ascunde info despre stream',
       overlayOpacity: 'Opacitatea suprapunerii',
       backdrop: 'Fundal',
       hideDelay: 'Întârziere ascundere',
@@ -1437,11 +1434,14 @@
       wide: 'Lat',
       max: 'Max.',
       groupChat: 'Chat',
+      layout: 'Aspect',
+      atLeft: 'Stânga',
+      atRight: 'Dreapta',
+      noChat: 'Fără chat',
+      moreSettings: 'Mai multe setări',
       dockLeft: 'Chat în stânga',
-      openAsOverlay: 'Deschide chaturile suprapus',
       openOnFullscreen: 'Chat pe ecran complet',
       messagesOnly: 'Doar mesaje',
-      sideBySide: 'Alături',
       groupOverlay: 'Suprapunere',
       autoHideOverlay: 'Ascunde automat chatul',
       groupInfo: 'Info despre stream',
@@ -1495,11 +1495,8 @@
       close: 'Закрыть',
       closeSettings: 'Закрыть настройки полноэкранного чата',
       openSettings: 'Открыть настройки полноэкранного чата',
-      toSide: 'Переключить на чат сбоку',
-      toOverlay: 'Переключить на чат поверх видео',
       showInfo: 'Показать инфо о стриме',
       shownParts: 'Видимые элементы',
-      hideInfo: 'Скрыть инфо о стриме',
       overlayOpacity: 'Непрозрачность оверлея',
       backdrop: 'Фон',
       hideDelay: 'Задержка скрытия',
@@ -1509,11 +1506,14 @@
       wide: 'Широкий',
       max: 'Макс.',
       groupChat: 'Чат',
+      layout: 'Вид',
+      atLeft: 'Слева',
+      atRight: 'Справа',
+      noChat: 'Без чата',
+      moreSettings: 'Другие настройки',
       dockLeft: 'Чат слева',
-      openAsOverlay: 'Открывать чаты поверх видео',
       openOnFullscreen: 'Чат в полноэкранном режиме',
       messagesOnly: 'Только сообщения',
-      sideBySide: 'Сбоку',
       groupOverlay: 'Оверлей',
       autoHideOverlay: 'Автоскрытие чата',
       groupInfo: 'Инфо о стриме',
@@ -1567,11 +1567,8 @@
       close: 'Zavrieť',
       closeSettings: 'Zavrieť nastavenia chatu na celej obrazovke',
       openSettings: 'Otvoriť nastavenia chatu na celej obrazovke',
-      toSide: 'Prepnúť na chat vedľa videa',
-      toOverlay: 'Prepnúť na chat cez video',
       showInfo: 'Zobraziť info o streame',
       shownParts: 'Zobrazené časti',
-      hideInfo: 'Skryť info o streame',
       overlayOpacity: 'Krytie prekrytia',
       backdrop: 'Pozadie',
       hideDelay: 'Oneskorenie skrytia',
@@ -1581,11 +1578,14 @@
       wide: 'Široký',
       max: 'Max.',
       groupChat: 'Chat',
+      layout: 'Rozloženie',
+      atLeft: 'Vľavo',
+      atRight: 'Vpravo',
+      noChat: 'Bez chatu',
+      moreSettings: 'Ďalšie nastavenia',
       dockLeft: 'Chat vľavo',
-      openAsOverlay: 'Otvárať chaty cez video',
       openOnFullscreen: 'Otvoriť chat na celej obrazovke',
       messagesOnly: 'Iba správy',
-      sideBySide: 'Vedľa videa',
       groupOverlay: 'Prekrytie',
       autoHideOverlay: 'Automaticky skrývať chat',
       groupInfo: 'Info o streame',
@@ -1639,11 +1639,8 @@
       close: 'Stäng',
       closeSettings: 'Stäng inställningar för helskärmschatt',
       openSettings: 'Öppna inställningar för helskärmschatt',
-      toSide: 'Byt till chatt bredvid',
-      toOverlay: 'Byt till chatt över videon',
       showInfo: 'Visa streaminfo',
       shownParts: 'Visade delar',
-      hideInfo: 'Dölj streaminfo',
       overlayOpacity: 'Överläggets opacitet',
       backdrop: 'Bakgrund',
       hideDelay: 'Dölj efter',
@@ -1653,11 +1650,14 @@
       wide: 'Bred',
       max: 'Max',
       groupChat: 'Chatt',
+      layout: 'Layout',
+      atLeft: 'Vänster',
+      atRight: 'Höger',
+      noChat: 'Ingen chatt',
+      moreSettings: 'Fler inställningar',
       dockLeft: 'Chatt till vänster',
-      openAsOverlay: 'Öppna chattar som överlägg',
       openOnFullscreen: 'Öppna chatt i helskärm',
       messagesOnly: 'Bara meddelanden',
-      sideBySide: 'Bredvid',
       groupOverlay: 'Överlägg',
       autoHideOverlay: 'Dölj överläggschatt automatiskt',
       groupInfo: 'Streaminfo',
@@ -1711,11 +1711,8 @@
       close: 'ปิด',
       closeSettings: 'ปิดการตั้งค่าแชทแบบเต็มจอ',
       openSettings: 'เปิดการตั้งค่าแชทแบบเต็มจอ',
-      toSide: 'สลับเป็นแชทด้านข้าง',
-      toOverlay: 'สลับเป็นแชทซ้อนบนวิดีโอ',
       showInfo: 'แสดงข้อมูลสตรีม',
       shownParts: 'ส่วนที่แสดง',
-      hideInfo: 'ซ่อนข้อมูลสตรีม',
       overlayOpacity: 'ความทึบของชั้นซ้อน',
       backdrop: 'พื้นหลัง',
       hideDelay: 'หน่วงก่อนซ่อน',
@@ -1725,11 +1722,14 @@
       wide: 'กว้าง',
       max: 'สูงสุด',
       groupChat: 'แชท',
+      layout: 'เลย์เอาต์',
+      atLeft: 'ซ้าย',
+      atRight: 'ขวา',
+      noChat: 'ไม่มีแชท',
+      moreSettings: 'การตั้งค่าเพิ่มเติม',
       dockLeft: 'แชทชิดซ้าย',
-      openAsOverlay: 'เปิดแชทแบบซ้อนบนวิดีโอ',
       openOnFullscreen: 'เปิดแชทเมื่อเต็มจอ',
       messagesOnly: 'ข้อความเท่านั้น',
-      sideBySide: 'ด้านข้าง',
       groupOverlay: 'ชั้นซ้อน',
       autoHideOverlay: 'ซ่อนแชทซ้อนอัตโนมัติ',
       groupInfo: 'ข้อมูลสตรีม',
@@ -1783,11 +1783,8 @@
       close: 'Kapat',
       closeSettings: 'Tam ekran sohbet ayarlarını kapat',
       openSettings: 'Tam ekran sohbet ayarlarını aç',
-      toSide: 'Yan sohbete geç',
-      toOverlay: 'Video üstü sohbete geç',
       showInfo: 'Yayın bilgisini göster',
       shownParts: 'Gösterilen bölümler',
-      hideInfo: 'Yayın bilgisini gizle',
       overlayOpacity: 'Katman opaklığı',
       backdrop: 'Arka plan',
       hideDelay: 'Gizleme gecikmesi',
@@ -1797,11 +1794,14 @@
       wide: 'Geniş',
       max: 'Maks.',
       groupChat: 'Sohbet',
+      layout: 'Düzen',
+      atLeft: 'Sol',
+      atRight: 'Sağ',
+      noChat: 'Sohbetsiz',
+      moreSettings: 'Diğer ayarlar',
       dockLeft: 'Sohbet solda',
-      openAsOverlay: 'Sohbetleri katman olarak aç',
       openOnFullscreen: 'Tam ekranda sohbeti aç',
       messagesOnly: 'Yalnızca mesajlar',
-      sideBySide: 'Yan yana',
       groupOverlay: 'Katman',
       autoHideOverlay: 'Katman sohbetini otomatik gizle',
       groupInfo: 'Yayın bilgisi',
@@ -1855,11 +1855,8 @@
       close: 'Закрити',
       closeSettings: 'Закрити налаштування повноекранного чату',
       openSettings: 'Відкрити налаштування повноекранного чату',
-      toSide: 'Перемкнути на чат збоку',
-      toOverlay: 'Перемкнути на чат поверх відео',
       showInfo: 'Показати інфо про стрим',
       shownParts: 'Видимі елементи',
-      hideInfo: 'Сховати інфо про стрим',
       overlayOpacity: 'Непрозорість оверлею',
       backdrop: 'Фон',
       hideDelay: 'Затримка приховування',
@@ -1869,11 +1866,14 @@
       wide: 'Широкий',
       max: 'Макс.',
       groupChat: 'Чат',
+      layout: 'Вигляд',
+      atLeft: 'Ліворуч',
+      atRight: 'Праворуч',
+      noChat: 'Без чату',
+      moreSettings: 'Інші налаштування',
       dockLeft: 'Чат ліворуч',
-      openAsOverlay: 'Відкривати чати поверх відео',
       openOnFullscreen: 'Чат у повноекранному режимі',
       messagesOnly: 'Лише повідомлення',
-      sideBySide: 'Збоку',
       groupOverlay: 'Оверлей',
       autoHideOverlay: 'Автоприховування чату',
       groupInfo: 'Інфо про стрим',
@@ -1927,11 +1927,8 @@
       close: 'Đóng',
       closeSettings: 'Đóng cài đặt chat toàn màn hình',
       openSettings: 'Mở cài đặt chat toàn màn hình',
-      toSide: 'Chuyển sang chat bên cạnh',
-      toOverlay: 'Chuyển sang chat phủ video',
       showInfo: 'Hiện thông tin stream',
       shownParts: 'Phần hiển thị',
-      hideInfo: 'Ẩn thông tin stream',
       overlayOpacity: 'Độ mờ đục lớp phủ',
       backdrop: 'Nền',
       hideDelay: 'Độ trễ ẩn',
@@ -1941,11 +1938,14 @@
       wide: 'Rộng',
       max: 'Tối đa',
       groupChat: 'Chat',
+      layout: 'Bố cục',
+      atLeft: 'Trái',
+      atRight: 'Phải',
+      noChat: 'Không chat',
+      moreSettings: 'Cài đặt khác',
       dockLeft: 'Chat bên trái',
-      openAsOverlay: 'Mở chat dạng lớp phủ',
       openOnFullscreen: 'Mở chat khi toàn màn hình',
       messagesOnly: 'Chỉ tin nhắn',
-      sideBySide: 'Bên cạnh',
       groupOverlay: 'Lớp phủ',
       autoHideOverlay: 'Tự ẩn chat lớp phủ',
       groupInfo: 'Thông tin stream',
@@ -1999,11 +1999,8 @@
       close: '关闭',
       closeSettings: '关闭全屏聊天设置',
       openSettings: '打开全屏聊天设置',
-      toSide: '切换到侧边聊天',
-      toOverlay: '切换到浮层聊天',
       showInfo: '显示直播信息',
       shownParts: '显示的内容',
-      hideInfo: '隐藏直播信息',
       overlayOpacity: '浮层不透明度',
       backdrop: '背景',
       hideDelay: '隐藏延迟',
@@ -2013,11 +2010,14 @@
       wide: '宽',
       max: '最大',
       groupChat: '聊天',
+      layout: '布局',
+      atLeft: '左侧',
+      atRight: '右侧',
+      noChat: '无聊天',
+      moreSettings: '更多设置',
       dockLeft: '聊天停靠在左侧',
-      openAsOverlay: '以浮层打开聊天',
       openOnFullscreen: '全屏时打开聊天',
       messagesOnly: '仅消息',
-      sideBySide: '侧边',
       groupOverlay: '浮层',
       autoHideOverlay: '自动隐藏浮层聊天',
       groupInfo: '直播信息',
@@ -2099,8 +2099,6 @@
   let debugOn = false;
 
   const BTN_ID = 'kfc-toggle-btn';
-  const MODE_BTN_ID = 'kfc-mode-btn';
-  const INFO_BTN_ID = 'kfc-info-btn';
   const SETTINGS_BTN_ID = 'kfc-settings-btn';
   const SETTINGS_PANEL_ID = 'kfc-settings-panel';
   const RESIZE_ID = 'kfc-resize-handle';
@@ -2681,14 +2679,18 @@
   //   { page, label, value, icon }                opens another page
   //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
   //                                               chosen one lit in green
+  //   … with { pic }                              a picture (a node) over the label
+  //   … with { level }                            a bar that high (0 to 1), lowest first; `lit` for those under the chosen one
+  //   … with { group }                            the track's name, for screen readers
   //   { tap, label, title }                       neighbours share a grid of buttons
   //   { head }                                    the name of the track under it
-  //   { flip, label, on }                         a switch
+  //   { flip, label, on, icon }                   a switch
   //   { slide, label, value, min, max, step, now }
   //   { run, label, danger, confirm, cancel }     confirm: asks once more
   //   { label, value } text   { note }   { line } divider   { node }
   //   { warn, text }                              "Kick changed something"
   //   { remove, label, value, removeLabel }       an entry in a list
+  // A page can be `{ title, strip }` instead: one row (a node) with no header.
 
   function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
@@ -2712,6 +2714,13 @@
       return node;
     };
 
+    const isLevel = (row) => row.level !== undefined;
+    const levelBar = (row) => {
+      const bar = familyNode('span', row.lit ? 'fm-level fm-lit' : 'fm-level');
+      bar.style.height = `${Math.round(24 + row.level * 68)}px`;
+      return bar;
+    };
+
     const renderRow = (row) => {
       if (row.line) return familyNode('div', 'fm-line');
       if (row.node) return row.node;
@@ -2727,13 +2736,13 @@
           row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
       }
       if (row.flip) {
-        const node = button(row, act(row.flip), label(row), familyNode('span', 'fm-switch', familyNode('i')));
+        const node = button(row, act(row.flip), row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-switch', familyNode('i')));
         node.setAttribute('role', 'switch');
         node.setAttribute('aria-checked', String(!!row.on));
         return node;
       }
       if (row.pick) {
-        const node = button(row, act(row.pick), label(row));
+        const node = button(row, act(row.pick), row.pic || (isLevel(row) ? levelBar(row) : null), label(row));
         node.setAttribute('aria-pressed', String(!!row.checked));
         if (!row.unpin) return node;
         const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
@@ -2790,13 +2799,13 @@
       const node = familyNode('div', kind, ...cells);
       node.setAttribute('role', 'group');
       if (name) node.setAttribute('aria-label', name);
-      const columns = cells.length === 4 ? 2 : Math.min(cells.length, 3);
+      const columns = kind.includes(' ') ? cells.length : cells.length === 4 ? 2 : Math.min(cells.length, 3);
       node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
       return node;
     };
     const renderRows = (rows) => {
       const nodes = [];
-      const kindOf = (row) => (row.pick ? 'fm-track' : row.tap ? 'fm-keys' : '');
+      const kindOf = (row) => (row.pick ? `fm-track${row.pic ? ' fm-pics' : isLevel(row) ? ' fm-scale' : ''}` : row.tap ? 'fm-keys' : '');
       let kind = '';
       let cells = [];
       let name = '';
@@ -2808,7 +2817,7 @@
       for (const row of rows.filter(Boolean)) {
         if (kindOf(row) !== kind) flush();
         kind = kindOf(row);
-        if (row.head) name = row.head;
+        if (row.head || row.group) name = row.head || row.group;
         (kind ? cells : nodes).push(renderRow(row));
       }
       flush();
@@ -2869,6 +2878,7 @@
       const before = focusables().indexOf(document.activeElement);
       const scroll = fresh ? 0 : body.scrollTop;
       const page = stack[stack.length - 1]();
+      card.classList.toggle('fm-strip', !!page.strip);
       const title = familyNode('div', 'fm-title', page.title);
       const head = familyNode('div', 'fm-bar');
       const inner = stack.length > 1;
@@ -2887,9 +2897,9 @@
       x.title = words().close;
       x.addEventListener('click', () => close());
       head.append(title, x);
-      body = familyNode('div', 'fm-body', ...renderRows(page.rows));
+      body = familyNode('div', 'fm-body', ...(page.strip ? [page.strip] : renderRows(page.rows)));
       card.setAttribute('aria-label', page.title);
-      card.replaceChildren(head, body);
+      card.replaceChildren(...(page.strip ? [body] : [head, body]));
       body.scrollTop = scroll;
       if (before >= 0) {
         const list = focusables();
@@ -2911,7 +2921,8 @@
       const inside = card.contains(active);
       // Someone writing in the chat keeps their keys.
       if (!inside && active?.closest?.('input, textarea, [contenteditable]:not([contenteditable="false"])')) return;
-      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const strip = card.classList.contains('fm-strip'); // one row, so its neighbours are left and right
+      if (!strip && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
         if (inside && active.type === 'range') return;
         // Kick's player would seek the stream behind the open menu.
         e.preventDefault();
@@ -2920,10 +2931,10 @@
         if (e.key === backKey && stack.length > 1) goBack();
         return;
       }
-      if (!['Tab', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      if (!['Tab', 'ArrowDown', 'ArrowUp', ...(strip ? ['ArrowLeft', 'ArrowRight'] : [])].includes(e.key)) return;
       const list = focusables();
       const at = list.indexOf(document.activeElement);
-      const back = e.shiftKey || e.key === 'ArrowUp';
+      const back = e.shiftKey || e.key === 'ArrowUp' || e.key === 'ArrowLeft';
       e.preventDefault();
       e.stopPropagation();
       const next = at < 0 ? (back ? list.length - 1 : 0) : (at + (back ? -1 : 1) + list.length) % list.length;
@@ -2982,6 +2993,7 @@
       open,
       close,
       refresh: () => refresh(),
+      go: (page) => { if (card) { stack.push(page); refresh(true); } },
       toggle: (page, options) => { if (card) close(); else open(page, options); },
       isOpen: () => !!card,
       contains: (el) => !!card && card.contains(el),
@@ -3072,6 +3084,17 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(255,255,255,.14) transparent;
       }
+      ${root}.fm-strip {
+        display: block;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        overflow: visible;
+        border-radius: 14px;
+      }
+      ${root}.fm-strip .fm-body {
+        overflow: visible;
+        padding: 3px;
+      }
       ${root} .fm-row {
         display: flex;
         align-items: center;
@@ -3157,6 +3180,56 @@
         background-color: rgba(34,197,94,.15);
         color: #4ade80;
         font-weight: 600;
+      }
+      ${root} .fm-pics .fm-row {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 6px 2px 8px;
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      ${root} .fm-pics .fm-row > svg {
+        width: 100%;
+        max-width: 72px;
+        height: auto;
+      }
+      ${root} .fm-pics [aria-pressed="true"] > svg {
+        color: #4ade80;
+      }
+      ${root} .fm-pics .fm-label,
+      ${root} .fm-scale .fm-label {
+        flex: none;
+        max-width: 100%;
+      }
+      ${root} .fm-scale {
+        align-items: end;
+        padding: 14px 8px 4px;
+      }
+      ${root} .fm-scale .fm-row {
+        flex-direction: column;
+        gap: 6px;
+        padding: 0 0 6px;
+        font-size: 12px;
+      }
+      ${root} .fm-scale .fm-row,
+      ${root} .fm-scale .fm-row:hover {
+        background: none;
+      }
+      ${root} .fm-level {
+        width: 100%;
+        border-radius: 8px;
+        background: rgba(255,255,255,.08);
+      }
+      ${root} .fm-scale .fm-lit {
+        background: rgba(255,255,255,.28);
+      }
+      ${root} .fm-scale .fm-row:hover > .fm-level {
+        background: rgba(255,255,255,.4);
+      }
+      ${root} .fm-scale [aria-pressed="true"] > .fm-level,
+      ${root} .fm-scale [aria-pressed="true"]:hover > .fm-level {
+        background: #22c55e;
       }
       ${root} .fm-pair {
         display: flex;
@@ -6427,7 +6500,7 @@
     const label = active ? t.hideChat : isLoaded ? t.showChat : t.loadingVideo;
     controls.chat.button.disabled = !!fs && !isLoaded;
     controls.chat.set({ label, title: `${label} (${CHAT_KEY.toUpperCase()})` });
-    controls.chat.button.firstElementChild.style.color = active ? '#22c55e' : ''; // on, like the info button
+    controls.chat.button.firstElementChild.style.color = active ? '#22c55e' : ''; // on
   };
 
   // Events that may change whether the button should be enabled. `loadstart`/
@@ -7676,14 +7749,15 @@
   };
 
   // ── Buttons and menu ───────────────────────────────────────────────────
-  // In fullscreen four buttons sit in the control bar of Kick's player, beside
-  // its gear: stream info, layout (while chat is open), chat and settings. The
-  // settings are a menu like Kick's own.
+  // In fullscreen two buttons sit in the control bar of Kick's player, beside
+  // its gear: chat, which opens and closes it, and Layout, whose menu shows where
+  // the chat goes as pictures and leads to the other settings.
   const PLAYER_FRAME = 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z';
   const BAR_ICONS = {
     chat: ['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8 9h8', 'M8 12.5h5'],
-    side: [PLAYER_FRAME, 'M15 5v14'],
+    layout: [PLAYER_FRAME, 'M15 5v14', 'M3 13.5h12'],
     overlay: [PLAYER_FRAME, 'M13 9h4.5v6H13z'],
+    ads: ['M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z', 'M16 10l4.5 4.5', 'M20.5 10L16 14.5'],
     info: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 11v5.5', 'M12 7.5v.01'],
     settings: ['M4 8h8', 'M18 8h2', 'M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z', 'M4 16h2', 'M12 16h8', 'M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z'],
   };
@@ -7706,20 +7780,15 @@
       made.button.id = id;
       return made;
     };
-    const info = barButton(INFO_BTN_ID, 'info', 20, toggleInfoOverlay);
-    const layout = barButton(MODE_BTN_ID, 'side', 30, toggleOverlayMode);
     const chat = barButton(BTN_ID, 'chat', 40, toggleSideChat);
     chat.button.setAttribute('aria-keyshortcuts', CHAT_KEY.toUpperCase());
-    const settings = barButton(SETTINGS_BTN_ID, 'settings', 50, () => controls.menu.toggle(settingsPage, { from: settings.button }));
+    const settings = barButton(SETTINGS_BTN_ID, 'layout', 50, () => controls.menu.toggle(layoutPage, { from: settings.button }));
     controls = {
-      info,
-      layout,
       chat,
       settings,
-      layoutIcon: 'side',
       bar: createFamilyBar({
         side: 'right',
-        buttons: [info, layout, chat, settings].map(({ button }) => button),
+        buttons: [chat, settings].map(({ button }) => button),
         wanted: () => !!controlsHost,
       }),
       menu: createFamilyMenu({
@@ -7814,9 +7883,10 @@
     syncControlState();
     persistSettings();
   };
-  const flipRow = (label, on, change) => ({
+  const flipRow = (label, on, change, icon) => ({
     label,
     on,
+    icon,
     flip: () => {
       change(!on);
       settingChanged();
@@ -7832,22 +7902,77 @@
   }));
   const wordFor = (choices, current) => choices.find(([value]) => value === current)?.[1] || '';
 
-  const settingsPage = () => {
+  // The screen in small: where the chat is, or that there is none.
+  const layoutPicture = (chat) => {
+    const svg = document.createElementNS(FAMILY_SVG_NS, 'svg');
+    const add = (tag, attrs) => {
+      const node = document.createElementNS(FAMILY_SVG_NS, tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+      svg.appendChild(node);
+    };
+    for (const [name, value] of Object.entries({ viewBox: '0 0 72 42', width: 72, height: 42, 'aria-hidden': 'true', focusable: 'false' })) {
+      svg.setAttribute(name, String(value));
+    }
+    add('rect', { x: 1, y: 1, width: 70, height: 40, rx: 6, fill: 'rgba(255,255,255,.05)', stroke: 'currentColor', 'stroke-width': 1.5 });
+    if (chat) {
+      const [x, y, width, height] = chat;
+      add('rect', { x, y, width, height, rx: 3, fill: 'currentColor' });
+      for (let line = y + 6; line < y + height - 3; line += 6) {
+        add('path', { d: `M${x + 4} ${line}h${width - 8}`, stroke: '#121417', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+      }
+    }
+    // The stream: a play mark in the middle of what the chat leaves free.
+    const middle = !chat ? 36 : chat[0] > 30 ? chat[0] / 2 + 1 : (chat[0] + chat[2] + 71) / 2;
+    add('path', { d: `M${middle - 4} 15.5l9 5.5-9 5.5z`, fill: 'currentColor' });
+    return svg;
+  };
+
+  // The layout the chat has, or opens in.
+  const chatOverVideo = () => (active ? overlayMode : openChatAsOverlay);
+
+  const setLayout = (over, side) => {
+    openChatAsOverlay = over;
+    if (side) chatSide = side;
+    if (active) overlayMode = over;
+    settingChanged();
+    if (active) nudgePlayerResize();
+    // As with the Chat button: opening it while the player reloads can land on Kick's 404.
+    else if (!controls?.chat.button.disabled) toggleSideChat();
+  };
+
+  const layoutPage = () => {
     const t = uiText();
     const broken = kickHealth.broken().map((name) => t[KICK_CHECK_WORDS[name]]);
-    const overlay = active ? overlayMode : openChatAsOverlay;
+    const over = chatOverVideo();
+    const choice = (label, pic, checked, pick) => ({ label, pic: layoutPicture(pic), checked, pick, group: t.layout });
     return {
-      title: 'Fullscreen Chat',
+      title: t.layout,
       rows: [
         broken.length ? { warn: t.kickChanged, text: t.kickBroken.replace('{list}', broken.join(', ')) } : null,
-        { label: t.groupChat, value: overlay ? t.groupOverlay : t.sideBySide, page: chatPage, icon: BAR_ICONS.chat },
-        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage, icon: BAR_ICONS.overlay },
-        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage, icon: BAR_ICONS.info },
-        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage, icon: BAR_ICONS.settings },
+        choice(t.atLeft, [4, 4, 20, 34], active && !over && chatSide === 'left', () => setLayout(false, 'left')),
+        choice(t.atRight, [48, 4, 20, 34], active && !over && chatSide === 'right', () => setLayout(false, 'right')),
+        choice(t.groupOverlay, [chatSide === 'left' ? 7 : 43, 9, 22, 24], active && over, () => setLayout(true)),
+        choice(t.noChat, null, !active, () => { if (active) toggleSideChat(); }),
+        flipRow(t.groupInfo, !infoHidden, (on) => { infoHidden = !on; }, BAR_ICONS.info),
         flipRow(t.muteAds, muteAds, (on) => {
           muteAds = on;
           updateAdMuteWatch();
-        }),
+        }, BAR_ICONS.ads),
+        { line: true },
+        { label: t.moreSettings, page: settingsPage, icon: BAR_ICONS.settings },
+      ],
+    };
+  };
+
+  const settingsPage = () => {
+    const t = uiText();
+    return {
+      title: 'Fullscreen Chat',
+      rows: [
+        { label: t.groupChat, value: `${chatWidth}px`, page: chatPage, icon: BAR_ICONS.chat },
+        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage, icon: BAR_ICONS.overlay },
+        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage, icon: BAR_ICONS.info },
+        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage, icon: BAR_ICONS.settings },
         settingsAtDefaults() ? null : { line: true },
         settingsAtDefaults() ? null : {
           label: t.reset, danger: true, confirm: t.confirmReset, cancel: t.cancel, run: resetSessionSettings,
@@ -7873,11 +7998,6 @@
           setChatWidth(width);
           nudgePlayerResize();
         }),
-        flipRow(t.dockLeft, chatSide === 'left', (on) => {
-          chatSide = on ? 'left' : 'right';
-          nudgePlayerResize();
-        }),
-        flipRow(t.openAsOverlay, openChatAsOverlay, (on) => { openChatAsOverlay = on; }),
         flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
         flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
       ],
@@ -7897,6 +8017,11 @@
             return `${value}%`;
           },
         },
+        // The pictures place a chat beside the video; over it, the side is chosen here.
+        chatOverVideo() ? flipRow(t.dockLeft, chatSide === 'left', (on) => {
+          chatSide = on ? 'left' : 'right';
+          nudgePlayerResize();
+        }) : null,
         flipRow(t.autoHideOverlay, autoHideOverlayChat, (on) => {
           autoHideOverlayChat = on;
           onFsMouseMove();
@@ -8099,6 +8224,7 @@
     } catch (err) {
       log('toggle failed:', err);
     }
+    refreshSettings(); // the picture of the layout
   };
 
   // ── Keyboard shortcut ──────────────────────────────────────────────────
@@ -8209,36 +8335,16 @@
     applyInfoOverlayPrefs();
 
     if (!controls) return;
-    const { info, layout, settings } = controls;
-    info.set({ label: infoHidden ? t.showInfo : t.hideInfo, on: !infoHidden });
-    const icon = overlayMode ? 'overlay' : 'side';
-    layout.set({
-      label: overlayMode ? t.toSide : t.toOverlay,
-      hidden: !active,
-      ...(controls.layoutIcon === icon ? {} : { icon: familyIcon(BAR_ICONS[icon]) }),
-    });
-    layout.button.firstElementChild.style.color = overlayMode ? '#22c55e' : '';
-    controls.layoutIcon = icon;
     // The word "chat" in these labels is load-bearing. kick-quality-saver finds
     // Kick's player gear by its label with, among others,
     // `button[aria-label*="settings" i]:not([aria-label*="chat" i])`. Keep "chat"
     // away from the leading verb, though: CHAT_TOGGLE_RE / SHOW_CHAT_RE match
     // `open|close|…` followed by "chat".
-    settings.set({ label: settingsOpen ? t.closeSettings : t.openSettings, open: settingsOpen });
-  };
-
-  const toggleOverlayMode = () => {
-    overlayMode = !overlayMode;
-    log('overlay mode:', overlayMode);
-    syncControlState();
-    nudgePlayerResize();
-  };
-
-  const toggleInfoOverlay = () => {
-    infoHidden = !infoHidden;
-    log('info overlay hidden:', infoHidden);
-    syncControlState();
-    persistSettings();
+    controls.settings.set({
+      text: t.layout,
+      label: `${t.layout} · ${settingsOpen ? t.closeSettings : t.openSettings}`,
+      open: settingsOpen,
+    });
   };
 
   // Idle auto-hide: fade Kick's bar and the stream info when the user stops moving the

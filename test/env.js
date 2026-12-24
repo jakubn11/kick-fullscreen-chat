@@ -105,3 +105,6 @@ var notices = [];
 function showNotice(text) { notices.push(text); }
 function nudgePlayerResize() { calls.push('nudgePlayerResize'); }
 function scheduleLiveResizeLayout() { calls.push('scheduleLiveResizeLayout'); }
+
+// Draws the layout; what the menu's tests look at is that a row has one.
+function layoutPicture(chat) { return { chat }; }
