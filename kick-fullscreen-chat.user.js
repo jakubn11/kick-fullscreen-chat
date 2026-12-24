@@ -4932,6 +4932,7 @@
          The boxes are ours; the parts in them are copies with Kick's classes,
          hence the !important. */
       #${INFO_ID} .kfc-info-card {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -5093,13 +5094,38 @@
         gap: 0 !important;
         font-size: 0 !important;
       }
+      /* Kick's buttons are wide: in the bar they left no room for the title, so
+         they go in a row of their own beside it, away from the edge. */
       #${INFO_ID} .kfc-info-actions {
+        position: absolute !important;
+        top: calc(100% + 14px);
+        left: 0;
         display: flex !important;
-        flex: none !important;
+        width: max-content !important;
+        max-width: none !important;
         flex-direction: row !important;
         align-items: center !important;
         gap: .5rem !important;
         margin: 0 !important;
+      }
+      #${INFO_ID}.kfc-info-right .kfc-info-actions {
+        left: auto;
+        right: 0;
+      }
+      #${INFO_ID}.kfc-info-bottom .kfc-info-actions {
+        top: auto;
+        bottom: calc(100% + 14px);
+      }
+      /* Only the buttons are on: no bar to put them beside. */
+      #${INFO_ID}.kfc-info-buttons:not(.kfc-info-soft) {
+        padding: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+      }
+      #${INFO_ID}.kfc-info-buttons .kfc-info-actions {
+        position: static !important;
       }
       #${INFO_ID} .kfc-info-actions > * {
         align-self: auto !important;
@@ -7753,8 +7779,10 @@
       infoOverlay.querySelector(`.kfc-info-${box}`)?.classList
         .toggle('kfc-info-void', !Array.from(infoOverlay.querySelectorAll(parts)).some(shown));
     }
-    infoOverlay.classList.toggle('kfc-info-pictured',
-      infoParts.infoShowAvatar && !!infoOverlay.querySelector(INFO_PART_SEL.avatar));
+    const pictured = infoParts.infoShowAvatar && !!infoOverlay.querySelector(INFO_PART_SEL.avatar);
+    infoOverlay.classList.toggle('kfc-info-pictured', pictured);
+    infoOverlay.classList.toggle('kfc-info-buttons', !pictured && !!infoOverlay.querySelector('.kfc-info-card') &&
+      !infoOverlay.querySelector(':is(.kfc-info-lines, .kfc-info-stats):not(.kfc-info-void)'));
     infoOverlay.classList.toggle('kfc-info-empty',
       !INFO_PARTS.some(([key, part]) => infoParts[key] && infoOverlay.querySelector(INFO_PART_SEL[part])));
     infoOverlay.classList.toggle('kfc-info-right', infoPosition.endsWith('right'));

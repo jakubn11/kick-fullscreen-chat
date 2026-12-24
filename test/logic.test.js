@@ -1014,8 +1014,10 @@ check('recordError never throws', recordThrew, false);
   const nested = t('div', {}, [t('div', { 'data-testid': 'channel-avatar' })]);
   const shared = t('div', {}, [t('div', {}, [nested]), t('div', {}, [follow()])]);
   shared.getBoundingClientRect = nested.parentElement.getBoundingClientRect = () => ({ height: 100 });
+  shared.contains = (n) => n === 'player';
+  nested.parentElement.contains = () => false;
   check('withActionColumn: looks past a wrapper', withActionColumn(nested, null) === shared, true);
-  check('withActionColumn: never a box with the player in it', withActionColumn(nested, shared.children[1]) === nested, true);
+  check('withActionColumn: never a box with the player in it', withActionColumn(nested, 'player') === nested, true);
 
   // The viewer count: the card's shown copy, not the hidden mobile copy
   // (which never updates) or the chip inside the player.
