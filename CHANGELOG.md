@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-24
+
 ### Changed
 - **Two buttons in fullscreen instead of four: Chat and Layout.** Layout opens a menu that shows where the chat can go as four pictures: left, right, overlay and no chat. The chat moves as soon as you click one.
 - **Stream info and Mute ads are switches on the same page.** They had a button and a place among the settings.
