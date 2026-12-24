@@ -4,6 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.37.0** — Pick the layout from pictures
+
+- **Changed:** two buttons in fullscreen instead of four: **Chat** and **Layout**. Layout shows where the chat can go as four pictures: left, right, overlay and no chat. The chat moves as soon as you click one.
+- **Changed:** the stream info and mute ads are switches on the same page. Everything else is under **More settings**.
+
 **0.36.3** — The settings menu opens in its place
 
 - **Fixed:** the buttons no longer jump to the corner of the player when the pointer leaves it.
