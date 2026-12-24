@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.36.3] - 2026-12-24
+
 ### Fixed
 - **The buttons no longer jump to the player's top right corner** when the pointer leaves the player. Kick's control bar had only faded, and the script took it for missing. They go there only when the pointer keeps moving over the player with no bar, as during an ad.
 - **The settings menu no longer hangs too high.** Opened from the corner, it stayed up there after the button was back in the bar. It now stays with its button.
