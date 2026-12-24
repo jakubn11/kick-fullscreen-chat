@@ -4974,7 +4974,8 @@
         overflow: hidden !important;
         text-overflow: ellipsis !important;
       }
-      #${INFO_ID} .kfc-info-title button {
+      /* Kick wraps the button's words in a span, which the rule above reaches. */
+      #${INFO_ID} .kfc-info-title :is(button, button *) {
         font-size: 12px !important;
         font-weight: 400 !important;
         color: #a9adb5 !important;

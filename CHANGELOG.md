@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Fixed
 - **The stream info no longer cuts the title off after a few words.** Kick stopped giving the title a width of its own, so it became as narrow as the line under it: with only a short name there, "kulichy v prodeji..." was all that fit.
 - **Kick's LIVE label no longer shows behind the picture or the title.** On channels where Kick doesn't give a viewer count, its label in the corner says "LIVE" instead. It now fades out while the stream info is up, as the count does.
+- **Kick's "See original" button beside a translated title is small and grey again.** It showed as large and bold as the title, so the two read as one.
 
 ### Changed
 - The design spec shared by the five scripts describes the emote picker's tab of kick-third-party-emotes in the style of the menus. Nothing changes here.
