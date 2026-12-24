@@ -5060,7 +5060,7 @@
         overflow: visible !important;
       }
       #${INFO_ID} .kfc-info-stats > *,
-      #${INFO_ID} .kfc-info-stats > * :not(.text-transparent) {
+      #${INFO_ID} .kfc-info-stats > * :not(.text-transparent, svg, svg *) {
         color: #fff !important;
       }
       #${INFO_ID} .kfc-info-stats > *,
@@ -7051,12 +7051,15 @@
     // card. Its parent is then a display: contents wrapper, which clones to a
     // box of no size.
     if (card.querySelector(INFO_ACTION_SELECTORS)) return card;
-    const parent = card.parentElement;
-    if (!parent || parent === document.body) return card;
-    if (player && parent.contains(player)) return card;
-    if (!parent.querySelector(INFO_ACTION_SELECTORS)) return card;
-    if (parent.getBoundingClientRect().height >= window.innerHeight * 0.7) return card;
-    return parent;
+    // Kick sometimes puts a wrapper or two between the card and that parent.
+    let parent = card.parentElement;
+    for (let i = 0; i < 3 && parent && parent !== document.body; i++) {
+      if (player && parent.contains(player)) return card;
+      if (parent.getBoundingClientRect().height >= window.innerHeight * 0.7) return card;
+      if (parent.querySelector(INFO_ACTION_SELECTORS)) return parent;
+      parent = parent.parentElement;
+    }
+    return card;
   };
 
   // Twitch-style streamer info overlay. We *clone* Kick's existing channel-info

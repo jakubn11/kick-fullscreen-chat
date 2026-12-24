@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **The stream info no longer cuts the title off after a few words.** Kick stopped giving the title a width of its own, so it became as narrow as the line under it: with only a short name there, "kulichy v prodeji..." was all that fit.
 - **Kick's LIVE label no longer shows behind the picture or the title.** On channels where Kick doesn't give a viewer count, its label in the corner says "LIVE" instead. It now fades out while the stream info is up, as the count does.
 - **Kick's "See original" button beside a translated title is small and grey again.** It showed as large and bold as the title, so the two read as one.
+- **Kick's follow and subscribe buttons show in the stream info again** when they are turned on under **Shown parts**. Kick put one more box around its channel card, and the script no longer found the buttons beside it.
 
 ### Changed
 - **The stream info in fullscreen is one rounded bar.** The picture, the title with the name under it, and behind a thin line the channel's rank ("#4") and the number of viewers, each with an icon. Point at the rank to read what it is for. The category is now off at first and can be turned on under **Shown parts**, as before. Everyone moves to the bar once, with the parts they had chosen; the gradient it had is still there as the **Soft** backdrop.

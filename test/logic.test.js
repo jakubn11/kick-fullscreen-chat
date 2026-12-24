@@ -1010,6 +1010,12 @@ check('recordError never throws', recordThrew, false);
   // whole card; its display: contents parent would clone to nothing.
   t('div', {}, [newCard]);
   check('withActionColumn: a card holding the follow button stays itself', withActionColumn(newCard, null) === newCard, true);
+  // A wrapper between the card and the parent it shares with the buttons.
+  const nested = t('div', {}, [t('div', { 'data-testid': 'channel-avatar' })]);
+  const shared = t('div', {}, [t('div', {}, [nested]), t('div', {}, [follow()])]);
+  shared.getBoundingClientRect = nested.parentElement.getBoundingClientRect = () => ({ height: 100 });
+  check('withActionColumn: looks past a wrapper', withActionColumn(nested, null) === shared, true);
+  check('withActionColumn: never a box with the player in it', withActionColumn(nested, shared.children[1]) === nested, true);
 
   // The viewer count: the card's shown copy, not the hidden mobile copy
   // (which never updates) or the chip inside the player.
