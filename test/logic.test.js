@@ -404,7 +404,7 @@ check('recordError never throws', recordThrew, false);
   // toggle (our Chat button is skipped by id, so only it may say "Show chat"),
   // and must never send kick-quality-saver to our gear instead of Kick's.
   const labelKeys = ['moreActions', 'fewerActions', 'showMore', 'showLess', 'chat', 'loadingVideo',
-    'close', 'closeSettings', 'openSettings', 'toSide', 'toOverlay', 'showInfo', 'hideInfo'];
+    'close', 'closeSettings', 'openSettings', 'showInfo', 'layout'];
   const unsafe = [];
   for (const lang of langs) {
     for (const k of labelKeys) {
@@ -875,10 +875,11 @@ check('recordError never throws', recordThrew, false);
   reset();
   const labels = (page) => page().rows.filter(Boolean).filter((r) => !r.line).map((r) => r.label);
   const row = (page, label) => page().rows.filter(Boolean).find((r) => r.label === label);
-  check('the first page: one row per topic', labels(settingsPage),
-    ['Chat', 'Overlay', 'Stream info', 'Controls', 'Mute ads']);
+  check('the first page: the layouts as pictures, the two switches used most, then the rest', labels(layoutPage),
+    ['Left', 'Right', 'Overlay', 'No chat', 'Stream info', 'Mute ads', 'More settings']);
+  check('the other settings: one row per topic', labels(settingsPage), ['Chat', 'Overlay', 'Stream info', 'Controls']);
   check('each says what it is set to', settingsPage().rows.filter((r) => r && r.page).map((r) => r.value),
-    ['Side by side', '55%', 'Top left', '4s']);
+    ['340px', '55%', 'Top left', '4s']);
   check('Stream info: every choice on the one page, each under its name',
     infoPage().rows.filter(Boolean).map((r) => r.head || r.label),
     ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
@@ -908,12 +909,21 @@ check('recordError never throws', recordThrew, false);
   check('the slider sets any width between', [row(chatPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
   check('a width between presets picks none, and reads in px',
     [chatPage().rows.some((r) => r.pick && r.checked), row(chatPage, 'Chat width').value], [false, '455px']);
+  const chosen = () => layoutPage().rows.filter((r) => r && r.pic && r.checked).map((r) => r.label).join();
+  check('no chat open: that is the layout', chosen(), 'No chat');
   active = true;
+  check('open chat: the side it is on', chosen(), 'Right');
+  row(layoutPage, 'Left').pick();
+  check('a picture moves the chat, for the next time too', [chosen(), chatSide, openChatAsOverlay], ['Left', 'left', false]);
+  row(layoutPage, 'Overlay').pick();
+  check('over the video it keeps its side', [chosen(), chatSide, overlayMode, openChatAsOverlay], ['Overlay', 'left', true, true]);
+  check('and only then the side is a switch of its own',
+    [labels(overlayPage).includes('Dock chat on left'), (overlayMode = false, labels(overlayPage).includes('Dock chat on left'))], [true, false]);
   overlayMode = true;
-  check('open chat: the layout it is in', settingsPage().rows.find((r) => r && r.label === 'Chat').value, 'Overlay');
-  overlayMode = false;
+  row(layoutPage, 'Right').pick();
+  check('and comes back beside it', [chosen(), chatSide, overlayMode, openChatAsOverlay], ['Right', 'right', false, false]);
   document.documentElement.lang = 'cs';
-  check('the menu follows Kick\'s language', settingsPage().rows.find((r) => r && r.page).value, 'Vedle videa');
+  check('the menu follows Kick\'s language', labels(layoutPage)[1], 'Vpravo');
   delete document.documentElement.lang;
   reset();
 }
