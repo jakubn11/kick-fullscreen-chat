@@ -1087,6 +1087,9 @@ check('recordError never throws', recordThrew, false);
   check('a start in the future or unreadable is none',
     [startOf(label('0:01', '2027-01-01T00:00:00Z'), true, now), startOf(label('0:01', 'soon'), false, now)], [0, 0]);
   check('said in hours and minutes', [uptimeText(17708000), uptimeText(3600000), uptimeText(725000), uptimeText(5000)], ['4h 55m', '1h', '12m', '1m']);
+  // Without a root it finds nothing, and the time was never counted back.
+  check('the video is always looked for somewhere',
+    readFile('kick-fullscreen-chat.user.js').includes('queryPlayerVideo()?'), false);
 }
 
 // ── The rank in the stream info ────────────────────────────────────────────

@@ -7595,7 +7595,7 @@
     // Kick's bar when it can be told; otherwise the whole player, until found.
     const box = document.querySelector('[data-controls-bar]') || (liveSince.at ? null : findPlayerBox());
     if (!box) return;
-    const live = queryPlayerVideo()?.duration === Infinity;
+    const live = queryPlayerVideo(document)?.duration === Infinity;
     for (const label of box.querySelectorAll('span, time')) {
       if (label.childElementCount || isKfcOwnedNode(label)) continue;
       const at = startOf(label, live, Date.now());
