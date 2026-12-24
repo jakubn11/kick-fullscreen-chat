@@ -2238,6 +2238,7 @@
   const FAMILY_SLOT_ATTR = 'data-kick-family-bar';
   const FAMILY_BAR_WAIT_MS = 1500;
   const FAMILY_BAR_ACTIVE_MS = 3000;
+  const FAMILY_BAR_FLOAT_MS = 4000;
   // The click that brings a window back to the front lands on whatever the
   // pointer was left over, so one this soon after, in that very place, was not
   // aimed at our button. The place decides: Safari says "focus" on ordinary
@@ -2299,12 +2300,18 @@
     return null;
   }
 
+  // Whether the pointer has moved over the player for long enough without a bar.
+  function familyBarIsGone(missingSince, lastPointerAt) {
+    return lastPointerAt - missingSince >= FAMILY_BAR_FLOAT_MS;
+  }
+
   // Keeps `buttons` in Kick's control bar. Kick takes the bar out of the page
   // when it fades and builds a new one when it returns, so they are put back each
   // time. `side` is "right" (before Kick's gear) or "left" (after its play
   // button); every script shares the one slot per side, and `order` sorts them.
   // Without a bar to sit in (an ad, or Kick renamed something), they float in the
-  // player's corner while the pointer is over it.
+  // player's corner while the pointer moves over it. Only movement tells that
+  // from a bar that has faded: Kick's comes back at the first move.
   //
   // `wanted()` says whether they belong on this page at all.
   function createFamilyBar({ side, buttons, wanted, onPlace = () => {} }) {
@@ -2373,7 +2380,7 @@
         remove();
       } else {
         missingSince = missingSince || now;
-        if (now - missingSince >= FAMILY_BAR_WAIT_MS) {
+        if (familyBarIsGone(missingSince, lastPointerAt)) {
           dress(null);
           put(slotIn(player, null, true));
           onPlace(true);
@@ -2390,8 +2397,16 @@
     };
     const onPointer = (e) => {
       if (!e.isTrusted) return;
-      lastPointerAt = Date.now();
+      const now = Date.now();
+      // Moving again after a rest: Kick gets its time to bring the bar back.
+      if (now - lastPointerAt > FAMILY_BAR_ACTIVE_MS) missingSince = 0;
+      lastPointerAt = now;
       if (!buttons[0].isConnected) queue();
+    };
+    // Kick's bar goes with the pointer, and so do buttons that float.
+    const onPointerLeave = () => {
+      lastPointerAt = 0;
+      queue();
     };
     // Chat messages land in the player's box while kick-fullscreen-chat holds the
     // chat, so a batch costs one check of whether the buttons are still there.
@@ -2402,11 +2417,13 @@
       if (player === watched) return;
       observer?.disconnect();
       watched?.removeEventListener('pointermove', onPointer, true);
+      watched?.removeEventListener('pointerleave', onPointerLeave);
       watched = player;
       if (!player) return;
       observer = observer || new MutationObserver(onMutations);
       observer.observe(player, { childList: true, subtree: true });
       player.addEventListener('pointermove', onPointer, true);
+      player.addEventListener('pointerleave', onPointerLeave);
     };
     window.addEventListener('pointermove', (e) => {
       if (e.isTrusted) familyPointer = { x: e.clientX, y: e.clientY };
@@ -2826,6 +2843,18 @@
       card.style.maxHeight = g ? `min(640px, ${innerHeight - g.y - 12}px)` : '';
     };
 
+    // The menu stays with its button: Kick's bar comes back, a banner above the
+    // player opens or closes, and none of that is a scroll or a resize.
+    const follow = (shown, seen) => {
+      if (!card || card !== shown) return;
+      const box = dock();
+      const el = box && box.getClientRects().length ? box : anchor();
+      const r = el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
+      const at = r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join() : seen;
+      if (at !== seen) place();
+      requestAnimationFrame(() => follow(shown, at));
+    };
+
     const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
       .filter((el) => !el.disabled && el.getClientRects().length > 0);
 
@@ -2908,6 +2937,7 @@
     };
 
     function open(page, { from = null } = {}) {
+      const fresh = !card;
       if (!card) {
         familyMenuStyles(id);
         opener = from;
@@ -2932,6 +2962,7 @@
       stack = [page];
       armed = null;
       refresh(true);
+      if (fresh) requestAnimationFrame(() => follow(card, ''));
       onToggle(true);
     }
     function close() {
