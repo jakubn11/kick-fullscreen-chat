@@ -118,7 +118,7 @@ The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and ch
 - The code between `── Family: …` and `── End of family` is identical in all five scripts: change it everywhere at once. `test/family-style.js` compares the copies.
 - Never hand words to `append()` / `replaceChildren()` and the like: use `familyNode()`, `familyAppend()` or a text node. Another script or extension may have wrapped them, and one in Safari throws on a string, which left every menu empty.
 - Divider: 2px neutral, green on hover/drag. Notices are the family notice (`showNotice()`), with an action only after a chat crash.
-- The stream info is text on a gradient, no box and no green (`layoutInfoLines()` puts name, category and viewers on one line); the overlay chat's slot is a gradient too. The other backdrops are options.
+- The stream info is one rounded bar (`layoutInfoLines()`: picture, title over name, rank and viewers, Kick's buttons in a row beside it). The rank is Kick's label, moved (`takeRank()`), and the count is Kick's node with its words hidden in CSS: its digits roll, so never rebuild them. The overlay chat's slot is a gradient. The other backdrops are options.
 - **No new self-painted tooltips, menus or popovers.** Own UI is limited to the two bar buttons, one menu, the chat slot, the divider, one notice, the info overlay clone, popover clones, the host for Kick's thread panel and **Show more**.
 
 ## Code Style
