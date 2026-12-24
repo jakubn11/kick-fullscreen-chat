@@ -76,9 +76,9 @@ check('defaults', DEFAULTS, {
   chatWidth: 340, chatSide: 'right', overlayOpacity: 55, autoHideOverlayChat: true,
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
-  infoShowAvatar: false, infoShowName: true, infoShowFollowers: false,
-  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true, infoShowTags: false, infoShowActions: false,
-  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
+  infoShowAvatar: true, infoShowName: true, infoShowFollowers: false,
+  infoShowViewers: true, infoShowTitle: true, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
+  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'solid', debug: false,
 });
 
 // ── applySettings: validation ──────────────────────────────────────────────
@@ -883,7 +883,7 @@ check('recordError never throws', recordThrew, false);
   check('Stream info: every choice on the one page, each under its name',
     infoPage().rows.filter(Boolean).map((r) => r.head || r.label),
     ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
-      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Soft', 'Solid', 'Glass', 'None', 'Opacity', 'Shown parts']);
+      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Solid', 'Soft', 'Glass', 'None', 'Shown parts']);
   check('the parts have a page of their own, tags and buttons included', labels(row(infoPage, 'Shown parts').page),
     ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']);
   const partsBefore = row(infoPage, 'Shown parts').value;
@@ -900,8 +900,8 @@ check('recordError never throws', recordThrew, false);
   positions()[3].pick();
   check('a choice marks what is picked',
     [infoPosition, positions().map((r) => r.checked)], ['bottom-right', [false, false, false, true]]);
-  infoStyle = 'solid';
-  check('a solid backdrop has no opacity to set', labels(infoPage).includes('Opacity'), false);
+  infoStyle = 'soft';
+  check('only a see-through backdrop has an opacity to set', labels(infoPage).includes('Opacity'), true);
   reset();
   check('the width presets, the current one marked',
     chatPage().rows.filter((r) => r.pick).map((r) => [r.label, r.checked]),
@@ -933,12 +933,21 @@ check('recordError never throws', recordThrew, false);
   const old = { ...DEFAULTS };
   for (const [key] of INFO_PARTS) old[key] = true;
   const parts = (s) => INFO_PARTS.filter(([key]) => s[key]).map(([, part]) => part).join();
-  check('never touched: the new default', parts(withNewLook(old)), 'name,viewers,title,category');
+  check('never touched: the new default', parts(withNewLook(old)), 'avatar,name,viewers,title');
   check('other settings stay', withNewLook({ ...old, chatWidth: 520 }).chatWidth, 520);
   check('one part turned off: kept as chosen',
     parts(withNewLook({ ...old, infoShowAvatar: false })), 'name,followers,viewers,title,category,tags,actions');
   check('moved to another corner: kept', parts(withNewLook({ ...old, infoPosition: 'top-right' })), parts(old));
   check('only once: a saved look is left alone', parts(withNewLook({ ...old, look: LOOK })), parts(old));
+  const second = { ...old, look: 2, infoStyle: 'soft' };
+  for (const [key] of INFO_PARTS) second[key] = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'].includes(key);
+  check('the default of the look before: the bar and its parts',
+    [parts(withNewLook(second)), withNewLook(second).infoStyle], ['avatar,name,viewers,title', 'solid']);
+  check('parts chosen in it stay, in the bar',
+    [parts(withNewLook({ ...second, infoShowTags: true })), withNewLook({ ...second, infoShowTags: true }).infoStyle],
+    ['name,viewers,title,category,tags', 'solid']);
+  check('a backdrop that was picked stays', withNewLook({ ...second, infoStyle: 'glass' }).infoStyle, 'glass');
+  check('the gradient picked again is kept', withNewLook({ ...second, look: LOOK }).infoStyle, 'soft');
 }
 
 // ── Kick's December 2026 redesign: chat bar, stream info card ──────────────
@@ -1051,6 +1060,11 @@ check('recordError never throws', recordThrew, false);
     [eventPill.marked, language.marked, scroller.marked, lastTag === scroller], [true, true, true, true]);
   check('markTagPills: the category is no tag', category.marked, false);
 }
+
+// ── The rank in the stream info ────────────────────────────────────────────
+check('Kick\'s label: the place, and the words', rankOf('#4Top hourly gifted subs'), { place: '#4', words: 'Top hourly gifted subs' });
+check('the words may come first', rankOf('Top gifted #12'), { place: '#12', words: 'Top gifted' });
+check('no number, no rank', [rankOf('Top gifted'), rankOf(''), rankOf(undefined), rankOf('#20250101')], [null, null, null, null]);
 
 // ── The stream info overlay's parts (0.34.0) ──────────────────────────────
 

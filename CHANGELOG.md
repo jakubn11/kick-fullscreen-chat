@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Kick's "See original" button beside a translated title is small and grey again.** It showed as large and bold as the title, so the two read as one.
 
 ### Changed
+- **The stream info in fullscreen is one rounded bar.** The picture, the title with the name under it, and behind a thin line the channel's rank ("#4") and the number of viewers, each with an icon. Point at the rank to read what it is for. The category is now off at first and can be turned on under **Shown parts**, as before. Everyone moves to the bar once, with the parts they had chosen; the gradient it had is still there as the **Soft** backdrop.
 - The design spec shared by the five scripts describes the emote picker's tab of kick-third-party-emotes in the style of the menus, with a colour for each emote provider. Nothing changes here.
 
 ## [0.37.0] - 2026-12-24
