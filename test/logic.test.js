@@ -40,7 +40,8 @@ const NON_DEFAULTS = {
   autoHideControls: false, openChatAsOverlay: true, restoreChatOnFullscreen: false,
   messagesOnly: true, idleDelayMs: 7000, muteAds: true, infoHidden: true, infoBgOpacity: 20,
   infoShowAvatar: false, infoShowName: false, infoShowFollowers: false,
-  infoShowViewers: false, infoShowTitle: false, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
+  infoShowRank: false,
+  infoShowViewers: false, infoShowUptime: false, infoShowTitle: false, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
   infoPosition: 'bottom-right', infoSize: 'large', infoStyle: 'glass', debug: true,
 };
 const reset = () => {
@@ -77,7 +78,8 @@ check('defaults', DEFAULTS, {
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
   infoShowAvatar: true, infoShowName: true, infoShowFollowers: false,
-  infoShowViewers: true, infoShowTitle: true, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
+  infoShowRank: true,
+  infoShowViewers: true, infoShowUptime: true, infoShowTitle: true, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
   infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'solid', debug: false,
 });
 
@@ -885,10 +887,10 @@ check('recordError never throws', recordThrew, false);
     ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
       'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Solid', 'Soft', 'Glass', 'None', 'Shown parts']);
   check('the parts have a page of their own, tags and buttons included', labels(row(infoPage, 'Shown parts').page),
-    ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']);
+    ['Picture', 'Name', 'Followers', 'Rank', 'Viewers', 'Time live', 'Title', 'Category', 'Tags', 'Buttons']);
   const partsBefore = row(infoPage, 'Shown parts').value;
   row(infoPartsPage, 'Tags').flip();
-  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['4/8', '5/8']);
+  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['6/10', '7/10']);
   check('a switch changes its setting and nothing else',
     [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPartsPage, 'Tags').on], [true, true, true]);
   check('which Reset can then undo', labels(settingsPage).pop(), 'Reset settings');
@@ -933,16 +935,18 @@ check('recordError never throws', recordThrew, false);
   const old = { ...DEFAULTS };
   for (const [key] of INFO_PARTS) old[key] = true;
   const parts = (s) => INFO_PARTS.filter(([key]) => s[key]).map(([, part]) => part).join();
-  check('never touched: the new default', parts(withNewLook(old)), 'avatar,name,viewers,title');
+  check('never touched: the new default', parts(withNewLook(old)), 'avatar,name,rank,viewers,uptime,title');
   check('other settings stay', withNewLook({ ...old, chatWidth: 520 }).chatWidth, 520);
   check('one part turned off: kept as chosen',
-    parts(withNewLook({ ...old, infoShowAvatar: false })), 'name,followers,viewers,title,category,tags,actions');
+    parts(withNewLook({ ...old, infoShowAvatar: false })), 'name,followers,rank,viewers,uptime,title,category,tags,actions');
   check('moved to another corner: kept', parts(withNewLook({ ...old, infoPosition: 'top-right' })), parts(old));
   check('only once: a saved look is left alone', parts(withNewLook({ ...old, look: LOOK })), parts(old));
   const second = { ...old, look: 2, infoStyle: 'soft' };
-  for (const [key] of INFO_PARTS) second[key] = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'].includes(key);
+  delete second.infoShowRank;
+  delete second.infoShowUptime;
+  for (const key of Object.keys(second).filter((k) => /^infoShow/.test(k))) second[key] = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'].includes(key);
   check('the default of the look before: the bar and its parts',
-    [parts(withNewLook(second)), withNewLook(second).infoStyle], ['avatar,name,viewers,title', 'solid']);
+    [parts(withNewLook(second)), withNewLook(second).infoStyle], ['avatar,name,rank,viewers,uptime,title', 'solid']);
   check('parts chosen in it stay, in the bar',
     [parts(withNewLook({ ...second, infoShowTags: true })), withNewLook({ ...second, infoShowTags: true }).infoStyle],
     ['name,viewers,title,category,tags', 'solid']);
@@ -1067,6 +1071,22 @@ check('recordError never throws', recordThrew, false);
   check('markTagPills: the event pill wrapped in a span, the language badge and their box',
     [eventPill.marked, language.marked, scroller.marked, lastTag === scroller], [true, true, true, true]);
   check('markTagPills: the category is no tag', category.marked, false);
+}
+
+// ── How long the stream has been live ──────────────────────────────────────
+{
+  const now = Date.parse('2026-12-24T23:15:45Z');
+  const label = (text, startedAt) => ({ textContent: text,
+    __reactFiber$x: { memoizedProps: {}, return: { memoizedProps: startedAt ? { startedAt } : null, return: null } } });
+  const at = (iso) => Date.parse(iso);
+  check('Kick\'s own start', startOf(label('04:55:08', '2026-12-24T18:20:37Z'), true, now), at('2026-12-24T18:20:37Z'));
+  check('without it, counted back from the time shown', startOf(label('04:55:08'), true, now), at('2026-12-24T18:20:37Z'));
+  check('a short one', startOf({ textContent: '12:05' }, true, now), at('2026-12-24T23:03:40Z'));
+  check('not on a VOD, where it is the spot being watched', startOf(label('04:55:08'), false, now), 0);
+  check('no time, no start', [startOf(label('Live', '2026-12-24T18:20:37Z'), true, now), startOf(label('720p'), true, now)], [0, 0]);
+  check('a start in the future or unreadable is none',
+    [startOf(label('0:01', '2027-01-01T00:00:00Z'), true, now), startOf(label('0:01', 'soon'), false, now)], [0, 0]);
+  check('said in hours and minutes', [uptimeText(17708000), uptimeText(3600000), uptimeText(725000), uptimeText(5000)], ['4h 55m', '1h', '12m', '1m']);
 }
 
 // ── The rank in the stream info ────────────────────────────────────────────

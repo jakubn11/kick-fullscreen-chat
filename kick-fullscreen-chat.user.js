@@ -92,6 +92,8 @@
       partName: 'Name',
       partFollowers: 'Followers',
       partViewers: 'Viewers',
+      partRank: 'Rank',
+      partUptime: 'Time live',
       partTitle: 'Title',
       partCategory: 'Category',
       partTags: 'Tags',
@@ -164,6 +166,8 @@
       partName: 'الاسم',
       partFollowers: 'المتابعون',
       partViewers: 'المشاهدون',
+      partRank: 'الترتيب',
+      partUptime: 'مدة البث',
       partTitle: 'العنوان',
       partCategory: 'الفئة',
       partTags: 'الوسوم',
@@ -236,6 +240,8 @@
       partName: 'Име',
       partFollowers: 'Последователи',
       partViewers: 'Зрители',
+      partRank: 'Място',
+      partUptime: 'Време на живо',
       partTitle: 'Заглавие',
       partCategory: 'Категория',
       partTags: 'Тагове',
@@ -308,6 +314,8 @@
       partName: 'Jméno',
       partFollowers: 'Sledující',
       partViewers: 'Diváci',
+      partRank: 'Pořadí',
+      partUptime: 'Doba vysílání',
       partTitle: 'Název',
       partCategory: 'Kategorie',
       partTags: 'Štítky',
@@ -380,6 +388,8 @@
       partName: 'Navn',
       partFollowers: 'Følgere',
       partViewers: 'Seere',
+      partRank: 'Placering',
+      partUptime: 'Tid live',
       partTitle: 'Titel',
       partCategory: 'Kategori',
       partTags: 'Tags',
@@ -452,6 +462,8 @@
       partName: 'Name',
       partFollowers: 'Follower',
       partViewers: 'Zuschauer',
+      partRank: 'Rang',
+      partUptime: 'Live seit',
       partTitle: 'Titel',
       partCategory: 'Kategorie',
       partTags: 'Tags',
@@ -524,6 +536,8 @@
       partName: 'Όνομα',
       partFollowers: 'Ακόλουθοι',
       partViewers: 'Θεατές',
+      partRank: 'Κατάταξη',
+      partUptime: 'Διάρκεια μετάδοσης',
       partTitle: 'Τίτλος',
       partCategory: 'Κατηγορία',
       partTags: 'Ετικέτες',
@@ -596,6 +610,8 @@
       partName: 'Nombre',
       partFollowers: 'Seguidores',
       partViewers: 'Espectadores',
+      partRank: 'Puesto',
+      partUptime: 'Tiempo en directo',
       partTitle: 'Título',
       partCategory: 'Categoría',
       partTags: 'Etiquetas',
@@ -668,6 +684,8 @@
       partName: 'Nimi',
       partFollowers: 'Seuraajat',
       partViewers: 'Katsojat',
+      partRank: 'Sijoitus',
+      partUptime: 'Lähetyksen kesto',
       partTitle: 'Otsikko',
       partCategory: 'Kategoria',
       partTags: 'Tunnisteet',
@@ -740,6 +758,8 @@
       partName: 'Nom',
       partFollowers: 'Abonnés',
       partViewers: 'Spectateurs',
+      partRank: 'Rang',
+      partUptime: 'Durée du direct',
       partTitle: 'Titre',
       partCategory: 'Catégorie',
       partTags: 'Tags',
@@ -812,6 +832,8 @@
       partName: 'Név',
       partFollowers: 'Követők',
       partViewers: 'Nézők',
+      partRank: 'Helyezés',
+      partUptime: 'Adás hossza',
       partTitle: 'Cím',
       partCategory: 'Kategória',
       partTags: 'Címkék',
@@ -884,6 +906,8 @@
       partName: 'Nama',
       partFollowers: 'Pengikut',
       partViewers: 'Penonton',
+      partRank: 'Peringkat',
+      partUptime: 'Lama siaran',
       partTitle: 'Judul',
       partCategory: 'Kategori',
       partTags: 'Tag',
@@ -956,6 +980,8 @@
       partName: 'Nome',
       partFollowers: 'Follower',
       partViewers: 'Spettatori',
+      partRank: 'Posizione in classifica',
+      partUptime: 'Durata della diretta',
       partTitle: 'Titolo',
       partCategory: 'Categoria',
       partTags: 'Tag',
@@ -1028,6 +1054,8 @@
       partName: '名前',
       partFollowers: 'フォロワー',
       partViewers: '視聴者数',
+      partRank: '順位',
+      partUptime: '配信時間',
       partTitle: 'タイトル',
       partCategory: 'カテゴリー',
       partTags: 'タグ',
@@ -1100,6 +1128,8 @@
       partName: '이름',
       partFollowers: '팔로워',
       partViewers: '시청자',
+      partRank: '순위',
+      partUptime: '방송 시간',
       partTitle: '제목',
       partCategory: '카테고리',
       partTags: '태그',
@@ -1172,6 +1202,8 @@
       partName: 'Naam',
       partFollowers: 'Volgers',
       partViewers: 'Kijkers',
+      partRank: 'Rang',
+      partUptime: 'Tijd live',
       partTitle: 'Titel',
       partCategory: 'Categorie',
       partTags: 'Tags',
@@ -1244,6 +1276,8 @@
       partName: 'Navn',
       partFollowers: 'Følgere',
       partViewers: 'Seere',
+      partRank: 'Plassering',
+      partUptime: 'Tid live',
       partTitle: 'Tittel',
       partCategory: 'Kategori',
       partTags: 'Tagger',
@@ -1316,6 +1350,8 @@
       partName: 'Nazwa',
       partFollowers: 'Obserwujący',
       partViewers: 'Widzowie',
+      partRank: 'Miejsce',
+      partUptime: 'Czas transmisji',
       partTitle: 'Tytuł',
       partCategory: 'Kategoria',
       partTags: 'Tagi',
@@ -1388,6 +1424,8 @@
       partName: 'Nome',
       partFollowers: 'Seguidores',
       partViewers: 'Espectadores',
+      partRank: 'Posição no ranking',
+      partUptime: 'Tempo ao vivo',
       partTitle: 'Título',
       partCategory: 'Categoria',
       partTags: 'Tags',
@@ -1460,6 +1498,8 @@
       partName: 'Nume',
       partFollowers: 'Urmăritori',
       partViewers: 'Spectatori',
+      partRank: 'Loc',
+      partUptime: 'Durata transmisiunii',
       partTitle: 'Titlu',
       partCategory: 'Categorie',
       partTags: 'Etichete',
@@ -1532,6 +1572,8 @@
       partName: 'Имя',
       partFollowers: 'Подписчики',
       partViewers: 'Зрители',
+      partRank: 'Место',
+      partUptime: 'Время в эфире',
       partTitle: 'Название',
       partCategory: 'Категория',
       partTags: 'Теги',
@@ -1604,6 +1646,8 @@
       partName: 'Meno',
       partFollowers: 'Sledujúci',
       partViewers: 'Diváci',
+      partRank: 'Poradie',
+      partUptime: 'Dĺžka vysielania',
       partTitle: 'Názov',
       partCategory: 'Kategória',
       partTags: 'Štítky',
@@ -1676,6 +1720,8 @@
       partName: 'Namn',
       partFollowers: 'Följare',
       partViewers: 'Tittare',
+      partRank: 'Placering',
+      partUptime: 'Tid live',
       partTitle: 'Titel',
       partCategory: 'Kategori',
       partTags: 'Taggar',
@@ -1748,6 +1794,8 @@
       partName: 'ชื่อ',
       partFollowers: 'ผู้ติดตาม',
       partViewers: 'ผู้ชม',
+      partRank: 'อันดับ',
+      partUptime: 'เวลาที่ถ่ายทอดสด',
       partTitle: 'ชื่อสตรีม',
       partCategory: 'หมวดหมู่',
       partTags: 'แท็ก',
@@ -1820,6 +1868,8 @@
       partName: 'Ad',
       partFollowers: 'Takipçiler',
       partViewers: 'İzleyiciler',
+      partRank: 'Sıra',
+      partUptime: 'Yayın süresi',
       partTitle: 'Başlık',
       partCategory: 'Kategori',
       partTags: 'Etiketler',
@@ -1892,6 +1942,8 @@
       partName: 'Ім’я',
       partFollowers: 'Підписники',
       partViewers: 'Глядачі',
+      partRank: 'Місце',
+      partUptime: 'Час в ефірі',
       partTitle: 'Назва',
       partCategory: 'Категорія',
       partTags: 'Теги',
@@ -1964,6 +2016,8 @@
       partName: 'Tên',
       partFollowers: 'Người theo dõi',
       partViewers: 'Người xem',
+      partRank: 'Thứ hạng',
+      partUptime: 'Thời gian phát trực tiếp',
       partTitle: 'Tiêu đề',
       partCategory: 'Danh mục',
       partTags: 'Thẻ',
@@ -2036,6 +2090,8 @@
       partName: '名称',
       partFollowers: '关注者',
       partViewers: '观众',
+      partRank: '排名',
+      partUptime: '已直播时长',
       partTitle: '标题',
       partCategory: '分类',
       partTags: '标签',
@@ -2149,7 +2205,9 @@
     ['infoShowAvatar', 'avatar', 'partPicture', true],
     ['infoShowName', 'name', 'partName', true],
     ['infoShowFollowers', 'followers', 'partFollowers', false],
+    ['infoShowRank', 'rank', 'partRank', true],
     ['infoShowViewers', 'viewers', 'partViewers', true],
+    ['infoShowUptime', 'uptime', 'partUptime', true],
     ['infoShowTitle', 'title', 'partTitle', true],
     ['infoShowCategory', 'category', 'partCategory', false],
     ['infoShowTags', 'tags', 'partTags', false],
@@ -3490,11 +3548,12 @@
   // Those move on to the new one, once; anyone who changed a part keeps what they
   // chose. The gradient was the default backdrop of every look before the bar,
   // and a saved one doesn't say whether it was picked, so it moves on for all.
+  // A part an older version didn't have says nothing either way.
   const LOOK_2_PARTS = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'];
   const withNewLook = (s) => {
     if (!s || typeof s !== 'object' || s.look >= LOOK) return s;
     const untouched = INFO_PARTS.every(([key]) =>
-      (s[key] !== false) === (s.look === 2 ? LOOK_2_PARTS.includes(key) : true)) &&
+      !(key in s) || (s[key] !== false) === (s.look === 2 ? LOOK_2_PARTS.includes(key) : true)) &&
       (s.infoPosition ?? INFO_POSITIONS[0]) === INFO_POSITIONS[0] &&
       (s.infoSize ?? INFO_SIZES[0]) === INFO_SIZES[0];
     const next = { ...s, infoStyle: s.infoStyle === 'soft' ? INFO_STYLES[0] : s.infoStyle };
@@ -5080,6 +5139,9 @@
       #${INFO_ID} .kfc-info-rank svg {
         color: #6ee7f9 !important;
       }
+      #${INFO_ID} .kfc-info-uptime svg {
+        color: #a9adb5 !important;
+      }
       /* The icon says what the number is, so only the number shows. The words
          stay for screen readers. Kick's count is [icon] [[digits] " watching"],
          and its digits roll, so nothing in them is rebuilt. */
@@ -5135,7 +5197,9 @@
       #${INFO_ID}.kfc-info-no-actions .kfc-info-actions,
       #${INFO_ID}.kfc-info-no-tags .kfc-info-tag,
       #${INFO_ID}.kfc-info-no-avatar .kfc-info-avatar,
-      #${INFO_ID}.kfc-info-no-name :is(.kfc-info-name, .kfc-info-rank),
+      #${INFO_ID}.kfc-info-no-name .kfc-info-name,
+      #${INFO_ID}.kfc-info-no-rank .kfc-info-rank,
+      #${INFO_ID}.kfc-info-no-uptime .kfc-info-uptime,
       #${INFO_ID}.kfc-info-no-followers .kfc-info-followers,
       #${INFO_ID}.kfc-info-no-viewers :is(${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline),
       #${INFO_ID}.kfc-info-no-title .kfc-info-title,
@@ -7501,6 +7565,75 @@
     }
   };
 
+  // When the stream started, and the page that is true for. Kick's card doesn't
+  // say, but the player's control bar counts the time, in a component that is
+  // given the start. Kick takes the bar away as it fades, hence the memory.
+  let liveSince = { path: '', at: 0 };
+  let uptimeTimer = 0;
+  const UPTIME_ICON = ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M12 7.5V12l3 2'];
+  const CLOCK_RE = /^(?:(\d{1,3}):)?(\d{1,2}):(\d{2})$/;
+  // The start, off one of the bar's time labels: Kick's own `startedAt`, else
+  // counted back from the time it shows. The latter only on a live stream: on a
+  // VOD such a label is the spot being watched.
+  const startOf = (label, live, now) => {
+    const time = CLOCK_RE.exec((label.textContent || '').trim());
+    if (!time) return 0;
+    let at = 0;
+    try {
+      const key = Object.keys(label).find((k) => k.startsWith('__reactFiber$'));
+      let fiber = key && label[key];
+      for (let i = 0; i < 3 && fiber && !at; i++, fiber = fiber.return) {
+        at = Date.parse(fiber.memoizedProps?.startedAt) || 0;
+      }
+    } catch (_) {}
+    if (!at && live) at = now - ((+time[1] || 0) * 3600 + +time[2] * 60 + +time[3]) * 1000;
+    return at > 0 && at <= now + 60000 ? at : 0;
+  };
+  const readLiveSince = () => {
+    const path = window.location.pathname;
+    if (liveSince.path !== path) liveSince = { path, at: 0 };
+    // Kick's bar when it can be told; otherwise the whole player, until found.
+    const box = document.querySelector('[data-controls-bar]') || (liveSince.at ? null : findPlayerBox());
+    if (!box) return;
+    const live = queryPlayerVideo()?.duration === Infinity;
+    for (const label of box.querySelectorAll('span, time')) {
+      if (label.childElementCount || isKfcOwnedNode(label)) continue;
+      const at = startOf(label, live, Date.now());
+      if (at) {
+        liveSince.at = at;
+        return;
+      }
+    }
+  };
+  // "4h 55m", "12m", in Kick's language.
+  const uptimeText = (ms) => {
+    const minutes = Math.max(1, Math.floor(ms / 60000));
+    const lang = Object.prototype.hasOwnProperty.call(UI_TEXT, kickLang()) ? kickLang() : 'en';
+    const say = (n, unit) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return [h ? say(h, 'hour') : '', m || !h ? say(m, 'minute') : ''].filter(Boolean).join(' ');
+  };
+  const buildUptime = () => {
+    readLiveSince();
+    if (!liveSince.at) return null;
+    const node = familyNode('div', 'kfc-info-uptime', familyIcon(UPTIME_ICON, 16),
+      familyNode('span', '', uptimeText(Date.now() - liveSince.at)));
+    node.title = uiText().partUptime;
+    return node;
+  };
+  // Once a second, and writes only when the minute changed.
+  const syncUptime = () => {
+    readLiveSince();
+    const shown = infoOverlay?.querySelector('.kfc-info-uptime span');
+    if (!!shown !== !!liveSince.at) {
+      if (infoOverlay?.querySelector('.kfc-info-stats')) scheduleInfoReclone();
+      return;
+    }
+    const text = shown && uptimeText(Date.now() - liveSince.at);
+    if (shown && shown.textContent !== text) shown.textContent = text;
+  };
+
   // Three bars, for the rank.
   const RANK_ICON = ['M6 20v-6', 'M12 20V4', 'M18 20v-9'];
   // Kick's label beside the name ("#4 Top hourly gifted subs") as a number with
@@ -7532,7 +7665,7 @@
     const tags = Array.from(cardClone.querySelectorAll('.kfc-info-tag'))
       .filter((tag) => !tag.parentElement?.closest('.kfc-info-tag'));
     const viewers = cardClone.querySelector(`${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`);
-    const stats = familyNode('div', 'kfc-info-stats', takeRank(cardClone), viewers);
+    const stats = familyNode('div', 'kfc-info-stats', takeRank(cardClone), viewers, buildUptime());
     const meta = familyNode('div', 'kfc-info-meta', part('name'), part('followers'), part('category'), ...tags);
     const lines = familyNode('div', 'kfc-info-lines', part('title'), meta);
     return familyNode('div', 'kfc-info-card', part('avatar'), lines, stats, part('actions'));
@@ -7748,7 +7881,9 @@
 
   const INFO_PART_SEL = {
     avatar: '.kfc-info-avatar',
-    name: '.kfc-info-name, .kfc-info-rank',
+    name: '.kfc-info-name',
+    rank: '.kfc-info-rank',
+    uptime: '.kfc-info-uptime',
     followers: '.kfc-info-followers',
     viewers: `${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`,
     title: '.kfc-info-title',
@@ -7832,6 +7967,7 @@
     infoOverlaySource = source;
     // Honour the user's show/hide preferences.
     applyInfoOverlayPrefs();
+    uptimeTimer = setInterval(syncUptime, 1000);
 
     // Re-clone the source on subtree / text mutations. Attribute mutations
     // are deliberately not observed — Kick's UI uses transitions driven by
@@ -7871,6 +8007,7 @@
     stopPopupAnchoring();
     overlayTwins = new Map();
     stopInfoSourceWatcher();
+    clearInterval(uptimeTimer);
     if (infoOverlayObserver) {
       infoOverlayObserver.disconnect();
       infoOverlayObserver = null;
