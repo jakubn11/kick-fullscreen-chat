@@ -4,6 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.36.3** — The settings menu opens in its place
+
+- **Fixed:** the buttons no longer jump to the corner of the player when the pointer leaves it.
+- **Fixed:** the settings menu no longer hangs too high above its button.
+
 **0.36.2** — The settings menu opens next to other scripts
 
 - **Fixed:** with some other scripts or extensions on the page, the settings menu opened as an empty line.
