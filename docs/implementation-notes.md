@@ -14,6 +14,7 @@ What the sections below say about the control cluster (`#kfc-toggle-wrap`, `ensu
 - **Notices.** `showNotice(text, action, onAction)`. After a chat crash the action opens the side chat again.
 - **Stream info.** Still a clone of Kick's card. `layoutInfoLines()` orders it as two lines and `applyInfoOverlayPrefs()` puts the choices on the wrapper as classes. The first load with the new look turns the picture, followers, tags and Kick's buttons off once, but only when the stream info was never customised (`withNewLook()`, `LOOK` in the saved settings).
 - **Overlay chat.** The slot's background is a gradient from its edge. Kick's cards, pop-ups and message box keep a solid fill, as described under *Layout Notes*.
+- **Checked live 2026-12-24** (0.37.0 with the fixes after it, Chrome, emulated fullscreen): the four Layout pictures, every settings page, the stream info with and without a viewer count, leaving fullscreen.
 - **Checked live 2026-12-22** in Chrome with emulated fullscreen: every page, the width presets, docking left, the stream info's places and backdrops, reset, overlay chat, leaving, and all five scripts together. Not checked: Safari, real fullscreen.
 
 ## Implementation Map
