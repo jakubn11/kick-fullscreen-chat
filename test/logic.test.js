@@ -40,7 +40,8 @@ const NON_DEFAULTS = {
   autoHideControls: false, openChatAsOverlay: true, restoreChatOnFullscreen: false,
   messagesOnly: true, idleDelayMs: 7000, muteAds: true, infoHidden: true, infoBgOpacity: 20,
   infoShowAvatar: false, infoShowName: false, infoShowFollowers: false,
-  infoShowViewers: false, infoShowTitle: false, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
+  infoShowRank: false,
+  infoShowViewers: false, infoShowUptime: false, infoShowTitle: false, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
   infoPosition: 'bottom-right', infoSize: 'large', infoStyle: 'glass', debug: true,
 };
 const reset = () => {
@@ -76,9 +77,10 @@ check('defaults', DEFAULTS, {
   chatWidth: 340, chatSide: 'right', overlayOpacity: 55, autoHideOverlayChat: true,
   autoHideControls: true, openChatAsOverlay: false, restoreChatOnFullscreen: true,
   messagesOnly: false, idleDelayMs: 4000, muteAds: false, infoHidden: false, infoBgOpacity: 60,
-  infoShowAvatar: false, infoShowName: true, infoShowFollowers: false,
-  infoShowViewers: true, infoShowTitle: true, infoShowCategory: true, infoShowTags: false, infoShowActions: false,
-  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
+  infoShowAvatar: true, infoShowName: true, infoShowFollowers: false,
+  infoShowRank: true,
+  infoShowViewers: true, infoShowUptime: true, infoShowTitle: true, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
+  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'solid', debug: false,
 });
 
 // ── applySettings: validation ──────────────────────────────────────────────
@@ -883,12 +885,12 @@ check('recordError never throws', recordThrew, false);
   check('Stream info: every choice on the one page, each under its name',
     infoPage().rows.filter(Boolean).map((r) => r.head || r.label),
     ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
-      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Soft', 'Solid', 'Glass', 'None', 'Opacity', 'Shown parts']);
+      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Solid', 'Soft', 'Glass', 'None', 'Shown parts']);
   check('the parts have a page of their own, tags and buttons included', labels(row(infoPage, 'Shown parts').page),
-    ['Picture', 'Name', 'Followers', 'Viewers', 'Title', 'Category', 'Tags', 'Buttons']);
+    ['Picture', 'Name', 'Followers', 'Rank', 'Viewers', 'Time live', 'Title', 'Category', 'Tags', 'Buttons']);
   const partsBefore = row(infoPage, 'Shown parts').value;
   row(infoPartsPage, 'Tags').flip();
-  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['4/8', '5/8']);
+  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['6/10', '7/10']);
   check('a switch changes its setting and nothing else',
     [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPartsPage, 'Tags').on], [true, true, true]);
   check('which Reset can then undo', labels(settingsPage).pop(), 'Reset settings');
@@ -900,8 +902,8 @@ check('recordError never throws', recordThrew, false);
   positions()[3].pick();
   check('a choice marks what is picked',
     [infoPosition, positions().map((r) => r.checked)], ['bottom-right', [false, false, false, true]]);
-  infoStyle = 'solid';
-  check('a solid backdrop has no opacity to set', labels(infoPage).includes('Opacity'), false);
+  infoStyle = 'soft';
+  check('only a see-through backdrop has an opacity to set', labels(infoPage).includes('Opacity'), true);
   reset();
   check('the width presets, the current one marked',
     chatPage().rows.filter((r) => r.pick).map((r) => [r.label, r.checked]),
@@ -933,12 +935,23 @@ check('recordError never throws', recordThrew, false);
   const old = { ...DEFAULTS };
   for (const [key] of INFO_PARTS) old[key] = true;
   const parts = (s) => INFO_PARTS.filter(([key]) => s[key]).map(([, part]) => part).join();
-  check('never touched: the new default', parts(withNewLook(old)), 'name,viewers,title,category');
+  check('never touched: the new default', parts(withNewLook(old)), 'avatar,name,rank,viewers,uptime,title');
   check('other settings stay', withNewLook({ ...old, chatWidth: 520 }).chatWidth, 520);
   check('one part turned off: kept as chosen',
-    parts(withNewLook({ ...old, infoShowAvatar: false })), 'name,followers,viewers,title,category,tags,actions');
+    parts(withNewLook({ ...old, infoShowAvatar: false })), 'name,followers,rank,viewers,uptime,title,category,tags,actions');
   check('moved to another corner: kept', parts(withNewLook({ ...old, infoPosition: 'top-right' })), parts(old));
   check('only once: a saved look is left alone', parts(withNewLook({ ...old, look: LOOK })), parts(old));
+  const second = { ...old, look: 2, infoStyle: 'soft' };
+  delete second.infoShowRank;
+  delete second.infoShowUptime;
+  for (const key of Object.keys(second).filter((k) => /^infoShow/.test(k))) second[key] = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'].includes(key);
+  check('the default of the look before: the bar and its parts',
+    [parts(withNewLook(second)), withNewLook(second).infoStyle], ['avatar,name,rank,viewers,uptime,title', 'solid']);
+  check('parts chosen in it stay, in the bar',
+    [parts(withNewLook({ ...second, infoShowTags: true })), withNewLook({ ...second, infoShowTags: true }).infoStyle],
+    ['name,viewers,title,category,tags', 'solid']);
+  check('a backdrop that was picked stays', withNewLook({ ...second, infoStyle: 'glass' }).infoStyle, 'glass');
+  check('the gradient picked again is kept', withNewLook({ ...second, look: LOOK }).infoStyle, 'soft');
 }
 
 // ── Kick's December 2026 redesign: chat bar, stream info card ──────────────
@@ -1001,6 +1014,14 @@ check('recordError never throws', recordThrew, false);
   // whole card; its display: contents parent would clone to nothing.
   t('div', {}, [newCard]);
   check('withActionColumn: a card holding the follow button stays itself', withActionColumn(newCard, null) === newCard, true);
+  // A wrapper between the card and the parent it shares with the buttons.
+  const nested = t('div', {}, [t('div', { 'data-testid': 'channel-avatar' })]);
+  const shared = t('div', {}, [t('div', {}, [nested]), t('div', {}, [follow()])]);
+  shared.getBoundingClientRect = nested.parentElement.getBoundingClientRect = () => ({ height: 100 });
+  shared.contains = (n) => n === 'player';
+  nested.parentElement.contains = () => false;
+  check('withActionColumn: looks past a wrapper', withActionColumn(nested, null) === shared, true);
+  check('withActionColumn: never a box with the player in it', withActionColumn(nested, 'player') === nested, true);
 
   // The viewer count: the card's shown copy, not the hidden mobile copy
   // (which never updates) or the chip inside the player.
@@ -1051,6 +1072,30 @@ check('recordError never throws', recordThrew, false);
     [eventPill.marked, language.marked, scroller.marked, lastTag === scroller], [true, true, true, true]);
   check('markTagPills: the category is no tag', category.marked, false);
 }
+
+// ── How long the stream has been live ──────────────────────────────────────
+{
+  const now = Date.parse('2026-12-24T23:15:45Z');
+  const label = (text, startedAt) => ({ textContent: text,
+    __reactFiber$x: { memoizedProps: {}, return: { memoizedProps: startedAt ? { startedAt } : null, return: null } } });
+  const at = (iso) => Date.parse(iso);
+  check('Kick\'s own start', startOf(label('04:55:08', '2026-12-24T18:20:37Z'), true, now), at('2026-12-24T18:20:37Z'));
+  check('without it, counted back from the time shown', startOf(label('04:55:08'), true, now), at('2026-12-24T18:20:37Z'));
+  check('a short one', startOf({ textContent: '12:05' }, true, now), at('2026-12-24T23:03:40Z'));
+  check('not on a VOD, where it is the spot being watched', startOf(label('04:55:08'), false, now), 0);
+  check('no time, no start', [startOf(label('Live', '2026-12-24T18:20:37Z'), true, now), startOf(label('720p'), true, now)], [0, 0]);
+  check('a start in the future or unreadable is none',
+    [startOf(label('0:01', '2027-01-01T00:00:00Z'), true, now), startOf(label('0:01', 'soon'), false, now)], [0, 0]);
+  check('said in hours and minutes', [uptimeText(17708000), uptimeText(3600000), uptimeText(725000), uptimeText(5000)], ['4h 55m', '1h', '12m', '1m']);
+  // Without a root it finds nothing, and the time was never counted back.
+  check('the video is always looked for somewhere',
+    readFile('kick-fullscreen-chat.user.js').includes('queryPlayerVideo()?'), false);
+}
+
+// ── The rank in the stream info ────────────────────────────────────────────
+check('Kick\'s label: the place, and the words', rankOf('#4Top hourly gifted subs'), { place: '#4', words: 'Top hourly gifted subs' });
+check('the words may come first', rankOf('Top gifted #12'), { place: '#12', words: 'Top gifted' });
+check('no number, no rank', [rankOf('Top gifted'), rankOf(''), rankOf(undefined), rankOf('#20250101')], [null, null, null, null]);
 
 // ── The stream info overlay's parts (0.34.0) ──────────────────────────────
 
@@ -1316,7 +1361,7 @@ check('recordError never throws', recordThrew, false);
 {
   const classes = new Set();
   let count = true;
-  let kickChip = {};
+  let kickChip = { matches: (sel) => sel === VIEWER_CHIP_SEL };
   let writes = 0;
   const attrs = {};
   const own = {};
@@ -1353,6 +1398,14 @@ check('recordError never throws', recordThrew, false);
   classes.delete('kfc-info-no-viewers');
   count = false;
   check('no count to show: the same', state(), ['', true]);
+  kickChip = { matches: () => false };
+  check('a chip that only says LIVE gives way', state(), ['count', false]);
+  classes.add('kfc-info-right');
+  check('LIVE stays when the overlay is in another corner', state(), ['', false]);
+  classes.delete('kfc-info-right');
+  classes.add('kfc-idle');
+  check('LIVE is back when the overlay fades', state(), ['', false]);
+  classes.delete('kfc-idle');
   kickChip = null;
   check('no chip either: nothing to make room for', state(), ['', false]);
   infoOverlay = null;

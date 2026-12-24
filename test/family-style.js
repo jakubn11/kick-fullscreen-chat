@@ -27,6 +27,7 @@ var EXCEPTIONS = {
   '#0e0e10':       "Kick's chat background, behind the side chat",
   'rgb(12,12,14)': "Kick's chat background, under the messages-only chat",
   '#000000':       "the black behind the video",
+  '#6ee7f9':       "the rank's icon in the stream info, as Kick's rank label is cyan",
 };
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────

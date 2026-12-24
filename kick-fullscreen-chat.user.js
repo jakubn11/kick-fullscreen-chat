@@ -92,6 +92,8 @@
       partName: 'Name',
       partFollowers: 'Followers',
       partViewers: 'Viewers',
+      partRank: 'Rank',
+      partUptime: 'Time live',
       partTitle: 'Title',
       partCategory: 'Category',
       partTags: 'Tags',
@@ -164,6 +166,8 @@
       partName: 'الاسم',
       partFollowers: 'المتابعون',
       partViewers: 'المشاهدون',
+      partRank: 'الترتيب',
+      partUptime: 'مدة البث',
       partTitle: 'العنوان',
       partCategory: 'الفئة',
       partTags: 'الوسوم',
@@ -236,6 +240,8 @@
       partName: 'Име',
       partFollowers: 'Последователи',
       partViewers: 'Зрители',
+      partRank: 'Място',
+      partUptime: 'Време на живо',
       partTitle: 'Заглавие',
       partCategory: 'Категория',
       partTags: 'Тагове',
@@ -308,6 +314,8 @@
       partName: 'Jméno',
       partFollowers: 'Sledující',
       partViewers: 'Diváci',
+      partRank: 'Pořadí',
+      partUptime: 'Doba vysílání',
       partTitle: 'Název',
       partCategory: 'Kategorie',
       partTags: 'Štítky',
@@ -380,6 +388,8 @@
       partName: 'Navn',
       partFollowers: 'Følgere',
       partViewers: 'Seere',
+      partRank: 'Placering',
+      partUptime: 'Tid live',
       partTitle: 'Titel',
       partCategory: 'Kategori',
       partTags: 'Tags',
@@ -452,6 +462,8 @@
       partName: 'Name',
       partFollowers: 'Follower',
       partViewers: 'Zuschauer',
+      partRank: 'Rang',
+      partUptime: 'Live seit',
       partTitle: 'Titel',
       partCategory: 'Kategorie',
       partTags: 'Tags',
@@ -524,6 +536,8 @@
       partName: 'Όνομα',
       partFollowers: 'Ακόλουθοι',
       partViewers: 'Θεατές',
+      partRank: 'Κατάταξη',
+      partUptime: 'Διάρκεια μετάδοσης',
       partTitle: 'Τίτλος',
       partCategory: 'Κατηγορία',
       partTags: 'Ετικέτες',
@@ -596,6 +610,8 @@
       partName: 'Nombre',
       partFollowers: 'Seguidores',
       partViewers: 'Espectadores',
+      partRank: 'Puesto',
+      partUptime: 'Tiempo en directo',
       partTitle: 'Título',
       partCategory: 'Categoría',
       partTags: 'Etiquetas',
@@ -668,6 +684,8 @@
       partName: 'Nimi',
       partFollowers: 'Seuraajat',
       partViewers: 'Katsojat',
+      partRank: 'Sijoitus',
+      partUptime: 'Lähetyksen kesto',
       partTitle: 'Otsikko',
       partCategory: 'Kategoria',
       partTags: 'Tunnisteet',
@@ -740,6 +758,8 @@
       partName: 'Nom',
       partFollowers: 'Abonnés',
       partViewers: 'Spectateurs',
+      partRank: 'Rang',
+      partUptime: 'Durée du direct',
       partTitle: 'Titre',
       partCategory: 'Catégorie',
       partTags: 'Tags',
@@ -812,6 +832,8 @@
       partName: 'Név',
       partFollowers: 'Követők',
       partViewers: 'Nézők',
+      partRank: 'Helyezés',
+      partUptime: 'Adás hossza',
       partTitle: 'Cím',
       partCategory: 'Kategória',
       partTags: 'Címkék',
@@ -884,6 +906,8 @@
       partName: 'Nama',
       partFollowers: 'Pengikut',
       partViewers: 'Penonton',
+      partRank: 'Peringkat',
+      partUptime: 'Lama siaran',
       partTitle: 'Judul',
       partCategory: 'Kategori',
       partTags: 'Tag',
@@ -956,6 +980,8 @@
       partName: 'Nome',
       partFollowers: 'Follower',
       partViewers: 'Spettatori',
+      partRank: 'Posizione in classifica',
+      partUptime: 'Durata della diretta',
       partTitle: 'Titolo',
       partCategory: 'Categoria',
       partTags: 'Tag',
@@ -1028,6 +1054,8 @@
       partName: '名前',
       partFollowers: 'フォロワー',
       partViewers: '視聴者数',
+      partRank: '順位',
+      partUptime: '配信時間',
       partTitle: 'タイトル',
       partCategory: 'カテゴリー',
       partTags: 'タグ',
@@ -1100,6 +1128,8 @@
       partName: '이름',
       partFollowers: '팔로워',
       partViewers: '시청자',
+      partRank: '순위',
+      partUptime: '방송 시간',
       partTitle: '제목',
       partCategory: '카테고리',
       partTags: '태그',
@@ -1172,6 +1202,8 @@
       partName: 'Naam',
       partFollowers: 'Volgers',
       partViewers: 'Kijkers',
+      partRank: 'Rang',
+      partUptime: 'Tijd live',
       partTitle: 'Titel',
       partCategory: 'Categorie',
       partTags: 'Tags',
@@ -1244,6 +1276,8 @@
       partName: 'Navn',
       partFollowers: 'Følgere',
       partViewers: 'Seere',
+      partRank: 'Plassering',
+      partUptime: 'Tid live',
       partTitle: 'Tittel',
       partCategory: 'Kategori',
       partTags: 'Tagger',
@@ -1316,6 +1350,8 @@
       partName: 'Nazwa',
       partFollowers: 'Obserwujący',
       partViewers: 'Widzowie',
+      partRank: 'Miejsce',
+      partUptime: 'Czas transmisji',
       partTitle: 'Tytuł',
       partCategory: 'Kategoria',
       partTags: 'Tagi',
@@ -1388,6 +1424,8 @@
       partName: 'Nome',
       partFollowers: 'Seguidores',
       partViewers: 'Espectadores',
+      partRank: 'Posição no ranking',
+      partUptime: 'Tempo ao vivo',
       partTitle: 'Título',
       partCategory: 'Categoria',
       partTags: 'Tags',
@@ -1460,6 +1498,8 @@
       partName: 'Nume',
       partFollowers: 'Urmăritori',
       partViewers: 'Spectatori',
+      partRank: 'Loc',
+      partUptime: 'Durata transmisiunii',
       partTitle: 'Titlu',
       partCategory: 'Categorie',
       partTags: 'Etichete',
@@ -1532,6 +1572,8 @@
       partName: 'Имя',
       partFollowers: 'Подписчики',
       partViewers: 'Зрители',
+      partRank: 'Место',
+      partUptime: 'Время в эфире',
       partTitle: 'Название',
       partCategory: 'Категория',
       partTags: 'Теги',
@@ -1604,6 +1646,8 @@
       partName: 'Meno',
       partFollowers: 'Sledujúci',
       partViewers: 'Diváci',
+      partRank: 'Poradie',
+      partUptime: 'Dĺžka vysielania',
       partTitle: 'Názov',
       partCategory: 'Kategória',
       partTags: 'Štítky',
@@ -1676,6 +1720,8 @@
       partName: 'Namn',
       partFollowers: 'Följare',
       partViewers: 'Tittare',
+      partRank: 'Placering',
+      partUptime: 'Tid live',
       partTitle: 'Titel',
       partCategory: 'Kategori',
       partTags: 'Taggar',
@@ -1748,6 +1794,8 @@
       partName: 'ชื่อ',
       partFollowers: 'ผู้ติดตาม',
       partViewers: 'ผู้ชม',
+      partRank: 'อันดับ',
+      partUptime: 'เวลาที่ถ่ายทอดสด',
       partTitle: 'ชื่อสตรีม',
       partCategory: 'หมวดหมู่',
       partTags: 'แท็ก',
@@ -1820,6 +1868,8 @@
       partName: 'Ad',
       partFollowers: 'Takipçiler',
       partViewers: 'İzleyiciler',
+      partRank: 'Sıra',
+      partUptime: 'Yayın süresi',
       partTitle: 'Başlık',
       partCategory: 'Kategori',
       partTags: 'Etiketler',
@@ -1892,6 +1942,8 @@
       partName: 'Ім’я',
       partFollowers: 'Підписники',
       partViewers: 'Глядачі',
+      partRank: 'Місце',
+      partUptime: 'Час в ефірі',
       partTitle: 'Назва',
       partCategory: 'Категорія',
       partTags: 'Теги',
@@ -1964,6 +2016,8 @@
       partName: 'Tên',
       partFollowers: 'Người theo dõi',
       partViewers: 'Người xem',
+      partRank: 'Thứ hạng',
+      partUptime: 'Thời gian phát trực tiếp',
       partTitle: 'Tiêu đề',
       partCategory: 'Danh mục',
       partTags: 'Thẻ',
@@ -2036,6 +2090,8 @@
       partName: '名称',
       partFollowers: '关注者',
       partViewers: '观众',
+      partRank: '排名',
+      partUptime: '已直播时长',
       partTitle: '标题',
       partCategory: '分类',
       partTags: '标签',
@@ -2112,13 +2168,16 @@
   const VIDEO_EL_ATTR = 'data-kfc-video-el';
   const VIDEO_OVERLAY_ATTR = 'data-kfc-video-overlay';
   const VIDEO_STRIP_ATTR = 'data-kfc-video-strip';
-  // On the element that holds the info overlay; "count" while the overlay is up
-  // with a viewer count of its own (see syncInfoHost).
+  // On the element that holds the info overlay; "count" while Kick's corner chip
+  // has to give way to it (see syncInfoHost).
   const INFO_HOST_ATTR = 'data-kfc-info-host';
   // The parts of Kick's chat that "Messages only" hides (see chatExtras).
   const CHAT_EXTRA_ATTR = 'data-kfc-chat-extra';
   // Kick's viewer-count chip, and the overlay's copy of it.
   const VIEWER_CHIP_SEL = '[data-testid="viewer-count"]';
+  // The chip in the player's corner. On a channel whose count Kick doesn't
+  // give, the same box says "LIVE" and has no test id.
+  const CORNER_CHIP_SEL = `:is(${VIEWER_CHIP_SEL}, [data-nosnippet].z-controls, [class*="next:top-4"][class*="next:left-4"])`;
   const CHAT_WIDTH = '340px';
   // Bounds for the draggable chat-width divider (px). Min keeps chat usable;
   // max is also capped to 60vw at drag time so chat never dominates.
@@ -2129,7 +2188,7 @@
   // chat instead of clamping. The slot dims mid-drag so the user sees the
   // close arming before committing.
   const CHAT_WIDTH_CLOSE_THRESHOLD = 180;
-  const INFO_MAX_WIDTH = '600px';
+  const INFO_MAX_WIDTH = '760px';
 
   // UI preferences. Persisted to localStorage (see loadSettings/saveSettings)
   // so they survive a page reload, and kept in memory across open/close and
@@ -2143,18 +2202,20 @@
   // and whether it shows unless the user says otherwise ("actions" is Kick's
   // follow / sub / share buttons). The first of each list below is the default.
   const INFO_PARTS = [
-    ['infoShowAvatar', 'avatar', 'partPicture', false],
+    ['infoShowAvatar', 'avatar', 'partPicture', true],
     ['infoShowName', 'name', 'partName', true],
     ['infoShowFollowers', 'followers', 'partFollowers', false],
+    ['infoShowRank', 'rank', 'partRank', true],
     ['infoShowViewers', 'viewers', 'partViewers', true],
+    ['infoShowUptime', 'uptime', 'partUptime', true],
     ['infoShowTitle', 'title', 'partTitle', true],
-    ['infoShowCategory', 'category', 'partCategory', true],
+    ['infoShowCategory', 'category', 'partCategory', false],
     ['infoShowTags', 'tags', 'partTags', false],
     ['infoShowActions', 'actions', 'partActions', false],
   ];
   const INFO_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
   const INFO_SIZES = ['medium', 'small', 'large'];
-  const INFO_STYLES = ['soft', 'solid', 'glass', 'none'];
+  const INFO_STYLES = ['solid', 'soft', 'glass', 'none'];
   const infoParts = Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on]));
   let infoPosition = INFO_POSITIONS[0];
   let infoSize = INFO_SIZES[0];
@@ -3390,7 +3451,7 @@
   // All access is wrapped in try/catch (private-mode / disabled storage).
   const SETTINGS_KEY = 'kfc-settings';
   // Which default look the saved settings were made with (see withNewLook).
-  const LOOK = 2;
+  const LOOK = 3;
   let saveTimer = 0;
   const saveSettings = () => {
     try {
@@ -3483,16 +3544,21 @@
     if (typeof s.debug === 'boolean') debugOn = s.debug;
   };
   // Every save writes every setting, so someone who never touched the stream
-  // info still has the old default saved: every part on. Those move on to the new
-  // one, once; anyone who changed a single thing in it keeps what they chose.
+  // info still has an old default saved: every part on, then the four of look 2.
+  // Those move on to the new one, once; anyone who changed a part keeps what they
+  // chose. The gradient was the default backdrop of every look before the bar,
+  // and a saved one doesn't say whether it was picked, so it moves on for all.
+  // A part an older version didn't have says nothing either way.
+  const LOOK_2_PARTS = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'];
   const withNewLook = (s) => {
     if (!s || typeof s !== 'object' || s.look >= LOOK) return s;
-    const untouched = INFO_PARTS.every(([key]) => s[key] !== false) &&
+    const untouched = INFO_PARTS.every(([key]) =>
+      !(key in s) || (s[key] !== false) === (s.look === 2 ? LOOK_2_PARTS.includes(key) : true)) &&
       (s.infoPosition ?? INFO_POSITIONS[0]) === INFO_POSITIONS[0] &&
-      (s.infoSize ?? INFO_SIZES[0]) === INFO_SIZES[0] &&
-      (s.infoStyle ?? INFO_STYLES[0]) === INFO_STYLES[0];
-    if (!untouched) return s;
-    return { ...s, ...Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on])) };
+      (s.infoSize ?? INFO_SIZES[0]) === INFO_SIZES[0];
+    const next = { ...s, infoStyle: s.infoStyle === 'soft' ? INFO_STYLES[0] : s.infoStyle };
+    if (!untouched) return next;
+    return { ...next, ...Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on])) };
   };
   const loadSettings = () => {
     let s;
@@ -4773,8 +4839,8 @@
         z-index: 2147483647 !important;
       }
 
-      /* The stream info: the title, then name · category · viewers, as plain
-         text over the picture. Copies of the parts of Kick's channel card, tied
+      /* The stream info: one rounded bar with the picture, the title over the
+         name, and the rank and viewers behind a thin line. Copies of the parts of Kick's channel card, tied
          to the fade of the control bar. */
       #${INFO_ID} {
         position: absolute;
@@ -4784,8 +4850,8 @@
         z-index: 2147483640;
         /* What is left between the chat and the edges. */
         max-width: calc(min(60%, 100% - var(--kfc-info-offset, 0px) - 3.5rem, ${INFO_MAX_WIDTH}) / var(--kfc-info-scale, 1));
-        padding: .75rem 1rem;
-        border-radius: 12px;
+        padding: 6px 20px;
+        border-radius: 999px;
         box-sizing: border-box;
         color: #fff;
         font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -4805,14 +4871,14 @@
       /* Kick's player shows its own viewer-count chip in this corner (1rem in,
          30px tall) and keeps it up when its controls fade. The line carries the
          same count, so the chip fades out while the line is up and back in when
-         it goes. Opacity only: the chip is Kick's node. syncInfoHost() says
+         it goes. So does the "LIVE" Kick puts there when it has no count. Opacity only: the chip is Kick's node. syncInfoHost() says
          when, on an attribute: a :has() on the fullscreen element made Chrome
          restyle or lay out the page on every change in it, chat messages
          included. */
-      [${INFO_HOST_ATTR}] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
+      [${INFO_HOST_ATTR}] > :not(#${INFO_ID}) ${CORNER_CHIP_SEL} {
         transition: opacity .2s ease;
       }
-      [${INFO_HOST_ATTR}="count"] > :not(#${INFO_ID}) ${VIEWER_CHIP_SEL} {
+      [${INFO_HOST_ATTR}="count"] > :not(#${INFO_ID}) ${CORNER_CHIP_SEL} {
         opacity: 0 !important;
       }
       #${INFO_ID}.kfc-info-right {
@@ -4825,8 +4891,7 @@
         top: auto;
         bottom: 8rem;
       }
-      /* The default look: no box, only a shade that fades out from the edge of
-         the picture, as Kick's own controls have at the bottom. */
+      /* Soft: no bar, only a shade that fades out from the edge of the picture, as Kick's own controls have at the bottom. */
       #${INFO_ID}.kfc-info-soft {
         top: 0;
         left: var(--kfc-info-offset, 0px);
@@ -4852,11 +4917,13 @@
         padding-top: calc(1rem + 30px + .5rem);
       }
       #${INFO_ID}.kfc-info-solid {
-        padding: 1rem;
-        background: #121417;
-        border-radius: 14px;
+        background: rgba(18,20,23,.88);
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 28px rgba(0,0,0,.4);
         text-shadow: none;
+      }
+      /* The picture follows the round end of the bar. */
+      #${INFO_ID}:is(.kfc-info-solid, .kfc-info-glass).kfc-info-pictured {
+        padding-inline-start: 6px;
       }
       #${INFO_ID}.kfc-info-glass {
         background: rgba(9,11,15,calc(var(--kfc-info-bg-opacity,.6) * .75));
@@ -4919,21 +4986,27 @@
         pointer-events: none !important;
       }
 
-      /* layoutInfoLines() puts the parts of Kick's card on two lines: the
-         title, then name · category · viewers. The boxes are ours; the parts in
-         them are copies with Kick's classes, hence the !important. */
+      /* layoutInfoLines() puts the parts of Kick's card in one row: the
+         picture, the title over the name, the rank and viewers, the buttons.
+         The boxes are ours; the parts in them are copies with Kick's classes,
+         hence the !important. */
       #${INFO_ID} .kfc-info-card {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 12px;
         width: fit-content;
+        min-height: 44px;
         max-width: 100%;
       }
       #${INFO_ID}.kfc-info-soft .kfc-info-card {
-        max-width: min(calc(100% / var(--kfc-info-scale, 1)), 720px);
+        max-width: min(calc(100% / var(--kfc-info-scale, 1)), ${INFO_MAX_WIDTH});
       }
       #${INFO_ID}.kfc-info-right .kfc-info-card {
         margin-left: auto;
+      }
+      #${INFO_ID} .kfc-info-void {
+        display: none !important;
       }
       #${INFO_ID} .kfc-info-lines {
         min-width: 0;
@@ -4946,11 +5019,17 @@
         max-width: 100% !important;
         background: none !important;
       }
+      /* Kick gives the title no width of its own (w-0 min-w-full), so the text
+         was as narrow as the line under it: a short name cut the title short. */
+      #${INFO_ID} .kfc-info-lines > * {
+        width: auto !important;
+        min-width: 0 !important;
+      }
       #${INFO_ID} .kfc-info-title,
       #${INFO_ID} .kfc-info-title * {
-        font-size: 18px !important;
+        font-size: 15px !important;
         font-weight: 700 !important;
-        line-height: 26px !important;
+        line-height: 19px !important;
         color: #fff !important;
       }
       /* Kick's short title box cuts the title off after one line; here it has
@@ -4965,7 +5044,8 @@
         overflow: hidden !important;
         text-overflow: ellipsis !important;
       }
-      #${INFO_ID} .kfc-info-title button {
+      /* Kick wraps the button's words in a span, which the rule above reaches. */
+      #${INFO_ID} .kfc-info-title :is(button, button *) {
         font-size: 12px !important;
         font-weight: 400 !important;
         color: #a9adb5 !important;
@@ -4977,14 +5057,15 @@
       }
       #${INFO_ID} .kfc-info-meta,
       #${INFO_ID} .kfc-info-meta * {
-        font-size: 14px !important;
+        font-size: 13px !important;
         font-weight: 400 !important;
-        line-height: 20px !important;
+        line-height: 18px !important;
         color: #a9adb5 !important;
         text-shadow: inherit;
       }
-      #${INFO_ID} .kfc-info-meta :is(a, .kfc-info-name, .kfc-info-name *) {
-        color: #fff !important;
+      #${INFO_ID} .kfc-info-meta svg {
+        width: 14px !important;
+        height: 14px !important;
       }
       #${INFO_ID} .kfc-info-meta > * {
         flex: 0 1 auto !important;
@@ -4992,37 +5073,121 @@
         /* Kick gives the name a whole line of its own. */
         min-width: 0 !important;
       }
+      #${INFO_ID} .kfc-info-name button {
+        gap: 5px !important;
+      }
       #${INFO_ID} .kfc-info-meta > .kfc-info-dot::before {
         content: '·';
         margin: 0 6px;
         color: #a9adb5;
       }
-      /* Kick gives the rank label beside the name ("#8 Top gifted") no width of
-         its own (w-0, grow). It takes its full width here, and on a narrow line
-         it is cut with an ellipsis before the name is: the shrink factor is
-         that large because a name losing even a fraction of a pixel gets an
-         ellipsis too. */
-      #${INFO_ID} .kfc-info-name > :has(> [data-slot="tag"]) {
-        flex: 0 100000 auto !important;
-        width: auto !important;
-      }
-      /* With no label the box is still there, and it would fill the line. */
+      /* What is left of the rank label's box once the label has moved to the
+         numbers would fill the line. */
       #${INFO_ID} .kfc-info-name > :empty {
         display: none !important;
-      }
-      #${INFO_ID} .kfc-info-name [data-slot="tag"] {
-        flex-shrink: 1 !important;
       }
       #${INFO_ID} .kfc-info-avatar {
         flex: none !important;
       }
-      #${INFO_ID} .kfc-info-actions {
+      #${INFO_ID} .kfc-info-avatar :is([data-testid="channel-avatar"], img) {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      #${INFO_ID} .kfc-info-stats {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 14px;
+      }
+      #${INFO_ID} .kfc-info-lines:not(.kfc-info-void) + .kfc-info-stats::before {
+        content: '';
+        width: 1px;
+        height: 28px;
+        background: rgba(255,255,255,.14);
+      }
+      #${INFO_ID} .kfc-info-stats > *,
+      #${INFO_ID} .kfc-info-rank button {
         display: flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+      #${INFO_ID} .kfc-info-stats > *,
+      #${INFO_ID} .kfc-info-stats > * :not(.text-transparent, svg, svg *) {
+        color: #fff !important;
+      }
+      #${INFO_ID} .kfc-info-stats > *,
+      #${INFO_ID} .kfc-info-stats > * * {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        line-height: 20px !important;
+        text-shadow: inherit;
+      }
+      #${INFO_ID} .kfc-info-stats > * svg {
+        flex: none !important;
+        width: 16px !important;
+        height: 16px !important;
+        color: #4ade80 !important;
+      }
+      #${INFO_ID} .kfc-info-rank svg {
+        color: #6ee7f9 !important;
+      }
+      #${INFO_ID} .kfc-info-uptime svg {
+        color: #a9adb5 !important;
+      }
+      /* The icon says what the number is, so only the number shows. The words
+         stay for screen readers. Kick's count is [icon] [[digits] " watching"],
+         and its digits roll, so nothing in them is rebuilt. */
+      #${INFO_ID} .kfc-info-rank :is(img, [title]) {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+        clip-path: inset(50%) !important;
+      }
+      #${INFO_ID} .kfc-info-stats > :is(${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline) > span {
+        gap: 0 !important;
+        font-size: 0 !important;
+      }
+      /* Kick's buttons are wide: in the bar they left no room for the title, so
+         they go in a row of their own beside it, away from the edge. */
+      #${INFO_ID} .kfc-info-actions {
+        position: absolute !important;
+        top: calc(100% + 14px);
+        left: 0;
+        display: flex !important;
+        width: max-content !important;
+        max-width: none !important;
         flex-direction: row !important;
-        flex-wrap: wrap !important;
         align-items: center !important;
         gap: .5rem !important;
-        margin-top: .5rem !important;
+        margin: 0 !important;
+      }
+      #${INFO_ID}.kfc-info-right .kfc-info-actions {
+        left: auto;
+        right: 0;
+      }
+      #${INFO_ID}.kfc-info-bottom .kfc-info-actions {
+        top: auto;
+        bottom: calc(100% + 14px);
+      }
+      /* Only the buttons are on: no bar to put them beside. */
+      #${INFO_ID}.kfc-info-buttons:not(.kfc-info-soft) {
+        padding: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+      }
+      #${INFO_ID}.kfc-info-buttons .kfc-info-actions {
+        position: static !important;
       }
       #${INFO_ID} .kfc-info-actions > * {
         align-self: auto !important;
@@ -5033,6 +5198,8 @@
       #${INFO_ID}.kfc-info-no-tags .kfc-info-tag,
       #${INFO_ID}.kfc-info-no-avatar .kfc-info-avatar,
       #${INFO_ID}.kfc-info-no-name .kfc-info-name,
+      #${INFO_ID}.kfc-info-no-rank .kfc-info-rank,
+      #${INFO_ID}.kfc-info-no-uptime .kfc-info-uptime,
       #${INFO_ID}.kfc-info-no-followers .kfc-info-followers,
       #${INFO_ID}.kfc-info-no-viewers :is(${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline),
       #${INFO_ID}.kfc-info-no-title .kfc-info-title,
@@ -6974,12 +7141,15 @@
     // card. Its parent is then a display: contents wrapper, which clones to a
     // box of no size.
     if (card.querySelector(INFO_ACTION_SELECTORS)) return card;
-    const parent = card.parentElement;
-    if (!parent || parent === document.body) return card;
-    if (player && parent.contains(player)) return card;
-    if (!parent.querySelector(INFO_ACTION_SELECTORS)) return card;
-    if (parent.getBoundingClientRect().height >= window.innerHeight * 0.7) return card;
-    return parent;
+    // Kick sometimes puts a wrapper or two between the card and that parent.
+    let parent = card.parentElement;
+    for (let i = 0; i < 3 && parent && parent !== document.body; i++) {
+      if (player && parent.contains(player)) return card;
+      if (parent.getBoundingClientRect().height >= window.innerHeight * 0.7) return card;
+      if (parent.querySelector(INFO_ACTION_SELECTORS)) return parent;
+      parent = parent.parentElement;
+    }
+    return card;
   };
 
   // Twitch-style streamer info overlay. We *clone* Kick's existing channel-info
@@ -7395,18 +7565,110 @@
     }
   };
 
-  // The marked parts on two lines of our own: the title, then the rest. Kick's
-  // boxes around them are left behind. A card with neither a name nor a title
-  // marked is one this script doesn't know, and stays as Kick laid it out.
+  // When the stream started, and the page that is true for. Kick's card doesn't
+  // say, but the player's control bar counts the time, in a component that is
+  // given the start. Kick takes the bar away as it fades, hence the memory.
+  let liveSince = { path: '', at: 0 };
+  let uptimeTimer = 0;
+  const UPTIME_ICON = ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M12 7.5V12l3 2'];
+  const CLOCK_RE = /^(?:(\d{1,3}):)?(\d{1,2}):(\d{2})$/;
+  // The start, off one of the bar's time labels: Kick's own `startedAt`, else
+  // counted back from the time it shows. The latter only on a live stream: on a
+  // VOD such a label is the spot being watched.
+  const startOf = (label, live, now) => {
+    const time = CLOCK_RE.exec((label.textContent || '').trim());
+    if (!time) return 0;
+    let at = 0;
+    try {
+      const key = Object.keys(label).find((k) => k.startsWith('__reactFiber$'));
+      let fiber = key && label[key];
+      for (let i = 0; i < 3 && fiber && !at; i++, fiber = fiber.return) {
+        at = Date.parse(fiber.memoizedProps?.startedAt) || 0;
+      }
+    } catch (_) {}
+    if (!at && live) at = now - ((+time[1] || 0) * 3600 + +time[2] * 60 + +time[3]) * 1000;
+    return at > 0 && at <= now + 60000 ? at : 0;
+  };
+  const readLiveSince = () => {
+    const path = window.location.pathname;
+    if (liveSince.path !== path) liveSince = { path, at: 0 };
+    // Kick's bar when it can be told; otherwise the whole player, until found.
+    const box = document.querySelector('[data-controls-bar]') || (liveSince.at ? null : findPlayerBox());
+    if (!box) return;
+    const live = queryPlayerVideo(document)?.duration === Infinity;
+    for (const label of box.querySelectorAll('span, time')) {
+      if (label.childElementCount || isKfcOwnedNode(label)) continue;
+      const at = startOf(label, live, Date.now());
+      if (at) {
+        liveSince.at = at;
+        return;
+      }
+    }
+  };
+  // "4h 55m", "12m", in Kick's language.
+  const uptimeText = (ms) => {
+    const minutes = Math.max(1, Math.floor(ms / 60000));
+    const lang = Object.prototype.hasOwnProperty.call(UI_TEXT, kickLang()) ? kickLang() : 'en';
+    const say = (n, unit) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return [h ? say(h, 'hour') : '', m || !h ? say(m, 'minute') : ''].filter(Boolean).join(' ');
+  };
+  const buildUptime = () => {
+    readLiveSince();
+    if (!liveSince.at) return null;
+    const node = familyNode('div', 'kfc-info-uptime', familyIcon(UPTIME_ICON, 16),
+      familyNode('span', '', uptimeText(Date.now() - liveSince.at)));
+    node.title = uiText().partUptime;
+    return node;
+  };
+  // Once a second, and writes only when the minute changed.
+  const syncUptime = () => {
+    readLiveSince();
+    const shown = infoOverlay?.querySelector('.kfc-info-uptime span');
+    if (!!shown !== !!liveSince.at) {
+      if (infoOverlay?.querySelector('.kfc-info-stats')) scheduleInfoReclone();
+      return;
+    }
+    const text = shown && uptimeText(Date.now() - liveSince.at);
+    if (shown && shown.textContent !== text) shown.textContent = text;
+  };
+
+  // Three bars, for the rank.
+  const RANK_ICON = ['M6 20v-6', 'M12 20V4', 'M18 20v-9'];
+  // Kick's label beside the name ("#4 Top hourly gifted subs") as a number with
+  // an icon. It stays Kick's node, with Kick's action on it, and says the rest
+  // when it is pointed at. A label without a number has no rank to show, and
+  // stays with the name as it is.
+  const takeRank = (cardClone) => {
+    const tag = cardClone.querySelector('.kfc-info-name [data-slot="tag"]');
+    const rank = rankOf(tag?.textContent);
+    if (!rank) return null;
+    tag.classList.add('kfc-info-rank');
+    tag.title = `${rank.place} ${rank.words}`.trim();
+    const box = tag.querySelector('button') || tag;
+    box.insertBefore(familyIcon(RANK_ICON, 16, 2.5), box.firstChild);
+    return tag;
+  };
+  const rankOf = (text) => {
+    const found = /#\s?(\d{1,4})(?!\d)/.exec(text || '');
+    return found && { place: `#${found[1]}`, words: text.replace(found[0], '').trim() };
+  };
+
+  // The marked parts in a row of our own: the picture, the title over the rest,
+  // the numbers, Kick's buttons. Kick's boxes around them are left behind. A
+  // card with neither a name nor a title marked is one this script doesn't
+  // know, and stays as Kick laid it out.
   const layoutInfoLines = (cardClone) => {
     const part = (name) => cardClone.querySelector(`.kfc-info-${name}`);
     if (!part('name') && !part('title')) return cardClone;
     const tags = Array.from(cardClone.querySelectorAll('.kfc-info-tag'))
       .filter((tag) => !tag.parentElement?.closest('.kfc-info-tag'));
     const viewers = cardClone.querySelector(`${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`);
-    const meta = familyNode('div', 'kfc-info-meta', part('name'), part('followers'), part('category'), viewers, ...tags);
-    const lines = familyNode('div', 'kfc-info-lines', part('title'), meta, part('actions'));
-    return familyNode('div', 'kfc-info-card', part('avatar'), lines);
+    const stats = familyNode('div', 'kfc-info-stats', takeRank(cardClone), viewers, buildUptime());
+    const meta = familyNode('div', 'kfc-info-meta', part('name'), part('followers'), part('category'), ...tags);
+    const lines = familyNode('div', 'kfc-info-lines', part('title'), meta);
+    return familyNode('div', 'kfc-info-card', part('avatar'), lines, stats, part('actions'));
   };
 
   const buildInfoClone = (source) => {
@@ -7596,7 +7858,8 @@
 
   // Kick's player shows its own viewer-count chip where the overlay sits by
   // default. The chip gives way while the overlay shows a count, and the
-  // overlay starts below it when it has none. In script rather than :has(),
+  // overlay starts below it when it has none. A chip that only says "LIVE"
+  // gives way to an overlay in its corner. In script rather than :has(),
   // which cost a page-wide restyle per change (see the CSS). Writes only what
   // changed: it runs on every frame the page changes.
   const syncInfoHost = () => {
@@ -7604,10 +7867,13 @@
     if (!host) return;
     const without = (name) => !infoOverlay.classList.contains(name);
     const hasCount = without('kfc-info-no-viewers') && !!infoOverlay.querySelector(VIEWER_CHIP_SEL);
-    const state = hasCount && without('kfc-hidden') && without('kfc-idle') ? 'count' : '';
+    const chips = Array.from(host.querySelectorAll(CORNER_CHIP_SEL)).filter((el) => !infoOverlay.contains(el));
+    const chipCounts = chips.some((el) => el.matches(VIEWER_CHIP_SEL));
+    const inCorner = without('kfc-info-right') && without('kfc-info-bottom') && without('kfc-info-empty');
+    const gives = hasCount || (chips.length > 0 && !chipCounts && inCorner);
+    const state = gives && without('kfc-hidden') && without('kfc-idle') ? 'count' : '';
     if (host.getAttribute(INFO_HOST_ATTR) !== state) host.setAttribute(INFO_HOST_ATTR, state);
-    const belowChip = !hasCount &&
-      Array.from(host.querySelectorAll(VIEWER_CHIP_SEL)).some((el) => !infoOverlay.contains(el));
+    const belowChip = !hasCount && chipCounts;
     if (infoOverlay.classList.contains('kfc-info-below-chip') !== belowChip) {
       infoOverlay.classList.toggle('kfc-info-below-chip', belowChip);
     }
@@ -7616,6 +7882,8 @@
   const INFO_PART_SEL = {
     avatar: '.kfc-info-avatar',
     name: '.kfc-info-name',
+    rank: '.kfc-info-rank',
+    uptime: '.kfc-info-uptime',
     followers: '.kfc-info-followers',
     viewers: `${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`,
     title: '.kfc-info-title',
@@ -7641,6 +7909,15 @@
       el.classList.toggle('kfc-info-dot', on && !first);
       if (on) first = false;
     }
+    // A box with nothing to show would still take its gap and the thin line.
+    for (const [box, parts] of [['lines', '.kfc-info-title, .kfc-info-meta > *'], ['stats', '.kfc-info-stats > *']]) {
+      infoOverlay.querySelector(`.kfc-info-${box}`)?.classList
+        .toggle('kfc-info-void', !Array.from(infoOverlay.querySelectorAll(parts)).some(shown));
+    }
+    const pictured = infoParts.infoShowAvatar && !!infoOverlay.querySelector(INFO_PART_SEL.avatar);
+    infoOverlay.classList.toggle('kfc-info-pictured', pictured);
+    infoOverlay.classList.toggle('kfc-info-buttons', !pictured && !!infoOverlay.querySelector('.kfc-info-card') &&
+      !infoOverlay.querySelector(':is(.kfc-info-lines, .kfc-info-stats):not(.kfc-info-void)'));
     infoOverlay.classList.toggle('kfc-info-empty',
       !INFO_PARTS.some(([key, part]) => infoParts[key] && infoOverlay.querySelector(INFO_PART_SEL[part])));
     infoOverlay.classList.toggle('kfc-info-right', infoPosition.endsWith('right'));
@@ -7690,6 +7967,7 @@
     infoOverlaySource = source;
     // Honour the user's show/hide preferences.
     applyInfoOverlayPrefs();
+    uptimeTimer = setInterval(syncUptime, 1000);
 
     // Re-clone the source on subtree / text mutations. Attribute mutations
     // are deliberately not observed — Kick's UI uses transitions driven by
@@ -7729,6 +8007,7 @@
     stopPopupAnchoring();
     overlayTwins = new Map();
     stopInfoSourceWatcher();
+    clearInterval(uptimeTimer);
     if (infoOverlayObserver) {
       infoOverlayObserver.disconnect();
       infoOverlayObserver = null;
@@ -7859,8 +8138,8 @@
   ];
   const infoSizes = (t = uiText()) => [['small', t.small], ['medium', t.medium], ['large', t.large]];
   const infoStyles = (t = uiText()) => [
-    ['soft', t.styleSoft],
     ['solid', t.styleSolid],
+    ['soft', t.styleSoft],
     ['glass', t.styleGlass],
     ['none', t.styleNone],
   ];
