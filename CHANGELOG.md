@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Kick's LIVE label no longer shows behind the picture or the title.** On channels where Kick doesn't give a viewer count, its label in the corner says "LIVE" instead. It now fades out while the stream info is up, as the count does.
 
 ### Changed
-- The design spec shared by the five scripts describes the new emote picker tab of kick-third-party-emotes. Nothing changes here.
+- The design spec shared by the five scripts describes the emote picker's tab of kick-third-party-emotes in the style of the menus. Nothing changes here.
 
 ## [0.37.0] - 2026-12-24
 
