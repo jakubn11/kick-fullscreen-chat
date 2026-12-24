@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Kick's "See original" button beside a translated title is small and grey again.** It showed as large and bold as the title, so the two read as one.
 
 ### Changed
-- The design spec shared by the five scripts describes the emote picker's tab of kick-third-party-emotes in the style of the menus. Nothing changes here.
+- The design spec shared by the five scripts describes the emote picker's tab of kick-third-party-emotes in the style of the menus, with a colour for each emote provider. Nothing changes here.
 
 ## [0.37.0] - 2026-12-24
 
