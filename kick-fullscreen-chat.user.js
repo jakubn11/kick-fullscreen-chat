@@ -3,7 +3,7 @@
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
 // @version      0.37.0
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
-// @author       jakubnl94@gmail.com
+// @author       jakubn11
 // @license      GPL-3.0-only
 // @icon         https://raw.githubusercontent.com/jakubn11/kick-fullscreen-chat/main/icon.svg
 // @match        https://kick.com/*

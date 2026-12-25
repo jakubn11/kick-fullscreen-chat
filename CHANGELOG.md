@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - **The stream info in fullscreen is one rounded bar.** The picture, the title with the name under it, and behind a thin line the channel's rank ("#4") and the number of viewers, each with an icon. Point at the rank to read what it is for. Next to the viewers is how long the stream has been live ("4h 55m"). The rank and the time have a switch each under **Shown parts**. The category is now off at first and can be turned on under **Shown parts**, as before. Everyone moves to the bar once, with the parts they had chosen; the gradient it had is still there as the **Soft** backdrop.
 - The design spec shared by the five scripts describes the emote picker's tab of kick-third-party-emotes in the style of the menus, with a colour for each emote provider. Nothing changes here.
+- The script's `@author` is now the GitHub username, `jakubn11`.
 
 ## [0.37.0] - 2026-12-24
 
@@ -1021,7 +1022,7 @@ All four were found by reading the code, not reproduced on live Kick. Each is co
 ## [0.8.4] - 2026-05-14
 
 ### Changed
-- Added `@author jakubnl94@gmail.com` and `@license GPL-3.0-only` to the userscript metadata header so userscript managers show author and license info next to the install dialog and update banner.
+- Added `@author` and `@license GPL-3.0-only` to the userscript metadata header so userscript managers show author and license info next to the install dialog and update banner.
 
 ## [0.8.3] - 2026-05-14
 
