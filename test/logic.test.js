@@ -80,7 +80,7 @@ check('defaults', DEFAULTS, {
   infoShowAvatar: true, infoShowName: true, infoShowFollowers: false,
   infoShowRank: true,
   infoShowViewers: true, infoShowUptime: true, infoShowTitle: true, infoShowCategory: false, infoShowTags: false, infoShowActions: false,
-  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'solid', debug: false,
+  infoPosition: 'top-left', infoSize: 'medium', infoStyle: 'soft', debug: false,
 });
 
 // ── applySettings: validation ──────────────────────────────────────────────
@@ -875,42 +875,43 @@ check('recordError never throws', recordThrew, false);
 // The pages are plain lists of rows (createFamilyMenu draws them).
 {
   reset();
-  const labels = (page) => page().rows.filter(Boolean).filter((r) => !r.line).map((r) => r.label);
+  const labels = (page) => page().rows.filter(Boolean).filter((r) => !r.line).map((r) => r.head || r.label);
   const row = (page, label) => page().rows.filter(Boolean).find((r) => r.label === label);
-  check('the first page: the layouts as pictures, the two switches used most, then the rest', labels(layoutPage),
-    ['Left', 'Right', 'Overlay', 'No chat', 'Stream info', 'Mute ads', 'More settings']);
-  check('the other settings: one row per topic', labels(settingsPage), ['Chat', 'Overlay', 'Stream info', 'Controls']);
+  check('the first page: the layouts as pictures, the chat, the stream, then the rest', labels(layoutPage),
+    ['Layout', 'Left', 'Right', 'Overlay', 'No chat', 'Chat', 'Compact', 'Default', 'Wide', 'Max',
+      'Open chat on fullscreen', 'Messages only', 'Stream info', 'Mute ads', 'More settings']);
+  check('the other settings: any width, then one row per topic', labels(settingsPage),
+    ['Chat width', 'Overlay', 'Stream info', 'Controls']);
   check('each says what it is set to', settingsPage().rows.filter((r) => r && r.page).map((r) => r.value),
-    ['340px', '55%', 'Top left', '4s']);
+    ['55%', 'Top left', '4s']);
   check('Stream info: every choice on the one page, each under its name',
-    infoPage().rows.filter(Boolean).map((r) => r.head || r.label),
-    ['Show stream info', 'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
-      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Solid', 'Soft', 'Glass', 'None', 'Shown parts']);
-  check('the parts have a page of their own, tags and buttons included', labels(row(infoPage, 'Shown parts').page),
-    ['Picture', 'Name', 'Followers', 'Rank', 'Viewers', 'Time live', 'Title', 'Category', 'Tags', 'Buttons']);
-  const partsBefore = row(infoPage, 'Shown parts').value;
-  row(infoPartsPage, 'Tags').flip();
-  check('and the row counts what is shown', [partsBefore, row(infoPage, 'Shown parts').value], ['6/10', '7/10']);
-  check('a switch changes its setting and nothing else',
-    [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPartsPage, 'Tags').on], [true, true, true]);
+    labels(infoPage),
+    ['Show stream info', 'Shown parts', 'Picture', 'Name', 'Followers', 'Rank', 'Viewers', 'Time live', 'Title', 'Category', 'Tags', 'Buttons',
+      'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
+      'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Solid', 'Soft', 'Glass', 'None', 'Opacity']);
+  const partsBefore = infoPage().status;
+  row(infoPage, 'Tags').flip();
+  check('and the header counts the parts shown', [partsBefore, infoPage().status], ['6/10', '7/10']);
+  check('a part changes its setting and nothing else',
+    [infoParts.infoShowTags, infoParts.infoShowTitle, row(infoPage, 'Tags').on], [true, true, true]);
   check('which Reset can then undo', labels(settingsPage).pop(), 'Reset settings');
   const resetRow = row(settingsPage, 'Reset settings');
   check('and asks before it does', [resetRow.danger, resetRow.confirm, resetRow.cancel], [true, 'Confirm reset', 'Cancel']);
   resetRow.run();
   check('Reset puts every default back', settings(), DEFAULTS);
-  const positions = () => infoPage().rows.slice(2, 6);
+  const positions = () => infoPage().rows.filter((r) => r && r.pick).slice(0, 4);
   positions()[3].pick();
   check('a choice marks what is picked',
     [infoPosition, positions().map((r) => r.checked)], ['bottom-right', [false, false, false, true]]);
-  infoStyle = 'soft';
-  check('only a see-through backdrop has an opacity to set', labels(infoPage).includes('Opacity'), true);
+  infoStyle = 'solid';
+  check('only a see-through backdrop has an opacity to set', labels(infoPage).includes('Opacity'), false);
   reset();
   check('the width presets, the current one marked',
-    chatPage().rows.filter((r) => r.pick).map((r) => [r.label, r.checked]),
+    layoutPage().rows.filter((r) => r && r.pick && !r.pic).map((r) => [r.label, r.checked]),
     [['Compact', false], ['Default', true], ['Wide', false], ['Max', false]]);
-  check('the slider sets any width between', [row(chatPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
+  check('the slider sets any width between', [row(settingsPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
   check('a width between presets picks none, and reads in px',
-    [chatPage().rows.some((r) => r.pick && r.checked), row(chatPage, 'Chat width').value], [false, '455px']);
+    [layoutPage().rows.some((r) => r && r.pick && !r.pic && r.checked), row(settingsPage, 'Chat width').value], [false, '455px']);
   const chosen = () => layoutPage().rows.filter((r) => r && r.pic && r.checked).map((r) => r.label).join();
   check('no chat open: that is the layout', chosen(), 'No chat');
   active = true;
@@ -925,7 +926,7 @@ check('recordError never throws', recordThrew, false);
   row(layoutPage, 'Right').pick();
   check('and comes back beside it', [chosen(), chatSide, overlayMode, openChatAsOverlay], ['Right', 'right', false, false]);
   document.documentElement.lang = 'cs';
-  check('the menu follows Kick\'s language', labels(layoutPage)[1], 'Vpravo');
+  check('the menu follows Kick\'s language', labels(layoutPage)[2], 'Vpravo');
   delete document.documentElement.lang;
   reset();
 }
@@ -945,13 +946,18 @@ check('recordError never throws', recordThrew, false);
   delete second.infoShowRank;
   delete second.infoShowUptime;
   for (const key of Object.keys(second).filter((k) => /^infoShow/.test(k))) second[key] = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'].includes(key);
-  check('the default of the look before: the bar and its parts',
-    [parts(withNewLook(second)), withNewLook(second).infoStyle], ['avatar,name,rank,viewers,uptime,title', 'solid']);
-  check('parts chosen in it stay, in the bar',
+  check('the default of look 2: the new parts',
+    [parts(withNewLook(second)), withNewLook(second).infoStyle], ['avatar,name,rank,viewers,uptime,title', 'soft']);
+  check('parts chosen in it stay',
     [parts(withNewLook({ ...second, infoShowTags: true })), withNewLook({ ...second, infoShowTags: true }).infoStyle],
-    ['name,viewers,title,category,tags', 'solid']);
+    ['name,viewers,title,category,tags', 'soft']);
   check('a backdrop that was picked stays', withNewLook({ ...second, infoStyle: 'glass' }).infoStyle, 'glass');
-  check('the gradient picked again is kept', withNewLook({ ...second, look: LOOK }).infoStyle, 'soft');
+  const third = { ...old, look: 3, infoStyle: 'solid', infoShowTags: true, infoShowRank: false };
+  check('the bar of look 3 becomes the gradient, its parts as chosen',
+    [withNewLook(third).infoStyle, parts(withNewLook(third)) === parts(third)], ['soft', true]);
+  check('another backdrop picked there stays', withNewLook({ ...third, infoStyle: 'none' }).infoStyle, 'none');
+  check('the bar picked again is kept', withNewLook({ ...second, look: LOOK, infoStyle: 'solid' }).infoStyle, 'solid');
+  check('the gradient picked is kept', withNewLook({ ...second, look: LOOK }).infoStyle, 'soft');
 }
 
 // ── Kick's December 2026 redesign: chat bar, stream info card ──────────────
