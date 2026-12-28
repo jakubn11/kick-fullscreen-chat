@@ -7864,8 +7864,11 @@
   let infoBodyCheckPending = false;
   const startInfoSourceWatcher = () => {
     stopInfoSourceWatcher();
-    infoBodyObserver = new MutationObserver(() => {
-      if (infoBodyCheckPending) return;
+    // Chat messages are most of what changes, and neither the sources nor
+    // Kick's chip is ever among them.
+    const isChat = ({ target }) => !!target.closest?.('.kfc-chat-slot, #chatroom-messages');
+    infoBodyObserver = new MutationObserver((mutations) => {
+      if (infoBodyCheckPending || mutations.every(isChat)) return;
       infoBodyCheckPending = true;
       requestAnimationFrame(() => {
         infoBodyCheckPending = false;
@@ -7898,7 +7901,7 @@
   // overlay starts below it when it has none. A chip that only says "LIVE"
   // gives way to an overlay in its corner. In script rather than :has(),
   // which cost a page-wide restyle per change (see the CSS). Writes only what
-  // changed: it runs on every frame the page changes.
+  // changed: it runs on every frame the page changes outside the chat.
   const syncInfoHost = () => {
     const host = infoOverlay?.parentElement;
     if (!host) return;
