@@ -27,14 +27,12 @@ var EXCEPTIONS = {
   '#0e0e10':       "Kick's chat background, behind the side chat",
   'rgb(12,12,14)': "Kick's chat background, under the messages-only chat",
   '#000000':       "the black behind the video",
-  '#6ee7f9':       "the rank's icon in the stream info, as Kick's rank label is cyan",
 };
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────
 var FAMILY = [
-  '#121417',          // surface: menus, notices, the control bar's group
-  '#181b1f',          // Kick's surface: what shows emotes
-  '#23272b',          // Kick's raised grey: a highlighted emote, the own-ban notice
+  '#121417',          // surface: menus and other cards
+  '#23272b',          // the Mark watched button when pointed at
   '#101013',          // icon.svg's square and the cut-outs in its mark
   '#ffffff',          // text
   '#a9adb5',          // quiet text
@@ -46,9 +44,9 @@ var FAMILY = [
   'rgb(0,0,0)',       // text shadows, gradients over the video
   'rgb(34,197,94)',   // the tint behind what is chosen
   'rgb(18,20,23)',    // the surface over the video, let through a little
-  'rgb(9,11,15)',     // Kick's dialog shadow, the dimming of a watched VOD
-  'rgb(248,113,113)', // an armed destructive row
-  'rgb(251,146,60)',  // the warning's tint
+  'rgb(9,11,15)',     // the dimming of a watched VOD
+  'rgb(248,113,113)', // behind a ban, an armed destructive button
+  'rgb(251,146,60)',  // behind a timeout, the warning
 ];
 var REPOS = ['kick-chat-utils', 'kick-fullscreen-chat', 'kick-quality-saver', 'kick-third-party-emotes', 'kick-vod-resume'];
 var SELF = SCRIPT.replace(/\.user\.js$/, '');
@@ -183,7 +181,7 @@ if (design !== null) {
 }
 
 // 5. Shape and type.
-var RADII = [6, 8, 10, 12, 14, 18, 20, 999];
+var RADII = [6, 8, 11, 12, 14, 16, 20, 999];
 var oddShape = {}, usedShape = {};
 function shape(key, bad) {
   if (!bad) return;

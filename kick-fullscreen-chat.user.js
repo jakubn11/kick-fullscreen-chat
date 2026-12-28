@@ -2215,7 +2215,7 @@
   ];
   const INFO_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
   const INFO_SIZES = ['medium', 'small', 'large'];
-  const INFO_STYLES = ['solid', 'soft', 'glass', 'none'];
+  const INFO_STYLES = ['soft', 'solid', 'glass', 'none'];
   const infoParts = Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on]));
   let infoPosition = INFO_POSITIONS[0];
   let infoSize = INFO_SIZES[0];
@@ -2544,9 +2544,9 @@
         box-sizing: border-box;
         height: 40px;
         margin: 0 6px;
-        padding: 3px;
+        padding: 2px;
         border-radius: 14px;
-        background: rgba(18,20,23,.88);
+        background: rgba(18,20,23,.94);
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
         pointer-events: auto;
       }
@@ -2562,9 +2562,9 @@
         box-sizing: border-box;
         width: auto;
         min-width: 40px;
-        height: 34px;
-        padding: 0 9px;
-        border-radius: 10px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 11px;
         color: #fff;
         font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         font-variant-numeric: tabular-nums;
@@ -2589,14 +2589,13 @@
         outline: 2px solid #22c55e;
         outline-offset: -2px;
       }
-      [${FAMILY_SLOT_ATTR}] > button[aria-pressed="false"] {
-        color: #a9adb5;
-      }
       [${FAMILY_SLOT_ATTR}] > button[aria-pressed="true"] {
         color: #22c55e;
       }
       [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] {
-        background: rgba(34,197,94,.15);
+        background: rgba(34,197,94,.18);
+      }
+      [${FAMILY_SLOT_ATTR}] > button[aria-expanded="true"] > svg {
         color: #4ade80;
       }
       [${FAMILY_SLOT_ATTR}] > button:disabled {
@@ -2616,12 +2615,12 @@
   }
 
   // ── Family: notice ─────────────────────────────────────────────────────────
-  // One line above the seek bar, with at most one button. It goes by itself after
+  // One line above the seek bar, with an icon and at most one button. It goes by itself after
   // `ms`, and waits while it is pointed at.
 
   const FAMILY_NOTICES_ATTR = 'data-kick-family-notices';
 
-  function familyNotice({ id, text, action = '', onAction = () => {}, ms = 8000, box: fallback = () => null }) {
+  function familyNotice({ id, text, icon = null, action = '', onAction = () => {}, ms = 8000, box: fallback = () => null }) {
     const host = document.fullscreenElement || document.webkitFullscreenElement || familyPlayer() || fallback();
     if (!host || host instanceof HTMLMediaElement) return null;
     familyNoticeStyles();
@@ -2632,7 +2631,7 @@
       box.setAttribute(FAMILY_NOTICES_ATTR, '');
       host.append(box);
     }
-    const node = familyNode('div', '', familyNode('span', '', text));
+    const node = familyNode('div', '', icon ? familyIcon(icon, 18) : null, familyNode('span', '', text));
     node.id = id;
     node.setAttribute('role', 'status');
     let timer = 0;
@@ -2682,7 +2681,7 @@
         gap: 6px;
         max-width: min(560px, calc(100% - 48px));
         color: #fff;
-        font: 600 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 500 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: start;
         pointer-events: none;
       }
@@ -2695,25 +2694,31 @@
         align-items: center;
         gap: 12px;
         box-sizing: border-box;
-        min-height: 44px;
+        min-height: 46px;
         padding: 5px 16px;
-        border-radius: 14px;
-        background: #121417;
+        border-radius: 16px;
+        background: rgba(18,20,23,.94);
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 28px rgba(0,0,0,.4);
         pointer-events: auto;
         animation: kick-family-notice-in .2s ease;
+      }
+      [${FAMILY_NOTICES_ATTR}] > div > svg {
+        flex: none;
+        margin-inline-end: -2px;
+        color: #22c55e;
       }
       [${FAMILY_NOTICES_ATTR}] button {
         flex: none;
         margin: 0;
         margin-inline-end: -11px;
-        min-height: 34px;
+        min-height: 36px;
         padding: 0 14px;
         border: 0;
-        border-radius: 10px;
+        border-radius: 11px;
         background: rgba(255,255,255,.08);
         color: #fff;
         font: inherit;
+        font-weight: 600;
         cursor: pointer;
       }
       [${FAMILY_NOTICES_ATTR}] button:hover {
@@ -2734,21 +2739,24 @@
   }
 
   // ── Family: menu ───────────────────────────────────────────────────────────
-  // A card with a title, a ✕ and one column of rows. `page` functions return
-  // `{ title, rows }` and are called again on every refresh, so a row never has
-  // to be kept in step by hand. Rows:
+  // A card with a header (an icon, a title and a line saying what is set now) and
+  // boxes of rows. `page` functions return `{ title, icon, status, more, rows }`
+  // and are called again on every refresh, so a row never has to be kept in step
+  // by hand. Rows:
+  //   { head, tag, columns }                      starts a box: its name, a value beside it,
+  //                                               how many choices go side by side
+  //   { line }                                    ends the box: what follows stands apart
   //   { page, label, value, icon }                opens another page
-  //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
-  //                                               chosen one lit in green
+  //   { pick, label, checked }                    neighbours share a grid, the chosen one
+  //                                               outlined in green
   //   … with { pic }                              a picture (a node) over the label
-  //   … with { level }                            a bar that high (0 to 1), lowest first; `lit` for those under the chosen one
-  //   … with { group }                            the track's name, for screen readers
-  //   { tap, label, title }                       neighbours share a grid of buttons
-  //   { head }                                    the name of the track under it
+  //   … with { wide }                             the last one: a whole line rather than
+  //                                               alone at the start of one
   //   { flip, label, on, icon }                   a switch
+  //   … with { chip, colour }                     a choice that goes on and off by itself
   //   { slide, label, value, min, max, step, now }
-  //   { run, label, danger, confirm, cancel }     confirm: asks once more
-  //   { label, value } text   { note }   { line } divider   { node }
+  //   { run, label, danger, confirm, cancel }     a button; confirm: asks once more
+  //   { label, value } text   { note }   { node }
   //   { warn, text }                              "Kick changed something"
   //   { remove, label, value, removeLabel }       an entry in a list
   // A page can be `{ title, strip }` instead: one row (a node) with no header.
@@ -2775,17 +2783,8 @@
       return node;
     };
 
-    const isLevel = (row) => row.level !== undefined;
-    const levelBar = (row) => {
-      const bar = familyNode('span', row.lit ? 'fm-level fm-lit' : 'fm-level');
-      bar.style.height = `${Math.round(24 + row.level * 68)}px`;
-      return bar;
-    };
-
     const renderRow = (row) => {
-      if (row.line) return familyNode('div', 'fm-line');
       if (row.node) return row.node;
-      if (row.head) return familyNode('div', 'fm-group', row.head);
       if (row.note) return familyNode('div', 'fm-note', row.note);
       if (row.warn) {
         const node = familyNode('div', 'fm-warn', familyNode('b', '', row.warn), familyNode('span', '', row.text));
@@ -2796,26 +2795,18 @@
         return button(row, () => { armed = null; stack.push(row.page); refresh(true); },
           row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
       }
+      if (row.pick || row.chip) {
+        const node = button(row, act(row.pick || row.flip), row.pic || null, label(row));
+        node.classList.add('fm-chip');
+        if (row.pic) node.classList.add('fm-pic');
+        if (row.colour) node.style.setProperty('--fm-colour', row.colour);
+        node.setAttribute('aria-pressed', String(!!(row.pick ? row.checked : row.on)));
+        return node;
+      }
       if (row.flip) {
         const node = button(row, act(row.flip), row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-switch', familyNode('i')));
         node.setAttribute('role', 'switch');
         node.setAttribute('aria-checked', String(!!row.on));
-        return node;
-      }
-      if (row.pick) {
-        const node = button(row, act(row.pick), row.pic || (isLevel(row) ? levelBar(row) : null), label(row));
-        node.setAttribute('aria-pressed', String(!!row.checked));
-        if (!row.unpin) return node;
-        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
-        unpin.title = row.unpinLabel;
-        unpin.setAttribute('aria-label', row.unpinLabel);
-        unpin.addEventListener('click', act(row.unpin));
-        return familyNode('div', 'fm-pair', node, unpin);
-      }
-      if (row.tap) {
-        const node = button(row, act(row.tap), label(row));
-        node.title = row.title;
-        node.setAttribute('aria-label', row.title);
         return node;
       }
       if (row.slide) {
@@ -2845,44 +2836,68 @@
           if (!row.confirm || isArmed) { act(row.run)(); return; }
           armed = row.label;
           refresh();
-        }, familyNode('span', 'fm-label', isArmed ? row.confirm : row.label), value(row));
+        }, familyNode('span', 'fm-label', isArmed ? row.confirm : row.label));
+        node.classList.add('fm-chip');
         if (row.danger) node.classList.add('fm-danger');
         if (!isArmed) return node;
         node.classList.add('fm-armed');
         const cancel = button(row, act(() => {}), familyNode('span', 'fm-label', row.cancel));
+        cancel.classList.add('fm-chip');
         return familyNode('div', 'fm-two', node, cancel);
       }
       return familyNode('div', 'fm-row fm-static', label(row), value(row));
     };
 
-    // Four go two by two, so none is left alone on a line.
-    const grid = (kind, name, cells) => {
-      const node = familyNode('div', kind, ...cells);
-      node.setAttribute('role', 'group');
-      if (name) node.setAttribute('aria-label', name);
-      const columns = kind.includes(' ') ? cells.length : cells.length === 4 ? 2 : Math.min(cells.length, 3);
-      node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
-      return node;
-    };
+    // Boxes of rows. What needs no box (a warning, a list, a button on its own)
+    // stands between them.
+    let grids = [];
     const renderRows = (rows) => {
       const nodes = [];
-      const kindOf = (row) => (row.pick ? `fm-track${row.pic ? ' fm-pics' : isLevel(row) ? ' fm-scale' : ''}` : row.tap ? 'fm-keys' : '');
-      let kind = '';
-      let cells = [];
-      let name = '';
-      const flush = () => {
-        if (cells.length) nodes.push(grid(kind, name, cells));
-        cells = [];
-        name = '';
+      let box = null;
+      let head = {};
+      let cells = null;
+      const startBox = (row) => {
+        head = row;
+        box = familyNode('div', 'fm-box', row.head
+          ? familyNode('div', 'fm-group', familyNode('span', 'fm-label', row.head), row.tag ? familyNode('span', 'fm-tag', row.tag) : null)
+          : null);
+        nodes.push(box);
       };
       for (const row of rows.filter(Boolean)) {
-        if (kindOf(row) !== kind) flush();
-        kind = kindOf(row);
-        if (row.head || row.group) name = row.head || row.group;
-        (kind ? cells : nodes).push(renderRow(row));
+        const chip = row.pick || row.chip;
+        if (!chip || row.head) cells = null;
+        if (row.line) { box = null; continue; }
+        if (row.head) { startBox(row); continue; }
+        if (!box && (row.warn || row.node || row.note || row.run)) {
+          nodes.push(renderRow(row));
+          continue;
+        }
+        if (!box) startBox({});
+        if (chip && !cells) {
+          cells = familyNode('div', 'fm-grid');
+          cells.setAttribute('role', 'group');
+          if (head.head) cells.setAttribute('aria-label', head.head);
+          grids.push({ node: cells, columns: head.columns || 0, wide: false });
+          box.appendChild(cells);
+        }
+        if (row.wide) grids[grids.length - 1].wide = true;
+        (cells || box).appendChild(renderRow(row));
       }
-      flush();
       return nodes;
+    };
+    // As many choices side by side as asked for, or as few as their words need in
+    // the language Kick is shown in.
+    const fit = () => {
+      for (const { node, columns, wide } of grids) {
+        const cells = Array.from(node.children);
+        const most = columns || (cells.length > 4 ? 3 : cells.length);
+        const last = cells[cells.length - 1];
+        for (const n of [most, 3, 2, 1].filter((k, i) => !i || (k < most && !(k === 3 && cells.length === 4)))) {
+          node.style.gridTemplateColumns = `repeat(${n}, minmax(min-content, 1fr))`;
+          last.style.gridColumn = wide && n > 1 && cells.length % n === 1 ? '1 / -1' : '';
+          if (!(node.scrollWidth > node.clientWidth)) break;
+        }
+      }
     };
 
     const place = () => {
@@ -2940,7 +2955,9 @@
       const scroll = fresh ? 0 : body.scrollTop;
       const page = stack[stack.length - 1]();
       card.classList.toggle('fm-strip', !!page.strip);
-      const title = familyNode('div', 'fm-title', page.title);
+      const status = page.status || page.more ? familyNode('div', 'fm-status',
+        page.status ? familyNode('b', '', String(page.status)) : null, page.status && page.more ? ' · ' : null, page.more) : null;
+      const title = familyNode('div', 'fm-names', familyNode('div', 'fm-title', page.title), status);
       const head = familyNode('div', 'fm-bar');
       const inner = stack.length > 1;
       if (inner || page.back) {
@@ -2952,15 +2969,19 @@
           else { close(); page.back(); }
         });
         head.append(back);
+      } else if (page.icon) {
+        head.append(familyNode('span', 'fm-mark', Array.isArray(page.icon) ? familyIcon(page.icon, 20) : page.icon));
       }
       const x = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.close, 18));
       x.setAttribute('aria-label', words().close);
       x.title = words().close;
       x.addEventListener('click', () => close());
       head.append(title, x);
+      grids = [];
       body = familyNode('div', 'fm-body', ...(page.strip ? [page.strip] : renderRows(page.rows)));
       card.setAttribute('aria-label', page.title);
       card.replaceChildren(...(page.strip ? [body] : [head, body]));
+      fit();
       body.scrollTop = scroll;
       if (before >= 0) {
         const list = focusables();
@@ -3082,7 +3103,7 @@
         z-index: 2147483647;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        width: min(340px, calc(100vw - 24px));
+        width: min(348px, calc(100vw - 24px));
         max-height: 76vh;
         overflow: hidden;
         border: 1px solid rgba(255,255,255,.08);
@@ -3090,7 +3111,7 @@
         background: #121417;
         box-shadow: 0 20px 60px rgba(0,0,0,.5);
         color: #fff;
-        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 500 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: start;
         animation: fm-in .12s ease-out;
       }
@@ -3116,18 +3137,42 @@
       ${root} .fm-bar {
         display: flex;
         align-items: center;
-        gap: 6px;
-        min-height: 56px;
-        padding: 4px 10px 0 20px;
+        gap: 12px;
+        padding: 16px 16px 12px;
       }
-      ${root} .fm-title {
+      ${root} .fm-mark {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(34,197,94,.14);
+        color: #22c55e;
+      }
+      ${root} .fm-mark > svg {
+        width: 20px;
+        height: 20px;
+      }
+      ${root} .fm-names {
         flex: 1;
         min-width: 0;
-        font: 600 17px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      ${root} .fm-title {
+        font: 600 17px/1.25 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: -.2px;
       }
-      ${root} .fm-bar > .fm-icon:first-child {
-        margin-inline-start: -12px;
+      ${root} .fm-status {
+        overflow: hidden;
+        color: #a9adb5;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      ${root} .fm-status > b {
+        color: #4ade80;
+        font-weight: 600;
       }
       ${root} .fm-icon {
         display: grid;
@@ -3136,12 +3181,25 @@
         width: 36px;
         height: 36px;
         padding: 0;
-        border-radius: 10px;
+        border-radius: 12px;
+      }
+      ${root} .fm-icon:hover,
+      ${root} .fm-icon:focus-visible,
+      ${root} .fm-bar > .fm-icon {
+        background-color: rgba(255,255,255,.08);
+      }
+      ${root} .fm-bar > .fm-icon:hover,
+      ${root} .fm-bar > .fm-icon:focus-visible {
+        background-color: rgba(255,255,255,.14);
       }
       ${root} .fm-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 10px;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 4px 12px 12px;
+        padding: 0 16px 16px;
         scrollbar-width: thin;
         scrollbar-color: rgba(255,255,255,.14) transparent;
       }
@@ -3153,26 +3211,65 @@
         border-radius: 14px;
       }
       ${root}.fm-strip .fm-body {
+        display: block;
         overflow: visible;
         padding: 3px;
+      }
+      ${root} .fm-box {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 8px 14px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.05);
+      }
+      ${root} .fm-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        font-weight: 600;
+      }
+      ${root} .fm-tag,
+      ${root} .fm-head > .fm-value {
+        flex: none;
+        max-width: 60%;
+        overflow: hidden;
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: rgba(34,197,94,.14);
+        color: #4ade80;
+        font: 600 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       ${root} .fm-row {
         display: flex;
         align-items: center;
         gap: 12px;
         width: 100%;
-        min-height: 44px;
-        padding: 6px 8px;
-        border-radius: 12px;
+        min-height: 40px;
+        padding: 4px 8px;
+        border-radius: 11px;
+      }
+      /* The wash of a row pointed at reaches past its words, which line up with
+         the box's name. */
+      ${root} .fm-box > .fm-row:not(.fm-chip) {
+        width: calc(100% + 16px);
+        margin-inline: -8px;
+      }
+      ${root} button.fm-row:hover,
+      ${root} button.fm-row:focus-visible {
+        background-color: rgba(255,255,255,.05);
       }
       ${root} .fm-row > svg:first-child {
-        color: #a9adb5;
+        color: #22c55e;
       }
       ${root} .fm-label {
         flex: 1;
         min-width: 0;
       }
-      ${root} .fm-value {
+      ${root} .fm-row > .fm-value {
         flex: none;
         max-width: 50%;
         color: #a9adb5;
@@ -3185,144 +3282,81 @@
         margin-inline-start: -8px;
         color: #a9adb5;
       }
-      ${root} .fm-head > .fm-value {
-        color: #fff;
-        font-weight: 600;
-      }
       ${root} .fm-static {
         cursor: default;
       }
+      ${root} .fm-static > .fm-value {
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: rgba(255,255,255,.08);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+      }
       ${root} .fm-static > .fm-icon {
-        margin: -4px -4px -4px 0;
+        margin: -2px -8px;
         color: #a9adb5;
       }
-      ${root} button.fm-row:hover,
-      ${root} button.fm-row:focus-visible,
-      ${root} .fm-icon:hover,
-      ${root} .fm-icon:focus-visible {
-        background-color: rgba(255,255,255,.05);
-      }
-      ${root} .fm-track,
-      ${root} .fm-keys {
+      ${root} .fm-grid {
         display: grid;
-        gap: 4px;
-        margin: 4px 4px 10px;
-      }
-      ${root} .fm-track {
-        padding: 4px;
-        border-radius: 14px;
-        background: rgba(255,255,255,.05);
-      }
-      ${root} .fm-keys {
         gap: 8px;
+        padding: 4px 0 6px;
       }
-      ${root} .fm-track .fm-row,
-      ${root} .fm-keys .fm-row {
+      ${root} button.fm-chip {
         justify-content: center;
-        min-height: 40px;
         padding: 4px 6px;
-        border-radius: 10px;
+        border: 1.5px solid transparent;
+        background-color: rgba(255,255,255,.08);
+        font: 600 13px/1.25 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
         text-align: center;
       }
-      ${root} .fm-keys .fm-row,
-      ${root} .fm-two > .fm-row {
-        background-color: rgba(255,255,255,.08);
-        font-weight: 600;
-      }
-      ${root} .fm-keys .fm-row:hover,
-      ${root} .fm-keys .fm-row:focus-visible,
-      ${root} .fm-two > .fm-row:hover,
-      ${root} .fm-two > .fm-row:focus-visible {
+      ${root} button.fm-chip:hover,
+      ${root} button.fm-chip:focus-visible {
         background-color: rgba(255,255,255,.14);
       }
-      ${root} .fm-track > [aria-pressed="true"],
-      ${root} .fm-track > .fm-pair {
-        border-radius: 10px;
-        background-color: rgba(34,197,94,.15);
-        color: #4ade80;
-        font-weight: 600;
+      ${root} button.fm-chip[aria-pressed="true"] {
+        border-color: var(--fm-colour, #22c55e);
+        background-color: rgba(34,197,94,.14);
       }
-      ${root} .fm-pics .fm-row {
+      ${root} button.fm-chip[aria-pressed="true"]:hover {
+        background-color: rgba(34,197,94,.18);
+      }
+      ${root} button.fm-chip[style*="--fm-colour"][aria-pressed="true"] {
+        background-color: color-mix(in srgb, var(--fm-colour) 14%, transparent);
+      }
+      ${root} button.fm-pic {
         flex-direction: column;
         justify-content: flex-start;
         gap: 6px;
-        padding: 6px 2px 8px;
-        font-size: 13px;
-        line-height: 1.25;
+        padding: 9px 4px 8px;
       }
-      ${root} .fm-pics .fm-row > svg {
+      ${root} .fm-pic > svg:first-child {
         width: 100%;
-        max-width: 72px;
+        max-width: 60px;
         height: auto;
+        color: #a9adb5;
       }
-      ${root} .fm-pics [aria-pressed="true"] > svg {
-        color: #4ade80;
+      ${root} .fm-pic[aria-pressed="true"] > svg:first-child {
+        color: #22c55e;
       }
-      ${root} .fm-pics .fm-label,
-      ${root} .fm-scale .fm-label {
+      ${root} .fm-pic .fm-label {
         flex: none;
         max-width: 100%;
       }
-      ${root} .fm-scale {
-        align-items: end;
-        padding: 14px 8px 4px;
-      }
-      ${root} .fm-scale .fm-row {
-        flex-direction: column;
-        gap: 6px;
-        padding: 0 0 6px;
-        font-size: 12px;
-      }
-      ${root} .fm-scale .fm-row,
-      ${root} .fm-scale .fm-row:hover {
-        background: none;
-      }
-      ${root} .fm-level {
-        width: 100%;
-        border-radius: 8px;
-        background: rgba(255,255,255,.08);
-      }
-      ${root} .fm-scale .fm-lit {
-        background: rgba(255,255,255,.28);
-      }
-      ${root} .fm-scale .fm-row:hover > .fm-level {
-        background: rgba(255,255,255,.4);
-      }
-      ${root} .fm-scale [aria-pressed="true"] > .fm-level,
-      ${root} .fm-scale [aria-pressed="true"]:hover > .fm-level {
-        background: #22c55e;
-      }
-      ${root} .fm-pair {
-        display: flex;
-        align-items: center;
-      }
-      ${root} .fm-pair > .fm-row {
-        flex: 1;
-        width: auto;
-        padding-inline-end: 0;
-      }
-      ${root} .fm-pair > .fm-icon {
-        width: 26px;
-        height: 40px;
-      }
-      ${root} .fm-pair > .fm-row:hover {
-        background: none;
+      ${root} .fm-box > .fm-chip,
+      ${root} .fm-box > .fm-two {
+        margin: 2px 0 6px;
       }
       ${root} .fm-two {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
-        margin: 4px 4px 0;
-      }
-      ${root} .fm-two > .fm-row {
-        text-align: center;
       }
       ${root} .fm-danger {
         color: #fca5a5;
       }
-      ${root} button.fm-danger:hover,
-      ${root} button.fm-danger:focus-visible,
-      ${root} .fm-two > .fm-armed {
+      ${root} .fm-two > button.fm-armed {
         background-color: rgba(248,113,113,.18);
       }
       ${root} .fm-switch {
@@ -3351,21 +3385,22 @@
         transform: translateX(18px);
       }
       ${root} .fm-slide {
-        padding: 10px 8px 12px;
+        padding: 6px 0 10px;
       }
       ${root} .fm-head {
         display: flex;
+        align-items: center;
         gap: 12px;
         margin-bottom: 8px;
       }
       ${root} input[type="range"] {
         display: block;
         width: 100%;
-        height: 20px;
+        height: 24px;
         margin: 0;
         border-radius: 8px;
-        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 4px no-repeat,
-          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 4px no-repeat;
+        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 6px no-repeat,
+          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 6px no-repeat;
         appearance: none;
         -webkit-appearance: none;
         cursor: pointer;
@@ -3374,8 +3409,8 @@
         background-position: right;
       }
       ${root} input[type="range"]::-webkit-slider-thumb {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         border: 0;
         border-radius: 50%;
         background: #fff;
@@ -3383,36 +3418,27 @@
         -webkit-appearance: none;
       }
       ${root} input[type="range"]::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         border: 0;
         border-radius: 50%;
         background: #fff;
         box-shadow: 0 1px 4px rgba(0,0,0,.5);
       }
-      ${root} .fm-line {
-        height: 1px;
-        margin: 6px 8px;
-        background: rgba(255,255,255,.08);
-      }
-      ${root} .fm-group {
-        padding: 10px 8px 2px;
-        color: #a9adb5;
-        font: 600 13px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      }
       ${root} .fm-note {
-        padding: 4px 8px 8px;
+        padding: 2px 0 6px;
         color: #a9adb5;
         font-size: 12px;
+      }
+      ${root} .fm-body > .fm-note {
+        padding: 0 2px;
       }
       ${root} .fm-warn {
         display: grid;
         gap: 4px;
-        margin: 4px 4px 8px;
-        padding: 10px 12px;
-        border: 1px solid rgba(251,146,60,.35);
-        border-radius: 12px;
-        background: rgba(251,146,60,.12);
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(251,146,60,.18);
       }
       ${root} .fm-warn > b {
         font-weight: 600;
@@ -3430,7 +3456,6 @@
         text-align: center;
       }
       ${root} .fm-warn > span {
-        color: #a9adb5;
         font-size: 12px;
       }
       @keyframes fm-in {
@@ -3451,7 +3476,7 @@
   // All access is wrapped in try/catch (private-mode / disabled storage).
   const SETTINGS_KEY = 'kfc-settings';
   // Which default look the saved settings were made with (see withNewLook).
-  const LOOK = 3;
+  const LOOK = 4;
   let saveTimer = 0;
   const saveSettings = () => {
     try {
@@ -3546,19 +3571,19 @@
   // Every save writes every setting, so someone who never touched the stream
   // info still has an old default saved: every part on, then the four of look 2.
   // Those move on to the new one, once; anyone who changed a part keeps what they
-  // chose. The gradient was the default backdrop of every look before the bar,
-  // and a saved one doesn't say whether it was picked, so it moves on for all.
+  // chose. The bar was the default backdrop of look 3 only, and a saved one
+  // doesn't say whether it was picked, so there it moves on for all.
   // A part an older version didn't have says nothing either way.
   const LOOK_2_PARTS = ['infoShowName', 'infoShowViewers', 'infoShowTitle', 'infoShowCategory'];
   const withNewLook = (s) => {
     if (!s || typeof s !== 'object' || s.look >= LOOK) return s;
+    if (s.look === 3) return { ...s, infoStyle: s.infoStyle === 'solid' ? INFO_STYLES[0] : s.infoStyle };
     const untouched = INFO_PARTS.every(([key]) =>
       !(key in s) || (s[key] !== false) === (s.look === 2 ? LOOK_2_PARTS.includes(key) : true)) &&
       (s.infoPosition ?? INFO_POSITIONS[0]) === INFO_POSITIONS[0] &&
       (s.infoSize ?? INFO_SIZES[0]) === INFO_SIZES[0];
-    const next = { ...s, infoStyle: s.infoStyle === 'soft' ? INFO_STYLES[0] : s.infoStyle };
-    if (!untouched) return next;
-    return { ...next, ...Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on])) };
+    if (!untouched) return s;
+    return { ...s, ...Object.fromEntries(INFO_PARTS.map(([key, , , on]) => [key, on])) };
   };
   const loadSettings = () => {
     let s;
@@ -4600,17 +4625,19 @@
          transparency is keyed on a class on our own chat slot, which Kick
          never touches. */
       .kfc-chat-slot.kfc-overlay {
-        /* A shade that fades into the picture, not a box. */
-        background: linear-gradient(var(--kfc-overlay-to, to left),
-          rgba(9,11,15,calc(var(--kfc-overlay-opacity,.55) * 1.25)),
-          rgba(9,11,15,calc(var(--kfc-overlay-opacity,.55) * .55)));
+        /* A card with a margin around it. Cut out of the slot rather than moved
+           in it: the divider, Kick's controls and the drag all go by the slot. */
+        padding: 12px 12px 12px 0;
+        clip-path: inset(12px 12px 12px 0 round 20px);
+        background: rgba(18,20,23,calc(var(--kfc-overlay-opacity,.55) * 1.3));
         transition: opacity .2s ease;
         /* Readability for chat text over video, since Kick's own opaque
            backgrounds are stripped below. Same trick as the info overlay. */
         text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5);
       }
       html.kfc-chat-left .kfc-chat-slot.kfc-overlay {
-        --kfc-overlay-to: to right;
+        padding: 12px 0 12px 12px;
+        clip-path: inset(12px 0 12px 12px round 20px);
       }
       .kfc-chat-slot.kfc-overlay.kfc-overlay-idle {
         opacity: 0;
@@ -4766,6 +4793,10 @@
         background: rgba(255,255,255,.14);
         transition: background .12s ease;
       }
+      /* Over the stream the chat is a card, and has no edge to draw. */
+      .kfc-chat-slot.kfc-overlay ~ #${RESIZE_ID}:not(:hover, .kfc-dragging)::after {
+        background: transparent;
+      }
       #${RESIZE_ID}:hover::after,
       #${RESIZE_ID}.kfc-dragging::after {
         background: #22c55e;
@@ -4839,8 +4870,8 @@
         z-index: 2147483647 !important;
       }
 
-      /* The stream info: one rounded bar with the picture, the title over the
-         name, and the rank and viewers behind a thin line. Copies of the parts of Kick's channel card, tied
+      /* The stream info: the picture, the title, and under it the name, the
+         viewers, the time live and the rank in one line. Copies of the parts of Kick's channel card, tied
          to the fade of the control bar. */
       #${INFO_ID} {
         position: absolute;
@@ -4850,8 +4881,8 @@
         z-index: 2147483640;
         /* What is left between the chat and the edges. */
         max-width: calc(min(60%, 100% - var(--kfc-info-offset, 0px) - 3.5rem, ${INFO_MAX_WIDTH}) / var(--kfc-info-scale, 1));
-        padding: 6px 20px;
-        border-radius: 999px;
+        padding: 10px 18px;
+        border-radius: 20px;
         box-sizing: border-box;
         color: #fff;
         font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -4917,13 +4948,12 @@
         padding-top: calc(1rem + 30px + .5rem);
       }
       #${INFO_ID}.kfc-info-solid {
-        background: rgba(18,20,23,.88);
+        background: rgba(18,20,23,.94);
         box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 28px rgba(0,0,0,.4);
         text-shadow: none;
       }
-      /* The picture follows the round end of the bar. */
       #${INFO_ID}:is(.kfc-info-solid, .kfc-info-glass).kfc-info-pictured {
-        padding-inline-start: 6px;
+        padding-inline-start: 12px;
       }
       #${INFO_ID}.kfc-info-glass {
         background: rgba(9,11,15,calc(var(--kfc-info-bg-opacity,.6) * .75));
@@ -4986,17 +5016,17 @@
         pointer-events: none !important;
       }
 
-      /* layoutInfoLines() puts the parts of Kick's card in one row: the
-         picture, the title over the name, the rank and viewers, the buttons.
+      /* layoutInfoLines() puts the parts of Kick's card in a small grid: the
+         picture, and beside it the title over the name and the numbers.
          The boxes are ours; the parts in them are copies with Kick's classes,
          hence the !important. */
       #${INFO_ID} .kfc-info-card {
         position: relative;
-        display: flex;
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        align-content: center;
         align-items: center;
-        gap: 12px;
         width: fit-content;
-        min-height: 44px;
         max-width: 100%;
       }
       #${INFO_ID}.kfc-info-soft .kfc-info-card {
@@ -5009,7 +5039,16 @@
         display: none !important;
       }
       #${INFO_ID} .kfc-info-lines {
-        min-width: 0;
+        display: contents;
+      }
+      #${INFO_ID} .kfc-info-title {
+        grid-area: 1 / 2 / auto / -1;
+      }
+      #${INFO_ID} .kfc-info-meta {
+        grid-area: 2 / 2;
+      }
+      #${INFO_ID} .kfc-info-stats {
+        grid-area: 2 / 3;
       }
       #${INFO_ID} .kfc-info-lines > *,
       #${INFO_ID} .kfc-info-meta > *,
@@ -5027,9 +5066,9 @@
       }
       #${INFO_ID} .kfc-info-title,
       #${INFO_ID} .kfc-info-title * {
-        font-size: 15px !important;
+        font-size: 19px !important;
         font-weight: 700 !important;
-        line-height: 19px !important;
+        line-height: 25px !important;
         color: #fff !important;
       }
       /* Kick's short title box cuts the title off after one line; here it has
@@ -5057,11 +5096,15 @@
       }
       #${INFO_ID} .kfc-info-meta,
       #${INFO_ID} .kfc-info-meta * {
-        font-size: 13px !important;
-        font-weight: 400 !important;
-        line-height: 18px !important;
-        color: #a9adb5 !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        line-height: 22px !important;
+        color: #fff !important;
         text-shadow: inherit;
+      }
+      #${INFO_ID} .kfc-info-name,
+      #${INFO_ID} .kfc-info-name * {
+        font-weight: 600 !important;
       }
       #${INFO_ID} .kfc-info-meta svg {
         width: 14px !important;
@@ -5087,29 +5130,27 @@
         display: none !important;
       }
       #${INFO_ID} .kfc-info-avatar {
-        flex: none !important;
+        grid-area: 1 / 1 / 3 / 2;
+        margin-inline-end: 14px !important;
       }
       #${INFO_ID} .kfc-info-avatar :is([data-testid="channel-avatar"], img) {
-        width: 44px !important;
-        height: 44px !important;
+        width: 52px !important;
+        height: 52px !important;
       }
       #${INFO_ID} .kfc-info-stats {
         display: flex;
-        flex: none;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 14px;
+        gap: 0 16px;
       }
-      #${INFO_ID} .kfc-info-lines:not(.kfc-info-void) + .kfc-info-stats::before {
-        content: '';
-        width: 1px;
-        height: 28px;
-        background: rgba(255,255,255,.14);
+      #${INFO_ID} .kfc-info-lines:not(.kfc-info-void) + .kfc-info-stats {
+        margin-inline-start: 16px;
       }
       #${INFO_ID} .kfc-info-stats > *,
       #${INFO_ID} .kfc-info-rank button {
         display: flex !important;
         align-items: center !important;
-        gap: 7px !important;
+        gap: 5px !important;
         width: auto !important;
         height: auto !important;
         max-width: none !important;
@@ -5126,21 +5167,15 @@
       #${INFO_ID} .kfc-info-stats > *,
       #${INFO_ID} .kfc-info-stats > * * {
         font-size: 14px !important;
-        font-weight: 600 !important;
-        line-height: 20px !important;
+        font-weight: 500 !important;
+        line-height: 22px !important;
         text-shadow: inherit;
       }
       #${INFO_ID} .kfc-info-stats > * svg {
         flex: none !important;
         width: 16px !important;
         height: 16px !important;
-        color: #4ade80 !important;
-      }
-      #${INFO_ID} .kfc-info-rank svg {
-        color: #6ee7f9 !important;
-      }
-      #${INFO_ID} .kfc-info-uptime svg {
-        color: #a9adb5 !important;
+        color: #22c55e !important;
       }
       /* The icon says what the number is, so only the number shows. The words
          stay for screen readers. Kick's count is [icon] [[digits] " watching"],
@@ -5153,6 +5188,8 @@
         clip-path: inset(50%) !important;
       }
       #${INFO_ID} .kfc-info-stats > :is(${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline) > span {
+        display: flex !important;
+        align-items: center !important;
         gap: 0 !important;
         font-size: 0 !important;
       }
@@ -7655,8 +7692,8 @@
     return found && { place: `#${found[1]}`, words: text.replace(found[0], '').trim() };
   };
 
-  // The marked parts in a row of our own: the picture, the title over the rest,
-  // the numbers, Kick's buttons. Kick's boxes around them are left behind. A
+  // The marked parts in boxes of our own: the picture, the title over the rest
+  // and the numbers, Kick's buttons. Kick's boxes around them are left behind. A
   // card with neither a name nor a title marked is one this script doesn't
   // know, and stays as Kick laid it out.
   const layoutInfoLines = (cardClone) => {
@@ -7665,7 +7702,7 @@
     const tags = Array.from(cardClone.querySelectorAll('.kfc-info-tag'))
       .filter((tag) => !tag.parentElement?.closest('.kfc-info-tag'));
     const viewers = cardClone.querySelector(`${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`);
-    const stats = familyNode('div', 'kfc-info-stats', takeRank(cardClone), viewers, buildUptime());
+    const stats = familyNode('div', 'kfc-info-stats', viewers, buildUptime(), takeRank(cardClone));
     const meta = familyNode('div', 'kfc-info-meta', part('name'), part('followers'), part('category'), ...tags);
     const lines = familyNode('div', 'kfc-info-lines', part('title'), meta);
     return familyNode('div', 'kfc-info-card', part('avatar'), lines, stats, part('actions'));
@@ -8036,7 +8073,6 @@
     chat: ['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8 9h8', 'M8 12.5h5'],
     layout: [PLAYER_FRAME, 'M15 5v14', 'M3 13.5h12'],
     overlay: [PLAYER_FRAME, 'M13 9h4.5v6H13z'],
-    ads: ['M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z', 'M16 10l4.5 4.5', 'M20.5 10L16 14.5'],
     info: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 11v5.5', 'M12 7.5v.01'],
     settings: ['M4 8h8', 'M18 8h2', 'M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z', 'M4 16h2', 'M12 16h8', 'M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z'],
   };
@@ -8223,22 +8259,36 @@
     const t = uiText();
     const broken = kickHealth.broken().map((name) => t[KICK_CHECK_WORDS[name]]);
     const over = chatOverVideo();
-    const choice = (label, pic, checked, pick) => ({ label, pic: layoutPicture(pic), checked, pick, group: t.layout });
+    const choice = (label, pic, checked, pick) => ({ label, pic: layoutPicture(pic), checked, pick });
+    const layouts = [
+      choice(t.atLeft, [4, 4, 20, 34], active && !over && chatSide === 'left', () => setLayout(false, 'left')),
+      choice(t.atRight, [48, 4, 20, 34], active && !over && chatSide === 'right', () => setLayout(false, 'right')),
+      choice(t.groupOverlay, [chatSide === 'left' ? 7 : 43, 9, 22, 24], active && over, () => setLayout(true)),
+      choice(t.noChat, null, !active, () => { if (active) toggleSideChat(); }),
+    ];
     return {
-      title: t.layout,
+      title: 'Fullscreen Chat',
+      icon: BAR_ICONS.layout,
+      status: layouts.find((row) => row.checked)?.label,
+      more: active ? `${chatWidth}px` : '',
       rows: [
         broken.length ? { warn: t.kickChanged, text: t.kickBroken.replace('{list}', broken.join(', ')) } : null,
-        choice(t.atLeft, [4, 4, 20, 34], active && !over && chatSide === 'left', () => setLayout(false, 'left')),
-        choice(t.atRight, [48, 4, 20, 34], active && !over && chatSide === 'right', () => setLayout(false, 'right')),
-        choice(t.groupOverlay, [chatSide === 'left' ? 7 : 43, 9, 22, 24], active && over, () => setLayout(true)),
-        choice(t.noChat, null, !active, () => { if (active) toggleSideChat(); }),
-        flipRow(t.groupInfo, !infoHidden, (on) => { infoHidden = !on; }, BAR_ICONS.info),
+        { head: t.layout, columns: 4 },
+        ...layouts,
+        { head: t.groupChat, tag: `${chatWidth}px`, columns: 4 },
+        ...pickRows(chatWidthPresets(t).map(([label, width]) => [width, label]), chatWidth, (width) => {
+          setChatWidth(width);
+          nudgePlayerResize();
+        }),
+        flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
+        flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
+        { line: true },
+        flipRow(t.groupInfo, !infoHidden, (on) => { infoHidden = !on; }),
         flipRow(t.muteAds, muteAds, (on) => {
           muteAds = on;
           updateAdMuteWatch();
-        }, BAR_ICONS.ads),
-        { line: true },
-        { label: t.moreSettings, page: settingsPage, icon: BAR_ICONS.settings },
+        }),
+        { label: t.moreSettings, page: settingsPage },
       ],
     };
   };
@@ -8246,24 +8296,7 @@
   const settingsPage = () => {
     const t = uiText();
     return {
-      title: 'Fullscreen Chat',
-      rows: [
-        { label: t.groupChat, value: `${chatWidth}px`, page: chatPage, icon: BAR_ICONS.chat },
-        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage, icon: BAR_ICONS.overlay },
-        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage, icon: BAR_ICONS.info },
-        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage, icon: BAR_ICONS.settings },
-        settingsAtDefaults() ? null : { line: true },
-        settingsAtDefaults() ? null : {
-          label: t.reset, danger: true, confirm: t.confirmReset, cancel: t.cancel, run: resetSessionSettings,
-        },
-      ],
-    };
-  };
-
-  const chatPage = () => {
-    const t = uiText();
-    return {
-      title: t.groupChat,
+      title: t.moreSettings,
       rows: [
         {
           label: t.chatWidth, value: `${chatWidth}px`, now: chatWidth, min: CHAT_WIDTH_MIN, max: CHAT_WIDTH_MAX, step: 10,
@@ -8273,12 +8306,14 @@
             return `${chatWidth}px`;
           },
         },
-        ...pickRows(chatWidthPresets(t).map(([label, width]) => [width, label]), chatWidth, (width) => {
-          setChatWidth(width);
-          nudgePlayerResize();
-        }),
-        flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
-        flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
+        { line: true },
+        { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage, icon: BAR_ICONS.overlay },
+        { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage, icon: BAR_ICONS.info },
+        { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage, icon: BAR_ICONS.settings },
+        { line: true },
+        settingsAtDefaults() ? null : {
+          label: t.reset, danger: true, confirm: t.confirmReset, cancel: t.cancel, run: resetSessionSettings,
+        },
       ],
     };
   };
@@ -8287,6 +8322,7 @@
     const t = uiText();
     return {
       title: t.groupOverlay,
+      status: `${overlayOpacity}%`,
       rows: [
         {
           label: t.overlayOpacity, value: `${overlayOpacity}%`, now: overlayOpacity, min: 25, max: 90, step: 5,
@@ -8314,13 +8350,20 @@
     const shown = INFO_PARTS.filter(([key]) => infoParts[key]).length;
     return {
       title: t.groupInfo,
+      status: `${shown}/${INFO_PARTS.length}`,
+      more: wordFor(infoSizes(t), infoSize),
       rows: [
         flipRow(t.showInfo, !infoHidden, (on) => { infoHidden = !on; }),
-        { head: t.infoPosition },
+        { head: t.shownParts, columns: 3 },
+        ...INFO_PARTS.map(([key, , word]) => ({
+          ...flipRow(t[word], infoParts[key], (on) => { infoParts[key] = on; }),
+          chip: true,
+        })),
+        { head: t.infoPosition, columns: 2 },
         ...pickRows(infoPositions(t), infoPosition, (value) => { infoPosition = value; }),
         { head: t.infoSize },
         ...pickRows(infoSizes(t), infoSize, (value) => { infoSize = value; }),
-        { head: t.backdrop },
+        { head: t.backdrop, columns: 4 },
         ...pickRows(infoStyles(t), infoStyle, (value) => { infoStyle = value; }),
         infoStyleHasOpacity() ? {
           label: t.opacity, value: `${infoBgOpacity}%`, now: infoBgOpacity, min: 0, max: 90, step: 5,
@@ -8330,16 +8373,7 @@
             return `${value}%`;
           },
         } : null,
-        { label: t.shownParts, value: `${shown}/${INFO_PARTS.length}`, page: infoPartsPage },
       ],
-    };
-  };
-
-  const infoPartsPage = () => {
-    const t = uiText();
-    return {
-      title: t.shownParts,
-      rows: INFO_PARTS.map(([key, , word]) => flipRow(t[word], infoParts[key], (on) => { infoParts[key] = on; })),
     };
   };
 
