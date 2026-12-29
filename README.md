@@ -25,7 +25,7 @@
 
 ## Features
 
-- Adds a **Chat** button to the fullscreen Kick player's own control bar, beside Kick's gear, together with buttons for the layout, the stream info and the settings
+- Adds a **Chat** button to the fullscreen Kick player's own control bar, beside Kick's gear, together with a **Layout** button for where the chat goes, the stream info and the settings
 - Twitch-style stream info in a corner of the fullscreen player (top-left unless you pick another): the picture, the title, and under it the channel's name, the viewers, how long the stream has been live and the channel's rank in Kick's gift leaderboards (when it has one), on a soft gradient. Each part has a switch; the category, followers, tags and Kick's follow / subscribe / gift / share / report buttons can be added in the settings, and the backdrop can be solid, glass or none instead. It fades in and out with Kick's own controls; its text is selectable; Kick's buttons in it work without leaving fullscreen (their menus, dialogs and tooltips open over the player), and the profile / category links leave fullscreen and open the page
 - Click the button to shrink the video and dock the chat panel on the right, or the left per the dock-side setting (340px wide by default)
 - **Resizable chat:** drag the divider between the video and chat to set the panel width — drag well past the minimum and release to close the side chat in one gesture (the slot dims while the close is armed)
@@ -36,7 +36,7 @@
 - **Messages only (optional):** a setting strips the docked chat down to the messages and nothing else — no chat header, leaderboard, pinned message or message box, and no Reply button or highlight when you hover a message. The **Chat** button still closes the chat
 - **Mute ads (optional):** while Kick plays an ad, the player is muted, and the sound comes back when the ad ends. Off by default; Kick's ads are part of the stream, so they can't be skipped
 - **Settings persist:** preferences are saved to `localStorage`, restored on the next page load, and kept in step across every open Kick tab (no network, no `GM_*` grants)
-- The same look as the sibling kick-quality-saver, [kick-third-party-emotes](https://github.com/jakubn11/kick-third-party-emotes), kick-chat-utils, and kick-vod-resume userscripts: flat, almost black panels, white icons that turn green when on, and green as the only accent
+- The same look as the sibling kick-quality-saver, [kick-third-party-emotes](https://github.com/jakubn11/kick-third-party-emotes), kick-chat-utils, and kick-vod-resume userscripts: dark cards with a box for each subject, white titles, and green for icons and what you chose
 - Closes from either end: the **Chat** button, or Kick's own **Hide chat** button inside the chat panel
 - Comes and goes with Kick's own controls, after a configurable delay of mouse inactivity (2–8s, default 4s); back as soon as you move the mouse
 - Auto-teardown: clicking Kick's native **Hide chat** restores the fullscreen video; the **Chat** button opens the chat again

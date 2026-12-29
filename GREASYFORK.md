@@ -46,7 +46,7 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/bl
 - **Clean exit** — leaving fullscreen puts chat back exactly where it was
 - **Chat crash recovery** — if Kick's chat breaks while docked, the side chat closes so you can reopen it with one click, and the console lists the errors that led up to the crash
 - **In Kick's language** — the buttons, the settings, the notices and the console follow the language Kick is shown in (28 languages), English otherwise
-- One look with the other kick-* userscripts: flat, almost black panels and green as the only accent
+- One look with the other kick-* userscripts: dark cards with a box for each subject, white titles, and green for icons and what you chose
 
 ## How to use
 

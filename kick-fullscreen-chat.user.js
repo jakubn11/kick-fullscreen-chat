@@ -2163,6 +2163,7 @@
   const STYLE_ID = 'kfc-style';
   const INFO_ID = 'kfc-info-overlay';
   const BAR_MORE_ID = 'kfc-bar-more';
+  const BAR_MORE_ICON = ['M7 9.5l5 5 5-5'];
   const VIDEO_ROOT_ATTR = 'data-kfc-video-root';
   const VIDEO_FRAME_ATTR = 'data-kfc-video-frame';
   const VIDEO_EL_ATTR = 'data-kfc-video-el';
@@ -4523,10 +4524,11 @@
       /* Plain text in Kick's 32px row, the same as kick-chat-utils' button. */
       #${BAR_MORE_ID} {
         align-items: center;
+        gap: 4px;
         box-sizing: border-box;
         height: 32px;
         margin: 0;
-        padding: 0 8px;
+        padding: 0 4px;
         font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         color: #a9adb5;
         white-space: nowrap;
@@ -4544,8 +4546,18 @@
         outline: 2px solid #22c55e;
         outline-offset: -2px;
       }
+      #${BAR_MORE_ID} svg {
+        flex-shrink: 0;
+        transition: transform .15s ease;
+      }
       #${BAR_MORE_ID}[aria-expanded="true"] svg {
         color: #22c55e;
+        transform: rotate(180deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #${BAR_MORE_ID} svg {
+          transition: none;
+        }
       }
       /* Open, the points/Kicks/drops group takes the first row on its own
          and "Show less" opens the second, left of the gear + Chat, at every
@@ -6404,7 +6416,7 @@
     btn.setAttribute('aria-expanded', String(open));
     const t = uiText();
     btn.setAttribute('aria-label', open ? t.fewerActions : t.moreActions);
-    btn.textContent = open ? t.showLess : t.showMore;
+    btn.querySelector('span').textContent = open ? t.showLess : t.showMore;
   };
 
   const fitChatBar = () => {
@@ -6433,7 +6445,7 @@
       // aria-label contract on the bar's buttons).
       btn.setAttribute('aria-label', uiText().moreActions);
       btn.setAttribute('aria-expanded', 'false');
-      btn.textContent = uiText().showMore;
+      familyAppend(btn, familyIcon(BAR_MORE_ICON, 18), familyNode('span', '', uiText().showMore));
       btn.addEventListener('click', onChatBarMoreClick);
     }
     if (bar.firstElementChild !== btn) bar.prepend(btn);
