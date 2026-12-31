@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.38.1] - 2026-12-31
+
 ### Fixed
 - **A click on the streamer's name in the stream info leaves fullscreen again** and opens the channel's page, as a click on the picture does. Since Kick's redesign it stayed in fullscreen, and Kick turned the page behind it into the channel's own: the title, category and language went from the stream info, and the followers and viewers showed in words. If the browser refuses to leave fullscreen, the click now does nothing, and a card that loses its title that way keeps the last one.
 
