@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- `DESIGN.md` describes the stream info in Kick Fullscreen Chat 0.38.1: one row with the same gap between all its parts, no dots, and a green icon for each.
+
 ## [0.38.1] - 2026-12-31
 
 ### Fixed
