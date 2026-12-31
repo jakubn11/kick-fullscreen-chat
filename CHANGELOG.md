@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-31
+
 ### Fixed
 - **The player's buttons no longer look switched off with the stream info in a bottom corner.** Its shade lay over Kick's control bar and seek line. It now ends above them, and the channel's name stays clear of the resume notice from VOD Resume.
 - **The time live says "min" outside English** ("4 h 55 min"). A lone "m" reads as metres in Czech and some other languages.
