@@ -2353,7 +2353,8 @@
     while (box && box !== player) {
       const first = Array.from(box.querySelectorAll('button')).find((el) => !el.closest(`[${FAMILY_SLOT_ATTR}]`));
       const next = box.parentElement;
-      if (first && first !== gear && gear.getBoundingClientRect().left - first.getBoundingClientRect().left >
+      // Either way round: the bar is mirrored in a right-to-left language.
+      if (first && first !== gear && Math.abs(gear.getBoundingClientRect().left - first.getBoundingClientRect().left) >
         player.getBoundingClientRect().width / 2) return first;
       box = next;
     }
@@ -4955,7 +4956,7 @@
       /* Above Kick's control bar and the line for notices over it. */
       #${INFO_ID}.kfc-info-bottom {
         top: auto;
-        bottom: 8rem;
+        bottom: 9rem;
       }
       /* Soft: no bar, only a shade that fades out from the edge of the picture, as Kick's own controls have at the bottom. */
       #${INFO_ID}.kfc-info-soft {
@@ -4970,8 +4971,11 @@
       #${INFO_ID}.kfc-info-soft.kfc-info-bottom {
         top: auto;
         bottom: 0;
-        padding: 70px 24px 8rem;
-        background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 1.25)));
+        padding: 150px 24px 9rem;
+        /* Clear again before the notices, Kick's control bar and its seek line,
+           which lie under this box: shaded, they looked switched off. Lighter
+           than at the top, or it reads as a bar across the picture. */
+        background: linear-gradient(to top, rgba(0,0,0,0) 110px, rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * .8)) 178px, rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * .5)) 60%, rgba(0,0,0,0));
       }
       /* With no count of its own (or with it turned off) the line leaves
          Kick's chip up and starts below it. */
@@ -7677,11 +7681,14 @@
       }
     }
   };
-  // "4h 55m", "12m", in Kick's language.
+  // "4h 55m", "12m", or "4 h 55 min", in Kick's language.
   const uptimeText = (ms) => {
     const minutes = Math.max(1, Math.floor(ms / 60000));
     const lang = Object.prototype.hasOwnProperty.call(UI_TEXT, kickLang()) ? kickLang() : 'en';
-    const say = (n, unit) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
+    // Minutes are "min" outside English: a narrow "38 m" reads as metres in Czech.
+    const say = (n, unit) => new Intl.NumberFormat(lang, {
+      style: 'unit', unit, unitDisplay: lang === 'ja' || (unit === 'minute' && lang !== 'en') ? 'short' : 'narrow',
+    }).format(n);
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     return [h ? say(h, 'hour') : '', m || !h ? say(m, 'minute') : ''].filter(Boolean).join(' ');

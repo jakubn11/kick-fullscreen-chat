@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Fixed
+- **The player's buttons no longer look switched off with the stream info in a bottom corner.** Its shade lay over Kick's control bar and seek line. It now ends above them, and the channel's name stays clear of the resume notice from VOD Resume.
+- **The time live says "min" outside English** ("4 h 55 min"). A lone "m" reads as metres in Czech and some other languages.
+- The control bar is found in right-to-left languages too, where Kick may mirror it.
 - **Show more** under the side chat has an arrow, the same as in Chat Utils: it turns up and goes green when the row is open.
 - **Less work in fullscreen while the chat is busy.** The stream info no longer checks itself on every chat message.
 - **The stream info no longer cuts the title off after a few words.** Kick stopped giving the title a width of its own, so it became as narrow as the line under it: with only a short name there, "kulichy v prodeji..." was all that fit.
