@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **A click on the streamer's name in the stream info leaves fullscreen again** and opens the channel's page, as a click on the picture does. Since Kick's redesign it stayed in fullscreen, and Kick turned the page behind it into the channel's own: the title, category and language went from the stream info, and the followers and viewers showed in words. If the browser refuses to leave fullscreen, the click now does nothing, and a card that loses its title that way keeps the last one.
+
 ### Changed
+- **One gap between all the parts under the title in the stream info**, and no dots. The category, language, tags and followers have a green icon like the viewers and the time live, and no box of their own. The followers are just the number; point at it for Kick's words.
 - `docs/implementation-notes.md`, the long form of `AGENTS.md`, describes the current code again: what it said about parts that are gone (cards, toasts, the old settings panels and buttons) is out.
 
 ## [0.38.0] - 2026-12-31

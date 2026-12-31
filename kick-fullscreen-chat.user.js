@@ -3794,21 +3794,29 @@
     return `/${slug}`;
   };
 
+  const EXIT_FULLSCREEN_WAIT_MS = 2000;
+  // Runs the action once the page is out of fullscreen, and not at all if it
+  // stays in: Kick answers a click on the name by turning the page into the
+  // channel's own, and behind fullscreen that only took the title out of the
+  // card the stream info copies.
   const exitFullscreenBeforeAction = (action) => {
-    if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
+    const inFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!inFullscreen()) {
       action();
       return;
     }
-    if (document.exitFullscreen) {
-      document.exitFullscreen().then(action).catch(action);
-      return;
+    const until = Date.now() + EXIT_FULLSCREEN_WAIT_MS;
+    const whenOut = () => {
+      if (!inFullscreen()) action();
+      else if (Date.now() < until) setTimeout(whenOut, 50);
+      else warn('still in fullscreen, so the click was not passed to Kick');
+    };
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    try {
+      Promise.resolve(exit?.call(document)).then(whenOut, whenOut);
+    } catch (_) {
+      whenOut();
     }
-    if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
-      setTimeout(action, 50);
-      return;
-    }
-    action();
   };
 
   const clickNativeOrNavigate = (nativeEl, fallbackUrl) => {
@@ -5028,13 +5036,13 @@
       }
 
       /* layoutInfoLines() puts the parts of Kick's card in a small grid: the
-         picture, and beside it the title over the name and the numbers.
+         picture, and beside it the title over a row with the rest.
          The boxes are ours; the parts in them are copies with Kick's classes,
          hence the !important. */
       #${INFO_ID} .kfc-info-card {
         position: relative;
         display: grid;
-        grid-template-columns: auto auto minmax(0, 1fr);
+        grid-template-columns: auto minmax(0, 1fr);
         align-content: center;
         align-items: center;
         width: fit-content;
@@ -5049,17 +5057,19 @@
       #${INFO_ID} .kfc-info-void {
         display: none !important;
       }
-      #${INFO_ID} .kfc-info-lines {
+      #${INFO_ID} :is(.kfc-info-lines, .kfc-info-meta, .kfc-info-stats) {
         display: contents;
       }
       #${INFO_ID} .kfc-info-title {
-        grid-area: 1 / 2 / auto / -1;
+        grid-area: 1 / 2;
       }
-      #${INFO_ID} .kfc-info-meta {
+      /* One row for all the parts under the title, so one gap for them all. */
+      #${INFO_ID} .kfc-info-row {
         grid-area: 2 / 2;
-      }
-      #${INFO_ID} .kfc-info-stats {
-        grid-area: 2 / 3;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 16px;
       }
       #${INFO_ID} .kfc-info-lines > *,
       #${INFO_ID} .kfc-info-meta > *,
@@ -5100,11 +5110,6 @@
         font-weight: 400 !important;
         color: #a9adb5 !important;
       }
-      #${INFO_ID} .kfc-info-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-      }
       #${INFO_ID} .kfc-info-meta,
       #${INFO_ID} .kfc-info-meta * {
         font-size: 14px !important;
@@ -5130,10 +5135,35 @@
       #${INFO_ID} .kfc-info-name button {
         gap: 5px !important;
       }
-      #${INFO_ID} .kfc-info-meta > .kfc-info-dot::before {
-        content: '·';
-        margin: 0 6px;
-        color: #a9adb5;
+      /* The category, tags and followers, as the numbers are: a green icon and
+         the words, without the pill Kick draws around a tag. */
+      #${INFO_ID} .kfc-info-meta .kfc-info-iconed {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+      }
+      #${INFO_ID} .kfc-info-meta .kfc-info-iconed :is(svg, svg *) {
+        color: #22c55e !important;
+      }
+      #${INFO_ID} .kfc-info-meta .kfc-info-iconed svg {
+        flex: none !important;
+        width: 16px !important;
+        height: 16px !important;
+      }
+      #${INFO_ID} .kfc-info-meta .kfc-info-words {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       /* What is left of the rank label's box once the label has moved to the
          numbers would fill the line. */
@@ -5147,15 +5177,6 @@
       #${INFO_ID} .kfc-info-avatar :is([data-testid="channel-avatar"], img) {
         width: 52px !important;
         height: 52px !important;
-      }
-      #${INFO_ID} .kfc-info-stats {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0 16px;
-      }
-      #${INFO_ID} .kfc-info-lines:not(.kfc-info-void) + .kfc-info-stats {
-        margin-inline-start: 16px;
       }
       #${INFO_ID} .kfc-info-stats > *,
       #${INFO_ID} .kfc-info-rank button {
@@ -5202,6 +5223,9 @@
         display: flex !important;
         align-items: center !important;
         gap: 0 !important;
+        font-size: 0 !important;
+      }
+      #${INFO_ID} .kfc-info-stats .kfc-info-hushed {
         font-size: 0 !important;
       }
       /* Kick's buttons are wide: in the bar they left no room for the title, so
@@ -7434,7 +7458,10 @@
         );
         continue;
       }
-      const target = candidate.closest('button') || candidate;
+      // Since the December 2026 redesign the name's button is inside the heading.
+      // Wired as any other button, a click on it reached Kick without leaving
+      // fullscreen.
+      const target = candidate.closest('button') || candidate.querySelector('button') || candidate;
       target.dataset.kfcNavWired = 'true';
       target.setAttribute('role', 'link');
       target.setAttribute('tabindex', '0');
@@ -7706,20 +7733,129 @@
     return found && { place: `#${found[1]}`, words: text.replace(found[0], '').trim() };
   };
 
-  // The marked parts in boxes of our own: the picture, the title over the rest
-  // and the numbers, Kick's buttons. Kick's boxes around them are left behind. A
+  const CATEGORY_ICON = ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'];
+  const LANGUAGE_ICON = ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M3 12h18',
+    'M12 3c5 5 5 13 0 18', 'M12 3c-5 5-5 13 0 18'];
+  const TAG_ICON = ['M4 4h8l8 8-8 8-8-8z', 'M8.5 8.5h.01'];
+  const VIEWERS_ICON = ['M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', 'M2.5 20c0-7 13-7 13 0', 'M16 5.4a3.5 3.5 0 0 1 0 6.2', 'M18.5 14.8c2 1 3 2.7 3 5.2'];
+  const FOLLOWERS_ICON = ['M12 20C5 15 3 12 3 8.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.8C21 12 19 15 12 20z'];
+  // Languages streamed in on Kick beside the ones it is shown in.
+  const STREAM_LANGUAGES = ('sq hy az be bn bs ca hr et tl ka he is kk lv lt mk fa sr sl sw ta te ur ' +
+    'zh-Hans zh-Hant nb').split(' ');
+  // Kick marks the stream's language no differently from a tag, so it is told
+  // by its word: a language's name in English, in Kick's language or in itself.
+  let languageNames = { lang: null, names: new Set() };
+  const isLanguageName = (text) => {
+    const lang = kickLang();
+    if (languageNames.lang !== lang) {
+      const names = new Set();
+      for (const code of [...Object.keys(UI_TEXT), ...STREAM_LANGUAGES]) {
+        for (const shownIn of ['en', lang, code]) {
+          try {
+            const name = new Intl.DisplayNames([shownIn], { type: 'language' }).of(code);
+            if (name && name !== code) names.add(plainName(name));
+          } catch (_) {}
+        }
+      }
+      languageNames = { lang, names };
+    }
+    return languageNames.names.has(plainName(text));
+  };
+  // "Português (Brasil)" and "Čeština" as "português" and "čeština".
+  const plainName = (text) => String(text || '').replace(/[(（].*$/, '').trim().toLowerCase();
+  // Kick's captions badge ("Spanish +4") opens up when pointed at. Here it is
+  // its short text, with the languages when pointed at.
+  const takeCaptions = (tag) => {
+    const badge = tag.matches(CAPTION_BADGE_SEL) ? tag : tag.querySelector(CAPTION_BADGE_SEL);
+    const text = badge?.querySelector('svg')?.parentElement?.textContent.trim();
+    if (!text) return null;
+    const box = familyNode('span', 'kfc-info-tag', text);
+    box.title = badge.getAttribute('aria-label') || '';
+    putIcon(box, LANGUAGE_ICON);
+    return box;
+  };
+  // Leaves a part its words and one icon before them: Kick's own on an event
+  // pill, else the one given. Kick wraps a pill's words in boxes that scroll them
+  // when pointed at, with margins that would make the gaps in the row differ.
+  const putIcon = (node, paths) => {
+    if (!node) return;
+    const link = node.querySelector('a[href], button') || node;
+    const icon = link.querySelector('svg') || familyIcon(paths, 16);
+    const words = familyNode('span', 'kfc-info-words', link.textContent.trim());
+    link.replaceChildren(icon, words);
+    for (const el of [node, link]) el.classList.add('kfc-info-iconed');
+  };
+  // The followers as a number, with Kick's words for it when pointed at.
+  const takeFollowers = (node) => {
+    if (!node) return null;
+    const number = Array.from(node.querySelectorAll('[title]'))
+      .find((el) => /^\d+$/.test(el.getAttribute('title')));
+    const box = familyNode('span', 'kfc-info-followers', (number || node).textContent.trim());
+    box.title = node.textContent.trim();
+    putIcon(box, FOLLOWERS_ICON);
+    return box;
+  };
+  // On the channel's own page Kick writes the count out: a dot, the number and
+  // a word, no icon. Here it is an icon and the number, as on the stream's page.
+  const tidyViewers = (node) => {
+    if (!node || node.querySelector('svg')) return node;
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let word = null;
+    while (walker.nextNode()) {
+      const text = walker.currentNode.data.trim();
+      if (text === '·') walker.currentNode.parentElement.classList.add('kfc-info-void');
+      else if (/\p{L}/u.test(text)) word = walker.currentNode;
+    }
+    if (word && !/\d/.test(word.data)) word.parentElement.classList.add('kfc-info-hushed');
+    node.insertBefore(familyIcon(VIEWERS_ICON, 16), node.firstChild);
+    return node;
+  };
+
+  // Kick has two pages behind one address: the stream's, and the channel's own,
+  // whose card has no title, category or tags. When the card turns into that one
+  // while the stream info is up, the last ones seen stay.
+  let keptInfo = { path: '', title: null, category: null, tags: [] };
+  const keepInfo = (title, category, tags, live) => {
+    const path = window.location.pathname;
+    if (title) {
+      const copy = (node) => node && node.cloneNode(true);
+      keptInfo = { path, title: copy(title), category: copy(category), tags: tags.map(copy) };
+      return { title, category, tags };
+    }
+    if (!live || keptInfo.path !== path || !keptInfo.title) return { title, category, tags };
+    const again = {
+      title: keptInfo.title.cloneNode(true),
+      category: keptInfo.category && keptInfo.category.cloneNode(true),
+      tags: keptInfo.tags.map((tag) => tag.cloneNode(true)),
+    };
+    // Kick's button to translate the title is not on the page to be pressed.
+    again.title.querySelectorAll('button').forEach((btn) => btn.remove());
+    const link = again.category?.closest('a[href]') || again.category?.querySelector('a[href]');
+    if (link) {
+      delete link.dataset.kfcNavWired;
+      wireOverlayNavigation(link, null, new URL(link.getAttribute('href'), window.location.origin).href);
+    }
+    return again;
+  };
+
+  // The marked parts in boxes of our own: the picture, the title over a row
+  // with the rest, Kick's buttons. Kick's boxes around them are left behind. A
   // card with neither a name nor a title marked is one this script doesn't
   // know, and stays as Kick laid it out.
   const layoutInfoLines = (cardClone) => {
     const part = (name) => cardClone.querySelector(`.kfc-info-${name}`);
     if (!part('name') && !part('title')) return cardClone;
     const tags = Array.from(cardClone.querySelectorAll('.kfc-info-tag'))
-      .filter((tag) => !tag.parentElement?.closest('.kfc-info-tag'));
-    const viewers = cardClone.querySelector(`${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`);
+      .filter((tag) => !tag.querySelector('.kfc-info-tag'))
+      .map((tag) => takeCaptions(tag) || tag);
+    putIcon(cardClone.querySelector('.kfc-info-category-inline'), CATEGORY_ICON);
+    tags.forEach((tag) => putIcon(tag, isLanguageName(tag.textContent) ? LANGUAGE_ICON : TAG_ICON));
+    const viewers = tidyViewers(cardClone.querySelector(`${VIEWER_CHIP_SEL}, .kfc-info-viewer-inline`));
+    const kept = keepInfo(part('title'), part('category'), tags, !!viewers);
     const stats = familyNode('div', 'kfc-info-stats', viewers, buildUptime(), takeRank(cardClone));
-    const meta = familyNode('div', 'kfc-info-meta', part('name'), part('followers'), part('category'), ...tags);
-    const lines = familyNode('div', 'kfc-info-lines', part('title'), meta);
-    return familyNode('div', 'kfc-info-card', part('avatar'), lines, stats, part('actions'));
+    const meta = familyNode('div', 'kfc-info-meta', part('name'), takeFollowers(part('followers')), kept.category, ...kept.tags);
+    const lines = familyNode('div', 'kfc-info-lines', kept.title, familyNode('div', 'kfc-info-row', meta, stats));
+    return familyNode('div', 'kfc-info-card', part('avatar'), lines, part('actions'));
   };
 
   const buildInfoClone = (source) => {
@@ -7954,24 +8090,14 @@
     for (const [key, part] of INFO_PARTS) {
       infoOverlay.classList.toggle(`kfc-info-no-${part}`, !infoParts[key]);
     }
-    // What is left to show, judged on what this card has. The dots go between
-    // the parts that show, so not before the first of them.
+    // A box with nothing to show would still take its place.
     const shown = (el) => INFO_PARTS.some(([key, part]) => infoParts[key] && el.matches(INFO_PART_SEL[part]));
-    let first = true;
-    for (const el of infoOverlay.querySelectorAll('.kfc-info-meta > *')) {
-      const on = shown(el);
-      el.classList.toggle('kfc-info-dot', on && !first);
-      if (on) first = false;
-    }
-    // A box with nothing to show would still take its gap and the thin line.
-    for (const [box, parts] of [['lines', '.kfc-info-title, .kfc-info-meta > *'], ['stats', '.kfc-info-stats > *']]) {
-      infoOverlay.querySelector(`.kfc-info-${box}`)?.classList
-        .toggle('kfc-info-void', !Array.from(infoOverlay.querySelectorAll(parts)).some(shown));
-    }
+    infoOverlay.querySelector('.kfc-info-lines')?.classList.toggle('kfc-info-void',
+      !Array.from(infoOverlay.querySelectorAll('.kfc-info-title, .kfc-info-meta > *, .kfc-info-stats > *')).some(shown));
     const pictured = infoParts.infoShowAvatar && !!infoOverlay.querySelector(INFO_PART_SEL.avatar);
     infoOverlay.classList.toggle('kfc-info-pictured', pictured);
     infoOverlay.classList.toggle('kfc-info-buttons', !pictured && !!infoOverlay.querySelector('.kfc-info-card') &&
-      !infoOverlay.querySelector(':is(.kfc-info-lines, .kfc-info-stats):not(.kfc-info-void)'));
+      !infoOverlay.querySelector('.kfc-info-lines:not(.kfc-info-void)'));
     infoOverlay.classList.toggle('kfc-info-empty',
       !INFO_PARTS.some(([key, part]) => infoParts[key] && infoOverlay.querySelector(INFO_PART_SEL[part])));
     infoOverlay.classList.toggle('kfc-info-right', infoPosition.endsWith('right'));
