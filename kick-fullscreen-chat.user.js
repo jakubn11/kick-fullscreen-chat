@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.37.0
+// @version      0.38.0
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubn11
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.37.0';
+  const VERSION = '0.38.0';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings menu, the
@@ -55,7 +55,6 @@
       close: 'Close',
       closeSettings: 'Close fullscreen chat settings',
       openSettings: 'Open fullscreen chat settings',
-      showInfo: 'Show stream info',
       shownParts: 'Shown parts',
       overlayOpacity: 'Overlay opacity',
       backdrop: 'Backdrop',
@@ -129,7 +128,6 @@
       close: 'إغلاق',
       closeSettings: 'إغلاق إعدادات الدردشة بملء الشاشة',
       openSettings: 'فتح إعدادات الدردشة بملء الشاشة',
-      showInfo: 'إظهار معلومات البث',
       shownParts: 'الأجزاء الظاهرة',
       overlayOpacity: 'عتامة الطبقة',
       backdrop: 'الخلفية',
@@ -203,7 +201,6 @@
       close: 'Затвори',
       closeSettings: 'Затвори настройките на чата на цял екран',
       openSettings: 'Отвори настройките на чата на цял екран',
-      showInfo: 'Покажи информацията за стрийма',
       shownParts: 'Показани части',
       overlayOpacity: 'Плътност на слоя',
       backdrop: 'Фон',
@@ -277,7 +274,6 @@
       close: 'Zavřít',
       closeSettings: 'Zavřít nastavení chatu na celé obrazovce',
       openSettings: 'Otevřít nastavení chatu na celé obrazovce',
-      showInfo: 'Zobrazit info o streamu',
       shownParts: 'Zobrazené části',
       overlayOpacity: 'Krytí překryvu',
       backdrop: 'Pozadí',
@@ -351,7 +347,6 @@
       close: 'Luk',
       closeSettings: 'Luk indstillinger for fuldskærmschat',
       openSettings: 'Åbn indstillinger for fuldskærmschat',
-      showInfo: 'Vis streaminfo',
       shownParts: 'Viste dele',
       overlayOpacity: 'Overlejringens dækkraft',
       backdrop: 'Baggrund',
@@ -425,7 +420,6 @@
       close: 'Schließen',
       closeSettings: 'Vollbild-Chat-Einstellungen schließen',
       openSettings: 'Vollbild-Chat-Einstellungen öffnen',
-      showInfo: 'Stream-Infos zeigen',
       shownParts: 'Angezeigte Teile',
       overlayOpacity: 'Overlay-Deckkraft',
       backdrop: 'Hintergrund',
@@ -499,7 +493,6 @@
       close: 'Κλείσιμο',
       closeSettings: 'Κλείσιμο ρυθμίσεων συνομιλίας πλήρους οθόνης',
       openSettings: 'Άνοιγμα ρυθμίσεων συνομιλίας πλήρους οθόνης',
-      showInfo: 'Εμφάνιση πληροφοριών ροής',
       shownParts: 'Στοιχεία που φαίνονται',
       overlayOpacity: 'Αδιαφάνεια επικάλυψης',
       backdrop: 'Φόντο',
@@ -573,7 +566,6 @@
       close: 'Cerrar',
       closeSettings: 'Cerrar ajustes del chat en pantalla completa',
       openSettings: 'Abrir ajustes del chat en pantalla completa',
-      showInfo: 'Mostrar info del directo',
       shownParts: 'Partes visibles',
       overlayOpacity: 'Opacidad de la capa',
       backdrop: 'Fondo',
@@ -647,7 +639,6 @@
       close: 'Sulje',
       closeSettings: 'Sulje koko näytön chatin asetukset',
       openSettings: 'Avaa koko näytön chatin asetukset',
-      showInfo: 'Näytä striimin tiedot',
       shownParts: 'Näytettävät osat',
       overlayOpacity: 'Peittokuvan peittävyys',
       backdrop: 'Tausta',
@@ -721,7 +712,6 @@
       close: 'Fermer',
       closeSettings: 'Fermer les réglages du chat plein écran',
       openSettings: 'Ouvrir les réglages du chat plein écran',
-      showInfo: 'Afficher les infos du stream',
       shownParts: 'Éléments affichés',
       overlayOpacity: 'Opacité de la superposition',
       backdrop: 'Fond',
@@ -795,7 +785,6 @@
       close: 'Bezárás',
       closeSettings: 'Teljes képernyős chat beállításainak bezárása',
       openSettings: 'Teljes képernyős chat beállításainak megnyitása',
-      showInfo: 'Streaminfó megjelenítése',
       shownParts: 'Megjelenített részek',
       overlayOpacity: 'Fedőréteg fedettsége',
       backdrop: 'Háttér',
@@ -869,7 +858,6 @@
       close: 'Tutup',
       closeSettings: 'Tutup pengaturan chat layar penuh',
       openSettings: 'Buka pengaturan chat layar penuh',
-      showInfo: 'Tampilkan info stream',
       shownParts: 'Bagian yang tampil',
       overlayOpacity: 'Opasitas overlay',
       backdrop: 'Latar',
@@ -943,7 +931,6 @@
       close: 'Chiudi',
       closeSettings: 'Chiudi impostazioni della chat a schermo intero',
       openSettings: 'Apri impostazioni della chat a schermo intero',
-      showInfo: 'Mostra info della live',
       shownParts: 'Parti visibili',
       overlayOpacity: 'Opacità sovrapposizione',
       backdrop: 'Sfondo',
@@ -1017,7 +1004,6 @@
       close: '閉じる',
       closeSettings: '全画面チャットの設定を閉じる',
       openSettings: '全画面チャットの設定を開く',
-      showInfo: '配信情報を表示',
       shownParts: '表示する項目',
       overlayOpacity: 'オーバーレイの不透明度',
       backdrop: '背景',
@@ -1091,7 +1077,6 @@
       close: '닫기',
       closeSettings: '전체 화면 채팅 설정 닫기',
       openSettings: '전체 화면 채팅 설정 열기',
-      showInfo: '방송 정보 보기',
       shownParts: '표시할 항목',
       overlayOpacity: '오버레이 불투명도',
       backdrop: '배경',
@@ -1165,7 +1150,6 @@
       close: 'Sluiten',
       closeSettings: 'Instellingen volledig-schermchat sluiten',
       openSettings: 'Instellingen volledig-schermchat openen',
-      showInfo: 'Streaminfo tonen',
       shownParts: 'Getoonde onderdelen',
       overlayOpacity: 'Dekking overlay',
       backdrop: 'Achtergrond',
@@ -1239,7 +1223,6 @@
       close: 'Lukk',
       closeSettings: 'Lukk innstillinger for fullskjermchat',
       openSettings: 'Åpne innstillinger for fullskjermchat',
-      showInfo: 'Vis strøminfo',
       shownParts: 'Viste deler',
       overlayOpacity: 'Overleggets dekkevne',
       backdrop: 'Bakgrunn',
@@ -1313,7 +1296,6 @@
       close: 'Zamknij',
       closeSettings: 'Zamknij ustawienia czatu pełnoekranowego',
       openSettings: 'Otwórz ustawienia czatu pełnoekranowego',
-      showInfo: 'Pokaż info o transmisji',
       shownParts: 'Widoczne elementy',
       overlayOpacity: 'Krycie nakładki',
       backdrop: 'Tło',
@@ -1387,7 +1369,6 @@
       close: 'Fechar',
       closeSettings: 'Fechar ajustes do chat em tela cheia',
       openSettings: 'Abrir ajustes do chat em tela cheia',
-      showInfo: 'Mostrar info da live',
       shownParts: 'Partes visíveis',
       overlayOpacity: 'Opacidade da sobreposição',
       backdrop: 'Fundo',
@@ -1461,7 +1442,6 @@
       close: 'Închide',
       closeSettings: 'Închide setările chatului pe ecran complet',
       openSettings: 'Deschide setările chatului pe ecran complet',
-      showInfo: 'Arată info despre stream',
       shownParts: 'Părți afișate',
       overlayOpacity: 'Opacitatea suprapunerii',
       backdrop: 'Fundal',
@@ -1535,7 +1515,6 @@
       close: 'Закрыть',
       closeSettings: 'Закрыть настройки полноэкранного чата',
       openSettings: 'Открыть настройки полноэкранного чата',
-      showInfo: 'Показать инфо о стриме',
       shownParts: 'Видимые элементы',
       overlayOpacity: 'Непрозрачность оверлея',
       backdrop: 'Фон',
@@ -1609,7 +1588,6 @@
       close: 'Zavrieť',
       closeSettings: 'Zavrieť nastavenia chatu na celej obrazovke',
       openSettings: 'Otvoriť nastavenia chatu na celej obrazovke',
-      showInfo: 'Zobraziť info o streame',
       shownParts: 'Zobrazené časti',
       overlayOpacity: 'Krytie prekrytia',
       backdrop: 'Pozadie',
@@ -1683,7 +1661,6 @@
       close: 'Stäng',
       closeSettings: 'Stäng inställningar för helskärmschatt',
       openSettings: 'Öppna inställningar för helskärmschatt',
-      showInfo: 'Visa streaminfo',
       shownParts: 'Visade delar',
       overlayOpacity: 'Överläggets opacitet',
       backdrop: 'Bakgrund',
@@ -1757,7 +1734,6 @@
       close: 'ปิด',
       closeSettings: 'ปิดการตั้งค่าแชทแบบเต็มจอ',
       openSettings: 'เปิดการตั้งค่าแชทแบบเต็มจอ',
-      showInfo: 'แสดงข้อมูลสตรีม',
       shownParts: 'ส่วนที่แสดง',
       overlayOpacity: 'ความทึบของชั้นซ้อน',
       backdrop: 'พื้นหลัง',
@@ -1831,7 +1807,6 @@
       close: 'Kapat',
       closeSettings: 'Tam ekran sohbet ayarlarını kapat',
       openSettings: 'Tam ekran sohbet ayarlarını aç',
-      showInfo: 'Yayın bilgisini göster',
       shownParts: 'Gösterilen bölümler',
       overlayOpacity: 'Katman opaklığı',
       backdrop: 'Arka plan',
@@ -1905,7 +1880,6 @@
       close: 'Закрити',
       closeSettings: 'Закрити налаштування повноекранного чату',
       openSettings: 'Відкрити налаштування повноекранного чату',
-      showInfo: 'Показати інфо про стрим',
       shownParts: 'Видимі елементи',
       overlayOpacity: 'Непрозорість оверлею',
       backdrop: 'Фон',
@@ -1979,7 +1953,6 @@
       close: 'Đóng',
       closeSettings: 'Đóng cài đặt chat toàn màn hình',
       openSettings: 'Mở cài đặt chat toàn màn hình',
-      showInfo: 'Hiện thông tin stream',
       shownParts: 'Phần hiển thị',
       overlayOpacity: 'Độ mờ đục lớp phủ',
       backdrop: 'Nền',
@@ -2053,7 +2026,6 @@
       close: '关闭',
       closeSettings: '关闭全屏聊天设置',
       openSettings: '打开全屏聊天设置',
-      showInfo: '显示直播信息',
       shownParts: '显示的内容',
       overlayOpacity: '浮层不透明度',
       backdrop: '背景',
@@ -2163,6 +2135,7 @@
   const STYLE_ID = 'kfc-style';
   const INFO_ID = 'kfc-info-overlay';
   const BAR_MORE_ID = 'kfc-bar-more';
+  const BAR_MORE_ICON = ['M7 9.5l5 5 5-5'];
   const VIDEO_ROOT_ATTR = 'data-kfc-video-root';
   const VIDEO_FRAME_ATTR = 'data-kfc-video-frame';
   const VIDEO_EL_ATTR = 'data-kfc-video-el';
@@ -2352,7 +2325,8 @@
     while (box && box !== player) {
       const first = Array.from(box.querySelectorAll('button')).find((el) => !el.closest(`[${FAMILY_SLOT_ATTR}]`));
       const next = box.parentElement;
-      if (first && first !== gear && gear.getBoundingClientRect().left - first.getBoundingClientRect().left >
+      // Either way round: the bar is mirrored in a right-to-left language.
+      if (first && first !== gear && Math.abs(gear.getBoundingClientRect().left - first.getBoundingClientRect().left) >
         player.getBoundingClientRect().width / 2) return first;
       box = next;
     }
@@ -2761,7 +2735,22 @@
   //   { remove, label, value, removeLabel }       an entry in a list
   // A page can be `{ title, strip }` instead: one row (a node) with no header.
 
-  function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+  // The part of the stream that is in view: the biggest video, as the page also
+  // holds previews and hidden ones. Null when too little of it shows.
+  function familyStream() {
+    let best = null;
+    for (const video of document.querySelectorAll('video')) {
+      const r = video.getBoundingClientRect();
+      const box = { left: Math.max(0, r.left), top: Math.max(0, r.top), right: Math.min(innerWidth, r.right), bottom: Math.min(innerHeight, r.bottom) };
+      const size = (box.right - box.left) * (box.bottom - box.top);
+      if (box.right - box.left >= 320 && box.bottom - box.top >= 180 && !(best && best.size >= size)) best = { ...box, size };
+    }
+    return best;
+  }
+
+  // `over`: a window in the middle of the stream instead of a menu at its button.
+  // `home`: what gets the keyboard's focus back when no button opened it.
+  function createFamilyMenu({ id, words, host, anchor = () => null, over = false, home = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
     let body = null;
     let stack = [];
@@ -2903,11 +2892,20 @@
     const place = () => {
       if (!card) return;
       const el = anchor();
-      const box = dock();
-      if (box && box.getClientRects().length) {
-        // Kick's own chat menus lie in the bottom corner of the chat, over the message box.
-        const r = box.getBoundingClientRect();
-        geometry = { right: Math.max(10, innerWidth - r.right + 10), y: Math.max(10, innerHeight - r.bottom + 10), below: false };
+      card.style.left = '';
+      const stream = over ? familyStream() : null;
+      if (stream) {
+        // Sized before it is measured, so it never hangs out of the window.
+        card.classList.remove('fm-centred');
+        card.style.right = card.style.bottom = '';
+        card.style.maxHeight = `${Math.min(640, innerHeight - 24, Math.max(360, stream.bottom - stream.top - 24))}px`;
+        const within = (at, size, all) => Math.round(Math.max(12, Math.min(at - size / 2, all - size - 12)));
+        card.style.left = `${within((stream.left + stream.right) / 2, card.offsetWidth, innerWidth)}px`;
+        card.style.top = `${within((stream.top + stream.bottom) / 2, card.offsetHeight, innerHeight)}px`;
+        return;
+      }
+      if (over) {
+        geometry = null;
       } else if (el && el.isConnected && el.getClientRects().length) {
         const r = el.getBoundingClientRect();
         const below = r.top < innerHeight / 2;
@@ -2932,9 +2930,8 @@
     // player opens or closes, and none of that is a scroll or a resize.
     const follow = (shown, seen) => {
       if (!card || card !== shown) return;
-      const box = dock();
-      const el = box && box.getClientRects().length ? box : anchor();
-      const r = el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
+      const el = over ? null : anchor();
+      const r = over ? familyStream() : el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
       const at = r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join() : seen;
       if (at !== seen) place();
       requestAnimationFrame(() => follow(shown, at));
@@ -3067,7 +3064,7 @@
       document.removeEventListener('pointerdown', onOutside, true);
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, { capture: true });
-      if (hadFocus) opener?.focus?.();
+      if (hadFocus) (opener || home())?.focus?.();
       opener = null;
       onToggle(false);
     }
@@ -4523,10 +4520,11 @@
       /* Plain text in Kick's 32px row, the same as kick-chat-utils' button. */
       #${BAR_MORE_ID} {
         align-items: center;
+        gap: 4px;
         box-sizing: border-box;
         height: 32px;
         margin: 0;
-        padding: 0 8px;
+        padding: 0 4px;
         font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         color: #a9adb5;
         white-space: nowrap;
@@ -4544,8 +4542,18 @@
         outline: 2px solid #22c55e;
         outline-offset: -2px;
       }
+      #${BAR_MORE_ID} svg {
+        flex-shrink: 0;
+        transition: transform .15s ease;
+      }
       #${BAR_MORE_ID}[aria-expanded="true"] svg {
         color: #22c55e;
+        transform: rotate(180deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #${BAR_MORE_ID} svg {
+          transition: none;
+        }
       }
       /* Open, the points/Kicks/drops group takes the first row on its own
          and "Show less" opens the second, left of the gear + Chat, at every
@@ -4920,7 +4928,7 @@
       /* Above Kick's control bar and the line for notices over it. */
       #${INFO_ID}.kfc-info-bottom {
         top: auto;
-        bottom: 8rem;
+        bottom: 9rem;
       }
       /* Soft: no bar, only a shade that fades out from the edge of the picture, as Kick's own controls have at the bottom. */
       #${INFO_ID}.kfc-info-soft {
@@ -4935,8 +4943,11 @@
       #${INFO_ID}.kfc-info-soft.kfc-info-bottom {
         top: auto;
         bottom: 0;
-        padding: 70px 24px 8rem;
-        background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * 1.25)));
+        padding: 150px 24px 9rem;
+        /* Clear again before the notices, Kick's control bar and its seek line,
+           which lie under this box: shaded, they looked switched off. Lighter
+           than at the top, or it reads as a bar across the picture. */
+        background: linear-gradient(to top, rgba(0,0,0,0) 110px, rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * .8)) 178px, rgba(0,0,0,calc(var(--kfc-info-bg-opacity,.6) * .5)) 60%, rgba(0,0,0,0));
       }
       /* With no count of its own (or with it turned off) the line leaves
          Kick's chip up and starts below it. */
@@ -6404,7 +6415,7 @@
     btn.setAttribute('aria-expanded', String(open));
     const t = uiText();
     btn.setAttribute('aria-label', open ? t.fewerActions : t.moreActions);
-    btn.textContent = open ? t.showLess : t.showMore;
+    btn.querySelector('span').textContent = open ? t.showLess : t.showMore;
   };
 
   const fitChatBar = () => {
@@ -6433,7 +6444,7 @@
       // aria-label contract on the bar's buttons).
       btn.setAttribute('aria-label', uiText().moreActions);
       btn.setAttribute('aria-expanded', 'false');
-      btn.textContent = uiText().showMore;
+      familyAppend(btn, familyIcon(BAR_MORE_ICON, 18), familyNode('span', '', uiText().showMore));
       btn.addEventListener('click', onChatBarMoreClick);
     }
     if (bar.firstElementChild !== btn) bar.prepend(btn);
@@ -7642,11 +7653,14 @@
       }
     }
   };
-  // "4h 55m", "12m", in Kick's language.
+  // "4h 55m", "12m", or "4 h 55 min", in Kick's language.
   const uptimeText = (ms) => {
     const minutes = Math.max(1, Math.floor(ms / 60000));
     const lang = Object.prototype.hasOwnProperty.call(UI_TEXT, kickLang()) ? kickLang() : 'en';
-    const say = (n, unit) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'narrow' }).format(n);
+    // Minutes are "min" outside English: a narrow "38 m" reads as metres in Czech.
+    const say = (n, unit) => new Intl.NumberFormat(lang, {
+      style: 'unit', unit, unitDisplay: lang === 'ja' || (unit === 'minute' && lang !== 'en') ? 'short' : 'narrow',
+    }).format(n);
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     return [h ? say(h, 'hour') : '', m || !h ? say(m, 'minute') : ''].filter(Boolean).join(' ');
@@ -8278,11 +8292,19 @@
         broken.length ? { warn: t.kickChanged, text: t.kickBroken.replace('{list}', broken.join(', ')) } : null,
         { head: t.layout, columns: 4 },
         ...layouts,
-        { head: t.groupChat, tag: `${chatWidth}px`, columns: 4 },
+        { head: t.groupChat, columns: 4 },
         ...pickRows(chatWidthPresets(t).map(([label, width]) => [width, label]), chatWidth, (width) => {
           setChatWidth(width);
           nudgePlayerResize();
         }),
+        {
+          label: t.chatWidth, value: `${chatWidth}px`, now: chatWidth, min: CHAT_WIDTH_MIN, max: CHAT_WIDTH_MAX, step: 10,
+          slide: (width) => {
+            setChatWidth(width);
+            nudgePlayerResize();
+            return `${chatWidth}px`;
+          },
+        },
         flipRow(t.openOnFullscreen, restoreChatOnFullscreen, (on) => { restoreChatOnFullscreen = on; }),
         flipRow(t.messagesOnly, messagesOnly, (on) => { messagesOnly = on; }),
         { line: true },
@@ -8301,15 +8323,6 @@
     return {
       title: t.moreSettings,
       rows: [
-        {
-          label: t.chatWidth, value: `${chatWidth}px`, now: chatWidth, min: CHAT_WIDTH_MIN, max: CHAT_WIDTH_MAX, step: 10,
-          slide: (width) => {
-            setChatWidth(width);
-            nudgePlayerResize();
-            return `${chatWidth}px`;
-          },
-        },
-        { line: true },
         { label: t.groupOverlay, value: `${overlayOpacity}%`, page: overlayPage, icon: BAR_ICONS.overlay },
         { label: t.groupInfo, value: wordFor(infoPositions(t), infoPosition), page: infoPage, icon: BAR_ICONS.info },
         { label: t.groupControls, value: `${Math.round(idleDelayMs / 1000)}s`, page: controlsPage, icon: BAR_ICONS.settings },
@@ -8356,7 +8369,6 @@
       status: `${shown}/${INFO_PARTS.length}`,
       more: wordFor(infoSizes(t), infoSize),
       rows: [
-        flipRow(t.showInfo, !infoHidden, (on) => { infoHidden = !on; }),
         { head: t.shownParts, columns: 3 },
         ...INFO_PARTS.map(([key, , word]) => ({
           ...flipRow(t[word], infoParts[key], (on) => { infoParts[key] = on; }),

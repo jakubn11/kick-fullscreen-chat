@@ -406,7 +406,7 @@ check('recordError never throws', recordThrew, false);
   // toggle (our Chat button is skipped by id, so only it may say "Show chat"),
   // and must never send kick-quality-saver to our gear instead of Kick's.
   const labelKeys = ['moreActions', 'fewerActions', 'showMore', 'showLess', 'chat', 'loadingVideo',
-    'close', 'closeSettings', 'openSettings', 'showInfo', 'layout'];
+    'close', 'closeSettings', 'openSettings', 'layout'];
   const unsafe = [];
   for (const lang of langs) {
     for (const k of labelKeys) {
@@ -878,15 +878,15 @@ check('recordError never throws', recordThrew, false);
   const labels = (page) => page().rows.filter(Boolean).filter((r) => !r.line).map((r) => r.head || r.label);
   const row = (page, label) => page().rows.filter(Boolean).find((r) => r.label === label);
   check('the first page: the layouts as pictures, the chat, the stream, then the rest', labels(layoutPage),
-    ['Layout', 'Left', 'Right', 'Overlay', 'No chat', 'Chat', 'Compact', 'Default', 'Wide', 'Max',
+    ['Layout', 'Left', 'Right', 'Overlay', 'No chat', 'Chat', 'Compact', 'Default', 'Wide', 'Max', 'Chat width',
       'Open chat on fullscreen', 'Messages only', 'Stream info', 'Mute ads', 'More settings']);
-  check('the other settings: any width, then one row per topic', labels(settingsPage),
-    ['Chat width', 'Overlay', 'Stream info', 'Controls']);
+  check('the other settings: one row per topic', labels(settingsPage),
+    ['Overlay', 'Stream info', 'Controls']);
   check('each says what it is set to', settingsPage().rows.filter((r) => r && r.page).map((r) => r.value),
     ['55%', 'Top left', '4s']);
   check('Stream info: every choice on the one page, each under its name',
     labels(infoPage),
-    ['Show stream info', 'Shown parts', 'Picture', 'Name', 'Followers', 'Rank', 'Viewers', 'Time live', 'Title', 'Category', 'Tags', 'Buttons',
+    ['Shown parts', 'Picture', 'Name', 'Followers', 'Rank', 'Viewers', 'Time live', 'Title', 'Category', 'Tags', 'Buttons',
       'Position', 'Top left', 'Top right', 'Bottom left', 'Bottom right',
       'Size', 'Small', 'Medium', 'Large', 'Backdrop', 'Solid', 'Soft', 'Glass', 'None', 'Opacity']);
   const partsBefore = infoPage().status;
@@ -909,9 +909,9 @@ check('recordError never throws', recordThrew, false);
   check('the width presets, the current one marked',
     layoutPage().rows.filter((r) => r && r.pick && !r.pic).map((r) => [r.label, r.checked]),
     [['Compact', false], ['Default', true], ['Wide', false], ['Max', false]]);
-  check('the slider sets any width between', [row(settingsPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
+  check('the slider sets any width between', [row(layoutPage, 'Chat width').slide(455), chatWidth], ['455px', 455]);
   check('a width between presets picks none, and reads in px',
-    [layoutPage().rows.some((r) => r && r.pick && !r.pic && r.checked), row(settingsPage, 'Chat width').value], [false, '455px']);
+    [layoutPage().rows.some((r) => r && r.pick && !r.pic && r.checked), row(layoutPage, 'Chat width').value], [false, '455px']);
   const chosen = () => layoutPage().rows.filter((r) => r && r.pic && r.checked).map((r) => r.label).join();
   check('no chat open: that is the layout', chosen(), 'No chat');
   active = true;
@@ -1093,6 +1093,11 @@ check('recordError never throws', recordThrew, false);
   check('a start in the future or unreadable is none',
     [startOf(label('0:01', '2027-01-01T00:00:00Z'), true, now), startOf(label('0:01', 'soon'), false, now)], [0, 0]);
   check('said in hours and minutes', [uptimeText(17708000), uptimeText(3600000), uptimeText(725000), uptimeText(5000)], ['4h 55m', '1h', '12m', '1m']);
+  // A narrow "55 m" reads as metres in Czech (after 0.37.0).
+  const kickSays = document.documentElement.lang;
+  document.documentElement.lang = 'cs';
+  check('and in Czech, with minutes as min', uptimeText(17708000).replace(/\s/g, ' '), '4 h 55 min');
+  document.documentElement.lang = kickSays;
   // Without a root it finds nothing, and the time was never counted back.
   check('the video is always looked for somewhere',
     readFile('kick-fullscreen-chat.user.js').includes('queryPlayerVideo()?'), false);

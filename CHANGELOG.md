@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-31
+
 ### Fixed
+- **The player's buttons no longer look switched off with the stream info in a bottom corner.** Its shade lay over Kick's control bar and seek line. It now ends above them, and the channel's name stays clear of the resume notice from VOD Resume.
+- **The time live says "min" outside English** ("4 h 55 min"). A lone "m" reads as metres in Czech and some other languages.
+- The control bar is found in right-to-left languages too, where Kick may mirror it.
+- **Show more** under the side chat has an arrow, the same as in Chat Utils: it turns up and goes green when the row is open.
 - **Less work in fullscreen while the chat is busy.** The stream info no longer checks itself on every chat message.
 - **The stream info no longer cuts the title off after a few words.** Kick stopped giving the title a width of its own, so it became as narrow as the line under it: with only a short name there, "kulichy v prodeji..." was all that fit.
 - **Kick's LIVE label no longer shows behind the picture or the title.** On channels where Kick doesn't give a viewer count, its label in the corner says "LIVE" instead. It now fades out while the stream info is up, as the count does.
@@ -14,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Kick's follow and subscribe buttons show in the stream info again** when they are turned on under **Shown parts**. Kick put one more box around its channel card, and the script no longer found the buttons beside it.
 
 ### Changed
+- **Every setting is in one place.** The slider for any chat width is on the first page of the Layout menu, under the presets, and the switch for the stream info is only there.
 - **A new look, based on the original one.** Menus are dark cards again, with a box for each subject, white titles, green icons and a green outline on what you chose.
 - **More is on the first page of the Layout menu:** the chat's width, **Open chat on fullscreen** and **Messages only** are there now. The parts of the stream info are buttons on its own page.
 - **The stream info in fullscreen has no box.** The picture, a bigger title, and under it the name, the viewers, how long the stream has been live ("4h 55m") and the channel's rank ("#4"), each with a green icon, on a soft dark gradient. Point at the rank to read what it is for. The rank and the time can be turned off under **Shown parts**. The category is now off at first. Everyone moves to the gradient once, with the parts they had chosen; the solid, glass and plain backdrops are still in the settings.
