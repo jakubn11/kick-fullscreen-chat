@@ -2776,7 +2776,8 @@
   }
 
   // `over`: a window in the middle of the stream instead of a menu at its button.
-  function createFamilyMenu({ id, words, host, anchor = () => null, over = false, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+  // `home`: what gets the keyboard's focus back when no button opened it.
+  function createFamilyMenu({ id, words, host, anchor = () => null, over = false, home = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
     let body = null;
     let stack = [];
@@ -3090,7 +3091,7 @@
       document.removeEventListener('pointerdown', onOutside, true);
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, { capture: true });
-      if (hadFocus) opener?.focus?.();
+      if (hadFocus) (opener || home())?.focus?.();
       opener = null;
       onToggle(false);
     }
