@@ -4,6 +4,15 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.38.0** — A new look
+
+- **Changed:** menus are dark cards with a box for each subject, white titles and a green outline on what you chose. The chat's width, with a slider, and two chat switches are on the first page of the **Layout** menu.
+- **Changed:** the stream info has no box: the picture, a bigger title, the name, viewers, how long the stream has been live and the channel's rank, on a soft gradient. The rank and the time can be turned off.
+- **Changed:** the overlay chat is a rounded card.
+- **Fixed:** the stream title is no longer cut off after a few words, and Kick's LIVE label no longer shows behind the stream info.
+- **Fixed:** the player's buttons no longer look switched off with the stream info in a bottom corner.
+- **Fixed:** less work in fullscreen while the chat is busy.
+
 **0.37.0** — Pick the layout from pictures
 
 - **Changed:** two buttons in fullscreen instead of four: **Chat** and **Layout**. Layout shows where the chat can go as four pictures: left, right, overlay and no chat. The chat moves as soon as you click one.
