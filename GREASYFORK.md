@@ -4,6 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.38.1** — A tidier stream info row
+
+- **Changed:** the parts under the stream's title have the same gap between them and no dots. The category, language, tags and followers have a green icon, like the viewers and the time.
+- **Fixed:** a click on the streamer's name in the stream info leaves fullscreen and opens the channel's page. Before, it stayed in fullscreen and the title, category and language disappeared.
+
 **0.38.0** — A new look
 
 - **Changed:** menus are dark cards with a box for each subject, white titles and a green outline on what you chose. The chat's width, with a slider, and two chat switches are on the first page of the **Layout** menu.

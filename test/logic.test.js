@@ -610,6 +610,7 @@ check('recordError never throws', recordThrew, false);
     dataset: {},
     style: { setProperty() {} },
     closest: () => within,
+    querySelector: () => null,
     setAttribute(name, value) { this.attrs[name] = value; },
     addEventListener(type) { this.listens.push(type); },
   });
@@ -634,6 +635,34 @@ check('recordError never throws', recordThrew, false);
     [title, classedTitle].map((n) => [n.attrs.role || null, n.attrs.tabindex || null, n.listens]),
     Array(2).fill([null, null, []]));
   check('nor is unrelated text', [plain.attrs.role || null, plain.listens], [null, []]);
+
+  // Since the redesign the name's button is inside the heading. Left unwired it
+  // counts as one of Kick's plain buttons, pressed without leaving fullscreen.
+  const inner = node('button');
+  const heading = Object.assign(node('h1'), { querySelector: () => inner });
+  makeProfileAffordancesClickable(card([heading]));
+  check('a name whose button is inside the heading is wired on the button',
+    [inner.dataset.kfcNavWired, inner.listens, heading.listens], ['true', ['click', 'keydown'], []]);
+
+  // A click that opens a page waits for fullscreen to end, and is dropped when
+  // it doesn't: Kick would turn the page behind it into the channel's own.
+  const saved = [document.fullscreenElement, document.exitFullscreen, setTimeout, Date.now, Promise.resolve];
+  let clock = 0;
+  let ran = 0;
+  let stays = true;
+  document.fullscreenElement = {};
+  document.exitFullscreen = () => { if (!stays) document.fullscreenElement = null; };
+  setTimeout = (fn, ms) => { clock += ms; fn(); };
+  Date.now = () => clock;
+  Promise.resolve = () => ({ then: (fn) => fn() });
+  exitFullscreenBeforeAction(() => { ran++; });
+  check('still in fullscreen, so the click is dropped', ran, 0);
+  stays = false;
+  exitFullscreenBeforeAction(() => { ran++; });
+  check('out of fullscreen, so it goes on', ran, 1);
+  exitFullscreenBeforeAction(() => { ran++; });
+  check('and at once when there was no fullscreen', ran, 2);
+  [document.fullscreenElement, document.exitFullscreen, setTimeout, Date.now, Promise.resolve] = saved;
 
   // The original a profile click is relayed to: the name's own link, not
   // whatever wraps the title that comes before it in the card.
@@ -1097,6 +1126,11 @@ check('recordError never throws', recordThrew, false);
   const kickSays = document.documentElement.lang;
   document.documentElement.lang = 'cs';
   check('and in Czech, with minutes as min', uptimeText(17708000).replace(/\s/g, ' '), '4 h 55 min');
+  // Kick marks the language like any tag, so its word tells it.
+  table('isLanguageName', isLanguageName, [
+    [['Čeština'], true], [['Czech'], true], [['Angličtina'], true], [['Português (Brasil)'], true],
+    [['日本語'], true], [['18+'], false], [['vanlife'], false], [[''], false],
+  ]);
   document.documentElement.lang = kickSays;
   // Without a root it finds nothing, and the time was never counted back.
   check('the video is always looked for somewhere',
