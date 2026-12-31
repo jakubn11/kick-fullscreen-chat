@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Kick's follow and subscribe buttons show in the stream info again** when they are turned on under **Shown parts**. Kick put one more box around its channel card, and the script no longer found the buttons beside it.
 
 ### Changed
+- **Every setting is in one place.** The slider for any chat width is on the first page of the Layout menu, under the presets, and the switch for the stream info is only there.
 - **A new look, based on the original one.** Menus are dark cards again, with a box for each subject, white titles, green icons and a green outline on what you chose.
 - **More is on the first page of the Layout menu:** the chat's width, **Open chat on fullscreen** and **Messages only** are there now. The parts of the stream info are buttons on its own page.
 - **The stream info in fullscreen has no box.** The picture, a bigger title, and under it the name, the viewers, how long the stream has been live ("4h 55m") and the channel's rank ("#4"), each with a green icon, on a soft dark gradient. Point at the rank to read what it is for. The rank and the time can be turned off under **Shown parts**. The category is now off at first. Everyone moves to the gradient once, with the parts they had chosen; the solid, glass and plain backdrops are still in the settings.
