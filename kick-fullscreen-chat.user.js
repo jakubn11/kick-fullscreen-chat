@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Fullscreen Chat
 // @namespace    https://github.com/jakubn11/kick-fullscreen-chat
-// @version      0.38.1
+// @version      0.38.2
 // @description  Adds a Twitch-style "side chat" toggle button when watching a Kick stream in fullscreen
 // @author       jakubn11
 // @license      GPL-3.0-only
@@ -21,7 +21,7 @@
   // the `@version` in the metadata header above — if the two drift, the
   // console API reports a build the user isn't running, which is the one
   // thing it exists to rule out.
-  const VERSION = '0.38.1';
+  const VERSION = '0.38.2';
 
   // ── Words in Kick's language (0.29.0) ──────────────────────────────────
   // Every word the script shows — the Chat button, the settings menu, the
@@ -5178,6 +5178,16 @@
         width: 52px !important;
         height: 52px !important;
       }
+      /* A plain round picture: no ring, and no room kept for one. Kick draws
+         it on the picture in its new design, on a box round it in the old. */
+      #${INFO_ID} .kfc-info-avatar,
+      #${INFO_ID} .kfc-info-avatar * {
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      #${INFO_ID} .kfc-info-avatar [data-slot="avatar"] {
+        padding: 0 !important;
+      }
       #${INFO_ID} .kfc-info-stats > *,
       #${INFO_ID} .kfc-info-rank button {
         display: flex !important;
@@ -5726,6 +5736,9 @@
   // Quality items in Kick's popover are plain divs without a button/role, so closest()
   // on tag/role selectors misses them. Walk up a few levels checking textContent.
   const isQualityOptionClick = (target) => {
+    // Kick's menu opens on a **Quality** entry that shows the current rung
+    // ("480p"). It only opens the list; the rungs themselves are radio items.
+    if (target.closest('[role="menuitem"]')) return null;
     let node = target;
     for (let i = 0; i < 4 && node && node !== document.body; i++) {
       const text = (node.textContent || '').trim();
@@ -7838,6 +7851,17 @@
     return again;
   };
 
+  // Kick rings the picture of a channel that is live, which here says nothing
+  // new: the stream is on screen. Its picture without the ring is the same one
+  // in another variant.
+  const dropLiveRing = (node) => {
+    if (!node) return node;
+    [node, ...node.querySelectorAll('[data-variant="live"]')].forEach((el) => {
+      if (el.getAttribute('data-variant') === 'live') el.setAttribute('data-variant', 'default');
+    });
+    return node;
+  };
+
   // The marked parts in boxes of our own: the picture, the title over a row
   // with the rest, Kick's buttons. Kick's boxes around them are left behind. A
   // card with neither a name nor a title marked is one this script doesn't
@@ -7855,7 +7879,7 @@
     const stats = familyNode('div', 'kfc-info-stats', viewers, buildUptime(), takeRank(cardClone));
     const meta = familyNode('div', 'kfc-info-meta', part('name'), takeFollowers(part('followers')), kept.category, ...kept.tags);
     const lines = familyNode('div', 'kfc-info-lines', kept.title, familyNode('div', 'kfc-info-row', meta, stats));
-    return familyNode('div', 'kfc-info-card', part('avatar'), lines, part('actions'));
+    return familyNode('div', 'kfc-info-card', dropLiveRing(part('avatar')), lines, part('actions'));
   };
 
   const buildInfoClone = (source) => {

@@ -863,6 +863,12 @@ check('recordError never throws', recordThrew, false);
   // why the click handler asks isChatterText first.
   check('a quality-looking username matches the text test', isQualityOptionClick(inCard('720p')), '720p');
 
+  // Kick's menu shows the current rung on the entry that opens the list.
+  check('the Quality entry is not a choice',
+    isQualityOptionClick(new Node('480p', ['[role="menuitem"]'])), null);
+  check('a rung in the list is',
+    isQualityOptionClick(new Node('480p', ['[role="menuitemradio"]'])), '480p');
+
   const badge = free('1 234 viewers');
   check('a chat message is not the viewer count',
     pickViewerCountText([inChat('5 viewers'), badge]), badge);
@@ -1126,6 +1132,20 @@ check('recordError never throws', recordThrew, false);
   const kickSays = document.documentElement.lang;
   document.documentElement.lang = 'cs';
   check('and in Czech, with minutes as min', uptimeText(17708000).replace(/\s/g, ' '), '4 h 55 min');
+  // Kick rings the picture of a live channel; the copy loses only the ring.
+  const picture = (variant, ...inner) => ({
+    variant,
+    getAttribute() { return this.variant; },
+    setAttribute(name, value) { this.variant = value; },
+    querySelectorAll: () => inner.filter((el) => el.variant === 'live'),
+  });
+  const ringed = picture('live');
+  const wrapped = picture(null, ringed, picture('offline'));
+  dropLiveRing(wrapped);
+  check('the ring goes from a picture inside the part', [wrapped.variant, ringed.variant], [null, 'default']);
+  check('and from the part itself', dropLiveRing(picture('live')).variant, 'default');
+  check('another variant stays', dropLiveRing(picture('offline')).variant, 'offline');
+  check('no picture is fine', dropLiveRing(null), null);
   // Kick marks the language like any tag, so its word tells it.
   table('isLanguageName', isLanguageName, [
     [['Čeština'], true], [['Czech'], true], [['Angličtina'], true], [['Português (Brasil)'], true],
