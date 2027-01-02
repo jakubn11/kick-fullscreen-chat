@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.38.2] - 2027-01-02
+
 ### Fixed
 - Clicking the quality shown next to **Quality** in Kick's gear menu (such as `480p`) closed the side chat, before any quality was chosen. The entry only opens the list, so the chat now stays.
 
