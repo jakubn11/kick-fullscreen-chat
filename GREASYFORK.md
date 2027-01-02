@@ -4,6 +4,11 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.38.2** — The chat stays open in the quality menu
+
+- **Fixed:** in fullscreen, clicking the quality next to **Quality** in Kick's gear menu (such as `480p`) no longer closes the chat before you can choose one.
+- **Changed:** the picture in the stream info has no green ring.
+
 **0.38.1** — A tidier stream info row
 
 - **Changed:** the parts under the stream's title have the same gap between them and no dots. The category, language, tags and followers have a green icon, like the viewers and the time.

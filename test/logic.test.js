@@ -1132,6 +1132,20 @@ check('recordError never throws', recordThrew, false);
   const kickSays = document.documentElement.lang;
   document.documentElement.lang = 'cs';
   check('and in Czech, with minutes as min', uptimeText(17708000).replace(/\s/g, ' '), '4 h 55 min');
+  // Kick rings the picture of a live channel; the copy loses only the ring.
+  const picture = (variant, ...inner) => ({
+    variant,
+    getAttribute() { return this.variant; },
+    setAttribute(name, value) { this.variant = value; },
+    querySelectorAll: () => inner.filter((el) => el.variant === 'live'),
+  });
+  const ringed = picture('live');
+  const wrapped = picture(null, ringed, picture('offline'));
+  dropLiveRing(wrapped);
+  check('the ring goes from a picture inside the part', [wrapped.variant, ringed.variant], [null, 'default']);
+  check('and from the part itself', dropLiveRing(picture('live')).variant, 'default');
+  check('another variant stays', dropLiveRing(picture('offline')).variant, 'offline');
+  check('no picture is fine', dropLiveRing(null), null);
   // Kick marks the language like any tag, so its word tells it.
   table('isLanguageName', isLanguageName, [
     [['Čeština'], true], [['Czech'], true], [['Angličtina'], true], [['Português (Brasil)'], true],

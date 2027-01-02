@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Clicking the quality shown next to **Quality** in Kick's gear menu (such as `480p`) closed the side chat, before any quality was chosen. The entry only opens the list, so the chat now stays.
 
 ### Changed
+- **The picture in the stream info has no green ring.** It was Kick's own mark for a channel that is live, copied along with the picture; the stream is already on screen there. Kick's pictures elsewhere on the page keep theirs.
 - `DESIGN.md` describes the stream info in Kick Fullscreen Chat 0.38.1: one row with the same gap between all its parts, no dots, and a green icon for each.
 
 ## [0.38.1] - 2026-12-31
