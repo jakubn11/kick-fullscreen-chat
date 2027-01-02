@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.39.0] - 2027-01-02
+
 ### Changed
 - **The chat stays open when you change the quality** in Kick's menu. Kick's player changes the picture without reloading now, so there is nothing to protect the page from. If the player does reload, the chat closes for that moment and opens again by itself once the stream plays.
 
