@@ -5726,6 +5726,9 @@
   // Quality items in Kick's popover are plain divs without a button/role, so closest()
   // on tag/role selectors misses them. Walk up a few levels checking textContent.
   const isQualityOptionClick = (target) => {
+    // Kick's menu opens on a **Quality** entry that shows the current rung
+    // ("480p"). It only opens the list; the rungs themselves are radio items.
+    if (target.closest('[role="menuitem"]')) return null;
     let node = target;
     for (let i = 0; i < 4 && node && node !== document.body; i++) {
       const text = (node.textContent || '').trim();

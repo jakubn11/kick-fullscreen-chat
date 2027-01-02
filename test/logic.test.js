@@ -863,6 +863,12 @@ check('recordError never throws', recordThrew, false);
   // why the click handler asks isChatterText first.
   check('a quality-looking username matches the text test', isQualityOptionClick(inCard('720p')), '720p');
 
+  // Kick's menu shows the current rung on the entry that opens the list.
+  check('the Quality entry is not a choice',
+    isQualityOptionClick(new Node('480p', ['[role="menuitem"]'])), null);
+  check('a rung in the list is',
+    isQualityOptionClick(new Node('480p', ['[role="menuitemradio"]'])), '480p');
+
   const badge = free('1 234 viewers');
   check('a chat message is not the viewer count',
     pickViewerCountText([inChat('5 viewers'), badge]), badge);
