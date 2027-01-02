@@ -5333,7 +5333,7 @@
   let chatErrorCheckScheduled = 0;
   let chatErrorRecovering = false;
   // Set true synchronously by triggers we know cause Kick to reload the player
-  // (quality change, seekbar, go-to-live). The old <video> element can briefly
+  // (seekbar, go-to-live). The old <video> element can briefly
   // still report readyState=4 in the gap between our teardown and Kick wiping
   // the element, which would otherwise let updateBtnLabel re-enable the Chat
   // button. With the flag set, the button stays disabled until the monitor's
@@ -5355,9 +5355,8 @@
     }
   };
   // Safety net for the capture-phase handlers: when we mark videoReloading on a
-  // user click that *should* re-mount the player (quality option, seekbar,
-  // go-live), we still need to recover if Kick decides not to reload (e.g. the
-  // user clicked the already-selected quality). Without this, the flag stays
+  // user click that *should* re-mount the player (seekbar, go-live),
+  // we still need to recover if Kick decides not to reload. Without this, the flag stays
   // true, the grace timer never starts, and the button is stuck disabled until
   // fullscreen is exited.
   const RELOAD_SAFETY_MS = 5000;
@@ -5717,11 +5716,29 @@
     log('teardown triggered by', reason);
     disableSideChat(fs);
   };
-  const onVideoEmptied = () => teardownIfActive('video emptied');
+  // A quality change swaps the picture in the same player, so the chat stays. A
+  // browser where it reloads the player instead loses the chat to the two
+  // handlers below; it comes back once the new picture is ready.
+  const QUALITY_RELOAD_MS = 10000;
+  let qualityPickedAt = 0;
+  let reopenAfterQuality = false;
+  const teardownForReload = (reason) => {
+    const picked = active && Date.now() - qualityPickedAt < QUALITY_RELOAD_MS;
+    teardownIfActive(reason);
+    if (picked) reopenAfterQuality = true;
+  };
+  const reopenChat = (fs) => {
+    if (!reopenAfterQuality) return;
+    reopenAfterQuality = false;
+    if (active) return;
+    log('the quality change reloaded the player; opening the side chat again');
+    enableSideChat(fs);
+  };
+  const onVideoEmptied = () => teardownForReload('video emptied');
   const onVideoLoadStart = () => {
     // Ignore the initial load that happens right after we attach the listener.
     if (Date.now() - enabledAt < 1500) return;
-    teardownIfActive('video loadstart');
+    teardownForReload('video loadstart');
   };
   const onPopState = () => teardownIfActive('popstate');
   window.addEventListener('popstate', onPopState);
@@ -5729,7 +5746,7 @@
   // Reloading the video element (via emptied/loadstart) can be too late: React's
   // reconciler may already be mid-commit, and Kick's error boundary can navigate
   // to its 404 page before our async handlers fire. Catch the user's click on
-  // actions that re-mount the player (quality change, seeking) in the capture
+  // actions that re-mount the player (seeking a live stream) in the capture
   // phase and tear down synchronously, so the DOM is back in Kick's expected
   // shape before its onClick runs.
   const QUALITY_OPTION_RE = /^(?:auto|source|original|\d{2,4}p(?:\d{2})?(?:\s*60)?)$/i;
@@ -5836,7 +5853,11 @@
     if (isKfcOwnedNode(target)) return;
     if (isChatterText(target)) return;
     const quality = isQualityOptionClick(target);
-    if (quality) return markReloadAndMaybeTeardown(fs, `quality option click (${quality})`);
+    if (quality) {
+      qualityPickedAt = Date.now();
+      log('quality picked:', quality);
+      return;
+    }
     if (isSeekbarClick(target)) {
       if (isRecordingPage()) return;
       return markReloadAndMaybeTeardown(fs, 'seekbar click');
@@ -6719,7 +6740,7 @@
     // If we're still in fullscreen after the teardown (i.e. this wasn't an
     // exit-fullscreen teardown), re-arm the monitor so it picks up any new
     // <video> element Kick mounts. Callers that know a reload is imminent
-    // (quality change, seek, go-live) set videoReloading=true *before*
+    // (seek, go-live) set videoReloading=true *before*
     // calling here so the button stays disabled across the gap until the
     // monitor's loadstart/canplay events take over.
     const stillFs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -6808,6 +6829,7 @@
         updateBtnLabel();
         log('grace expired, button enabled');
         retryPendingEnable(fs);
+        reopenChat(fs);
       }, VIDEO_READY_GRACE_MS);
     };
     // loadstart/emptied also fire when Kick remounts/reloads the player, so
@@ -6861,7 +6883,7 @@
       // covers the case where Kick swapped the element fast enough that the
       // new one is already past readyState 2 by the time the
       // MutationObserver wakes. For same-element re-attach (e.g. the initial
-      // call inside disableSideChat right after a quality click), we wait
+      // call inside disableSideChat right after a live seek), we wait
       // for the real loadstart → loadeddata/canplay sequence instead.
       if (video !== previousVideo && videoReloading && video.readyState >= 2 && onVideoLoaded) {
         onVideoLoaded();
@@ -8696,6 +8718,7 @@
     const target = document.fullscreenElement || document.webkitFullscreenElement;
     log('toggle chat, fullscreen target:', target, 'active:', active);
     if (!target) return;
+    reopenAfterQuality = false; // the user decides now
     try {
       if (active) disableSideChat(target);
       else enableSideChat(target);
@@ -9260,6 +9283,7 @@
     } else {
       // Exiting fullscreen — clean up.
       clearPendingEnable();
+      reopenAfterQuality = false;
       stopVideoLoadingMonitor();
       stopIdleTracking();
       stopKickChecks();

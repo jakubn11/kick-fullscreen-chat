@@ -93,9 +93,9 @@ Full notes (measurements, version history, each CSS rule's reason) are in the no
 
 ## Reload-Resilience Notes
 
-When Kick re-mounts the player (quality change, live seek, DVR exit, popstate), our layout can collide with React and land on Kick's 404 page. Full mechanism in the notes.
+When Kick re-mounts the player (live seek, DVR exit, popstate), our layout can collide with React and land on Kick's 404 page. Full mechanism in the notes.
 
-- Capture-phase handlers tear the layout down **synchronously, before Kick's onClick**, on quality items, the seekbar and **Go to live** (`isGoLiveClick()`, language-free). The seekbar is skipped on VOD and clip pages, where seeking doesn't re-mount.
+- Capture-phase handlers tear the layout down **synchronously, before Kick's onClick**, on the seekbar and **Go to live** (`isGoLiveClick()`, language-free). The seekbar is skipped on VOD and clip pages, where seeking doesn't re-mount. A quality pick tears nothing down: it is only noted (`qualityPickedAt`), and if the video reloads after it, `reopenChat()` brings the chat back after the grace delay.
 - The video monitor clears `videoReloading` only for a genuinely new element.
 - `enableSideChat()` bails without a `<video>` and defers (`pendingVideoEl`, 10 s) while reloading or `readyState < 2`. The grace callback that clears `videoReloading` must call `retryPendingEnable()`: the deferred enable's own events fire before the flag clears.
 
