@@ -4,6 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.39.0** — The chat stays open when you change the quality
+
+- **Changed:** picking another quality in Kick's gear menu no longer closes the chat. If the player does reload, the chat closes for that moment and opens again by itself once the stream plays.
+
 **0.38.2** — The chat stays open in the quality menu
 
 - **Fixed:** in fullscreen, clicking the quality next to **Quality** in Kick's gear menu (such as `480p`) no longer closes the chat before you can choose one.
