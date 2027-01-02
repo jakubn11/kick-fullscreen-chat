@@ -720,8 +720,30 @@ check('recordError never throws', recordThrew, false);
   advance(10000);
   check('and nothing runs a second time', state(), [false, false, false]);
 
+  // Where a quality change does reload the player, the chat comes back with it.
+  const reload = (pickedAgo) => {
+    qualityPickedAt = Date.now() - pickedAgo;
+    active = true;
+    teardownForReload('test');
+    active = false; // what the teardown does when there is a layout
+    video.fire('loadstart');
+    video.fire('canplay');
+    advance(VIDEO_READY_GRACE_MS);
+    return enableRan();
+  };
+  const plainReload = () => {
+    video.fire('loadstart');
+    video.fire('canplay');
+    advance(VIDEO_READY_GRACE_MS);
+    return enableRan();
+  };
+  check('a reload right after a quality pick reopens the chat', reload(100), true);
+  check('once', plainReload(), false);
+  check('a reload long after the pick does not', reload(QUALITY_RELOAD_MS + 1), false);
+  qualityPickedAt = 0;
+
   // The protection this must not weaken: a reload with nothing waiting (side
-  // chat torn down for a quality change) opens nothing by itself.
+  // chat torn down for a live seek) opens nothing by itself.
   video.fire('loadstart');
   video.fire('canplay');
   advance(VIDEO_READY_GRACE_MS);

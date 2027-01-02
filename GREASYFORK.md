@@ -4,6 +4,10 @@ Adds a Twitch-style **side chat** to the **fullscreen Kick player**: one click s
 
 ## Latest changes
 
+**0.39.0** — The chat stays open when you change the quality
+
+- **Changed:** picking another quality in Kick's gear menu no longer closes the chat. If the player does reload, the chat closes for that moment and opens again by itself once the stream plays.
+
 **0.38.2** — The chat stays open in the quality menu
 
 - **Fixed:** in fullscreen, clicking the quality next to **Quality** in Kick's gear menu (such as `480p`) no longer closes the chat before you can choose one.
@@ -61,7 +65,7 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-fullscreen-chat/bl
 - **Mute ads** — optional: the player goes silent while Kick plays an ad and the sound comes back after it (ads are part of the stream, so they can't be skipped)
 - **Auto-fade** — the controls hide after 2–8s of mouse inactivity (default 4s) and come back as soon as you move the mouse
 - **Player gestures kept** — click a paused stream to resume it, double-click to exit fullscreen
-- **Safe around reloads** — the Chat button is disabled while the player reloads (quality change, live-stream seek, "go to live"), so a click can't trigger Kick's 404 page; seeking a VOD or clip keeps the chat open
+- **Safe around reloads** — the Chat button is disabled while the player reloads (live-stream seek, "go to live"), so a click can't trigger Kick's 404 page; changing the quality or seeking a VOD or clip keeps the chat open
 - **Clean exit** — leaving fullscreen puts chat back exactly where it was
 - **Chat crash recovery** — if Kick's chat breaks while docked, the side chat closes so you can reopen it with one click, and the console lists the errors that led up to the crash
 - **In Kick's language** — the buttons, the settings, the notices and the console follow the language Kick is shown in (28 languages), English otherwise

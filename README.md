@@ -40,7 +40,7 @@
 - Closes from either end: the **Chat** button, or Kick's own **Hide chat** button inside the chat panel
 - Comes and goes with Kick's own controls, after a configurable delay of mouse inactivity (2–8s, default 4s); back as soon as you move the mouse
 - Auto-teardown: clicking Kick's native **Hide chat** restores the fullscreen video; the **Chat** button opens the chat again
-- Disables the **Chat** button while the player is reloading (quality change, live-stream seek, "go to live") with a short grace period after the video reports ready, so a click can never land mid-reload and trigger Kick's 404 page
+- Disables the **Chat** button while the player is reloading (live-stream seek, "go to live") with a short grace period after the video reports ready, so a click can never land mid-reload and trigger Kick's 404 page
 - Leaves Kick's player nodes parented to the fullscreen element and shrinks them with a CSS marker, so background React refreshes (e.g. while the stream plays on a background macOS Space) can reconcile without 404-ing the page
 - Forces a containing block on the marked player layers so Kick's `position: fixed` video and timeline / controls stay inside the shrunken video area instead of overlapping the chat
 - **Player gestures kept working:** clicking a paused stream resumes it and double-clicking exits fullscreen, both of which Kick handles on the `<video>` element that the side layout has to make click-through. The click is one-way — it never pauses a playing stream — and the pointer cursor appears only while a click would actually resume
@@ -94,7 +94,8 @@ Open any Kick channel and enter fullscreen with the player's fullscreen icon. Th
 | Click a chatter's name in the side chat | Kick's user card opens beside the chat, above the stream info — on the chat's left when it's docked right, and on its right when it's docked left |
 | Click the "Replying to …" line of a message in the side chat | Kick's **Thread** panel opens over the video, beside the chat |
 | Click Kick's native **Hide chat** inside the chat panel | Split layout tears down, fullscreen video restored |
-| Change stream quality / seek a live stream / "Go to live" | Side chat tears down automatically; **Chat** button is disabled until the player finishes reloading |
+| Change stream quality | Side chat stays open. If the player reloads, it closes for that moment and comes back once the stream plays |
+| Seek a live stream / "Go to live" | Side chat tears down automatically; **Chat** button is disabled until the player finishes reloading |
 | Seek a VOD or clip | Side chat stays open; the chat replay follows |
 | Exit fullscreen | DOM restored to its original state — chat returns to its original location |
 
